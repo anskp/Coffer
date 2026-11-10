@@ -1,0 +1,76 @@
+services:
+  # ----------------------------------------------------------------------------
+  # 1. CORE DATABASE: MySQL 8 (Authoritative State: Tenants, Vaults, Policies, Ledgers)
+  # ----------------------------------------------------------------------------
+  coffer_db:
+    image: mysql:8.0
+    container_name: coffer_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secret_pass
+      MYSQL_DATABASE: coffer_db
+      MYSQL_USER: coffer_user
+      MYSQL_PASSWORD: coffer_secret_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - coffer_db_data:/var/lib/mysql
+    networks:
+      - coffer_internal_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "coffer_user", "-pcoffer_secret_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ----------------------------------------------------------------------------
+  # 2. INDEXER DATABASE: Isolated Storage (Strictly separated from coffer_db)
+  # ----------------------------------------------------------------------------
+  coffer_indexer_db:
+    image: mysql:8.0
+    container_name: coffer_indexer_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_indexer_pass
+      MYSQL_DATABASE: coffer_indexer_db
+      MYSQL_USER: coffer_indexer
+      MYSQL_PASSWORD: indexer_secret_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - coffer_indexer_db_data:/var/lib/mysql
+    networks:
+      - coffer_internal_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "coffer_indexer", "-pindexer_secret_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ----------------------------------------------------------------------------
+  # 3. REDIS: Nonce Synchronization, Idempotency & Message Queues
+  # ----------------------------------------------------------------------------
+  coffer_redis:
+    image: redis:7-alpine
+    container_name: coffer_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - coffer_redis_data:/data
+    networks:
+      - coffer_internal_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  coffer_internal_net:
+    driver: bridge
+
+volumes:
+  coffer_db_data:
+  coffer_indexer_db_data:
+  coffer_redis_data:

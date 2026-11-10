@@ -1,0 +1,22 @@
+{
+  "name": "@coffer/api",
+  "version": "0.5.0",
+  "description": "COFFER REST API Engine & Fireblocks Compatibility Facade",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@coffer/signer-gateway": "*",
+    "@prisma/client": "^6.4.1",
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "helmet": "^8.0.0",
+    "jose": "^5.9.6",
+    "zod": "^3.24.2"
+  },
+  "license": "Apache-2.0"
+}

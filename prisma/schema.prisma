@@ -1,0 +1,429 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==============================================================================
+// 1. IDENTITY & ACCESS MANAGEMENT
+// ==============================================================================
+
+enum Role {
+  OWNER
+  ADMIN
+  SIGNER
+  OPERATOR
+  AUDITOR
+  VIEWER
+}
+
+model Tenant {
+  id            String         @id @default(uuid())
+  name          String         @unique
+  status        String         @default("ACTIVE") // ACTIVE, SUSPENDED, FROZEN
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  workspaces    Workspace[]
+  users         User[]
+  apiPrincipals ApiPrincipal[]
+  vaultAccounts VaultAccount[]
+  policies      Policy[]
+  ledgerEntries LedgerEntry[]
+  auditEvents   AuditEvent[]
+  webhooks      WebhookEndpoint[]
+}
+
+model Workspace {
+  id            String         @id @default(uuid())
+  tenantId      String
+  name          String
+  status        String         @default("ACTIVE")
+  createdAt     DateTime       @default(now())
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vaultAccounts VaultAccount[]
+  apiPrincipals ApiPrincipal[]
+
+  @@unique([tenantId, name])
+}
+
+model User {
+  id            String         @id @default(uuid())
+  tenantId      String
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(OPERATOR)
+  mfaSecret     String?
+  mfaEnabled    Boolean        @default(false)
+  status        String         @default("ACTIVE")
+  createdAt     DateTime       @default(now())
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  approvals     TransactionApproval[]
+}
+
+model ApiPrincipal {
+  id            String         @id @default(uuid())
+  tenantId      String
+  workspaceId   String?
+  name          String
+  apiKey        String         @unique // Fireblocks API Key ID
+  publicKeyPem  String         @db.Text // RSA/ECDSA public key for JWT verification
+  role          Role           @default(OPERATOR)
+  ipAllowlist   Json?          // Array of CIDR strings
+  status        String         @default("ACTIVE")
+  createdAt     DateTime       @default(now())
+  revokedAt     DateTime?
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  workspace     Workspace?     @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  intents       TransactionIntent[]
+}
+
+// ==============================================================================
+// 2. VAULT, WALLET & ASSET ENTITIES
+// ==============================================================================
+
+enum VaultType {
+  TREASURY
+  CLIENT
+  OPERATIONAL
+  FEE_STATION
+  CONTRACT_INTERACTION
+}
+
+model VaultAccount {
+  id            String         @id @default(uuid())
+  tenantId      String
+  workspaceId   String
+  name          String
+  vaultType     VaultType      @default(CLIENT)
+  autoFuel      Boolean        @default(false)
+  hidden        Boolean        @default(false)
+  customerRefId String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  wallets       Wallet[]
+  intents       TransactionIntent[]
+
+  @@unique([workspaceId, name])
+  @@index([customerRefId])
+}
+
+model Wallet {
+  id               String         @id @default(uuid())
+  vaultAccountId   String
+  assetId          String         // e.g. "ETH", "USDT_POLYGON", "BTC"
+  chainKey         String         // e.g. "ETH_SEPOLIA", "POLYGON_MAINNET"
+  keyReferenceId   String         // Reference to MPC cluster key
+  status           String         @default("ACTIVE")
+  createdAt        DateTime       @default(now())
+
+  vaultAccount     VaultAccount   @relation(fields: [vaultAccountId], references: [id], onDelete: Cascade)
+  keyReference     KeyReference   @relation(fields: [keyReferenceId], references: [id])
+  addresses        WalletAddress[]
+  balances         WalletBalance?
+  intentsFrom      TransactionIntent[] @relation("SourceWallet")
+
+  @@unique([vaultAccountId, assetId])
+}
+
+model WalletAddress {
+  id             String         @id @default(uuid())
+  walletId       String
+  address        String         // Blockchain public address
+  derivationPath String?        // BIP-44 path if HD derived
+  addressIndex   Int            @default(0)
+  changeType     Int            @default(0) // 0: External, 1: Internal/Change
+  customerRefId  String?
+  createdAt      DateTime       @default(now())
+
+  wallet         Wallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@unique([walletId, address])
+  @@index([address])
+}
+
+model WalletBalance {
+  id            String         @id @default(uuid())
+  walletId      String         @unique
+  total         String         @default("0") // Base units as integer string
+  available     String         @default("0")
+  pending       String         @default("0")
+  locked        String         @default("0")
+  lastBlockNum  BigInt         @default(0)
+  updatedAt     DateTime       @updatedAt
+
+  wallet        Wallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+}
+
+// ==============================================================================
+// 3. MPC CLUSTER & KEY METADATA
+// ==============================================================================
+
+enum CurveType {
+  SECP256K1
+  ED25519
+}
+
+model KeyReference {
+  id            String         @id @default(uuid())
+  publicKey     String         @unique // Hex encoded uncompressed public key
+  curve         CurveType      @default(SECP256K1)
+  threshold     Int            @default(2)
+  totalShares   Int            @default(3)
+  clusterId     String
+  status        String         @default("ACTIVE") // ACTIVE, MIGRATING, RETIRED
+  createdAt     DateTime       @default(now())
+
+  wallets       Wallet[]
+  operations    KeyOperation[]
+}
+
+model KeyOperation {
+  id                 String       @id @default(uuid())
+  keyReferenceId     String
+  type               String       // DKG, SIGNING, MIGRATION
+  status             String       // INITIATED, SUCCESS, FAILED
+  participatingNodes Json         // Array of node IDs
+  startedAt          DateTime     @default(now())
+  completedAt        DateTime?
+  errorMessage       String?      @db.Text
+
+  keyReference       KeyReference @relation(fields: [keyReferenceId], references: [id], onDelete: Cascade)
+}
+
+// ==============================================================================
+// 4. TRANSACTION ENGINE & LIFECYCLE
+// ==============================================================================
+
+enum TxStatus {
+  CREATED
+  PENDING_APPROVAL
+  QUEUED
+  SIGNING
+  SIGNED
+  BROADCASTING
+  SUBMITTED
+  CONFIRMING
+  COMPLETED
+  REJECTED
+  FAILED
+  CANCELLED
+  BLOCKED
+}
+
+model TransactionIntent {
+  id                  String         @id @default(uuid())
+  tenantId            String
+  vaultAccountId      String
+  sourceWalletId      String
+  externalTxId        String?
+  idempotencyKey      String?
+  apiPrincipalId      String?
+
+  assetId             String
+  chainKey            String
+  destinationAddress  String
+  amount              String         // Base integer units
+  feeLimit            String?        // Max fee willing to pay
+  priority            String         @default("MEDIUM") // LOW, MEDIUM, HIGH
+
+  status              TxStatus       @default(CREATED)
+  policyVersionId     String?
+  signingDigest       String?        // Exact 32-byte hash signed by MPC
+  txHash              String?        // On-chain broadcast hash
+  rawTxSigned         String?        @db.LongText
+  blockNumber         BigInt?
+  confirmations       Int            @default(0)
+  failureReason       String?        @db.Text
+
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  vaultAccount        VaultAccount   @relation(fields: [vaultAccountId], references: [id])
+  sourceWallet        Wallet         @relation("SourceWallet", fields: [sourceWalletId], references: [id])
+  apiPrincipal        ApiPrincipal?  @relation(fields: [apiPrincipalId], references: [id])
+  policyVersion       PolicyVersion? @relation(fields: [policyVersionId], references: [id])
+  approvals           TransactionApproval[]
+  attempts            TransactionAttempt[]
+
+  @@unique([tenantId, externalTxId])
+  @@index([status])
+  @@index([txHash])
+  @@index([idempotencyKey])
+}
+
+model TransactionApproval {
+  id            String            @id @default(uuid())
+  intentId      String
+  userId        String
+  decision      String            // APPROVED, REJECTED
+  digestBound   String            // Exact digest approved
+  comment       String?
+  createdAt     DateTime          @default(now())
+
+  intent        TransactionIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
+  user          User              @relation(fields: [userId], references: [id])
+
+  @@unique([intentId, userId])
+}
+
+model TransactionAttempt {
+  id                   String            @id @default(uuid())
+  intentId             String
+  attemptIndex         Int               @default(1)
+  nonce                BigInt?
+  gasPrice             String?
+  maxFeePerGas         String?
+  maxPriorityFeePerGas String?
+  txHash               String?
+  status               String            // BROADCASTED, REPLACED, CONFIRMED, DROPPED
+  createdAt            DateTime          @default(now())
+
+  intent               TransactionIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
+
+  @@index([txHash])
+}
+
+// ==============================================================================
+// 5. TRANSACTION AUTHORIZATION POLICY (TAP)
+// ==============================================================================
+
+model Policy {
+  id            String         @id @default(uuid())
+  tenantId      String
+  name          String
+  status        String         @default("ACTIVE") // ACTIVE, DRAFT, ARCHIVED
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  versions      PolicyVersion[]
+}
+
+model PolicyVersion {
+  id            String         @id @default(uuid())
+  policyId      String
+  versionNumber Int
+  rulesJson     Json           // Structured rule array: allowlists, limits, approvals
+  publishedAt   DateTime       @default(now())
+
+  policy        Policy         @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  intents       TransactionIntent[]
+
+  @@unique([policyId, versionNumber])
+}
+
+// ==============================================================================
+// 6. DOUBLE-ENTRY LEDGER & AUDITING
+// ==============================================================================
+
+enum LedgerAccountType {
+  VAULT_SETTLEMENT
+  CUSTOMER_LIABILITY
+  NETWORK_FEE_EXPENSE
+  TRANSIT_CLEARING
+}
+
+model LedgerEntry {
+  id            String            @id @default(uuid())
+  tenantId      String
+  intentId      String?
+  accountType   LedgerAccountType
+  assetId       String
+  debitAmount   String            @default("0")
+  creditAmount  String            @default("0")
+  referenceNote String
+  createdAt     DateTime          @default(now())
+
+  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, assetId])
+  @@index([intentId])
+}
+
+model AuditEvent {
+  id            String         @id @default(uuid())
+  tenantId      String
+  actorType     String         // USER, API_KEY, SYSTEM
+  actorId       String
+  action        String         // e.g. "VAULT_CREATE", "POLICY_PUBLISH", "TX_APPROVE"
+  resourceType  String
+  resourceId    String
+  details       Json
+  ipAddress     String?
+  previousHash  String         // Cryptographic hash chain link
+  currentHash   String         // SHA-256(previousHash + rowPayload)
+  createdAt     DateTime       @default(now())
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, resourceType, resourceId])
+}
+
+// ==============================================================================
+// 7. TRANSACTIONAL OUTBOX & WEBHOOKS
+// ==============================================================================
+
+model OutboxEvent {
+  id            String         @id @default(uuid())
+  tenantId      String
+  eventType     String         // e.g. "TRANSACTION_STATUS_UPDATED", "VAULT_CREATED"
+  payload       Json
+  published     Boolean        @default(false)
+  retryCount    Int            @default(0)
+  nextAttemptAt DateTime       @default(now())
+  createdAt     DateTime       @default(now())
+
+  @@index([published, nextAttemptAt])
+}
+
+model WebhookEndpoint {
+  id            String            @id @default(uuid())
+  tenantId      String
+  url           String
+  secret        String            // Shared secret for HMAC-SHA256 signature
+  enabled       Boolean           @default(true)
+  eventFilters  Json              // Array of subscribed event strings
+  createdAt     DateTime          @default(now())
+
+  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deliveries    WebhookDelivery[]
+}
+
+model WebhookDelivery {
+  id            String          @id @default(uuid())
+  endpointId    String
+  eventId       String
+  statusCode    Int?
+  responseBody  String?         @db.Text
+  success       Boolean         @default(false)
+  attemptNumber Int             @default(1)
+  deliveredAt   DateTime        @default(now())
+
+  endpoint      WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@index([endpointId, success])
+}
+
+model IdempotencyRecord {
+  id             String         @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  requestHash    String         // SHA-256 of request path + body
+  statusCode     Int
+  responseJson   Json
+  createdAt      DateTime       @default(now())
+  expiresAt      DateTime
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([expiresAt])
+}
