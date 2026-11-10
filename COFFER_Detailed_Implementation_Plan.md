@@ -595,3 +595,228 @@ model IdempotencyRecord {
   @@unique([tenantId, idempotencyKey])
   @@index([expiresAt])
 }
+```
+
+---
+
+### Complete Phase-by-Phase Implementation Roadmap (v0.5)
+
+```
++----------------------------------------------------------------------------------------------------+
+|                                    COFFER IMPLEMENTATION TIMELINE (v0.5)                           |
++----------------------------------------------------------------------------------------------------+
+ Phase 0: MPCIUM & tss-lib Evaluation & Threat Model Lock    [Weeks 1 - 3]   ====
+ Phase 1: Core Platform Foundation & Identity Engine         [Weeks 4 - 7]       =====
+ Phase 2: MPCIUM Cluster & SignerProvider Integration        [Weeks 8 - 12]           ======
+ Phase 3: Core EVM Custody & Blockchain Adapter              [Weeks 13 - 17]                ======
+ Phase 4: Bitcoin Custody Engine (ECDSA / SegWit / PSBT)     [Weeks 18 - 21]                      =====
+ Phase 5: Solana Custody Engine (EdDSA Ed25519 via MPCIUM)   [Weeks 22 - 26]                           ======
+ Phase 6: Contract Interaction, Decoding & Risk Engine       [Weeks 27 - 29]                                 ====
+ Phase 7: Fireblocks P0 Facade Conformance Testing           [Weeks 30 - 33]                                     =====
+ Phase 8: Multi-Host Hardening, Resharing Drills & Audit     [Weeks 34 - 38]                                          ======
++----------------------------------------------------------------------------------------------------+
+```
+
+#### Phase 0: MPCIUM & `tss-lib` Evaluation & Threat Model Lock (Weeks 1–3)
+- **Objectives**: Clone, build, and test MPCIUM public repository from source; evaluate `bnb-chain/tss-lib` integration; verify licenses (Apache-2.0 / MIT) and Kudelski audit scope; establish threat model.
+- **Tasks**:
+  1. Clone public MPCIUM repository (`https://github.com/fystack/mpcium`) at pinned commit.
+  2. Setup local 3-node test cluster using native Go binaries with NATS and Badger KV.
+  3. Execute 2-of-3 DKG for secp256k1; independently verify uncompressed public key and address generation.
+  4. Execute 2-of-3 threshold signing over an EIP-1559 digest; verify $(r, s, v)$ recovery against derived address.
+  5. Audit dependency graph (`go.mod`), confirm zero restrictive licenses, and generate SBOM.
+  6. Document Threat Model & Key Compromise Playbook specifically for MPCIUM node topology.
+- **Exit Gate**: Verified local DKG and ECDSA threshold signing; 100% permissive open-source licenses confirmed.
+
+#### Phase 1: Core Platform Foundation & Identity Engine (Weeks 4–7)
+- **Objectives**: Deliver core Express.js application, database migrations, Fireblocks authentication, multi-tenancy, and audit logging.
+- **Tasks**:
+  1. Scaffold modular Express.js monolith (`packages/coffer-api`, `packages/coffer-worker`).
+  2. Apply Prisma schema (`coffer_db`) on MySQL 8.
+  3. Implement Fireblocks API Key + Signed JWT authentication middleware (`src/middleware/fireblocksAuth.js`).
+  4. Implement RBAC and IP allowlist enforcement.
+  5. Build hash-chained Audit Event logging engine (`AuditEvent`).
+  6. Implement Transactional Outbox worker with exponential backoff and HMAC-SHA256 signed webhook delivery.
+  7. Implement Idempotency Middleware.
+- **Exit Gate**: 100% pass rate on unit/integration tests for tenant isolation, RBAC permissions, replay attacks, and outbox delivery.
+
+#### Phase 2: MPCIUM Cluster & `SignerProvider` Integration (Weeks 8–12)
+- **Objectives**: Build `coffer-signer-gateway` and integrate the `MpciumSignerAdapter`.
+- **Tasks**:
+  1. Define `SignerProvider` interface in `packages/coffer-signer-gateway`.
+  2. Implement `MpciumSignerAdapter` communicating with MPCIUM client.
+  3. Implement Policy Authorization Grant verifier:
+     - Policy Engine signs grant using Ed25519.
+     - Gateway validates grant signature, digest matching, allowed participant quorum, and expiration TTL before calling MPCIUM.
+  4. Implement `MockSignerAdapter` for rapid CI testing without live MPC nodes.
+  5. Test dynamic group resharing in MPCIUM (`tss-lib` resharing); test node dropout and recovery.
+- **Exit Gate**: End-to-end signing ceremony executed through `coffer-signer-gateway` to 3-node MPCIUM cluster with simulated network latency (100ms); invalid grant rejects execution before MPC engagement.
+
+#### Phase 3: Core EVM Custody & Blockchain Adapter (Weeks 13–17)
+- **Objectives**: Deliver end-to-end custody workflows for EVM networks (Ethereum, Polygon, BSC, Base, Arbitrum).
+- **Tasks**:
+  1. Build EVM Blockchain Adapter using `viem`:
+     - Public address derivation from secp256k1 public key.
+     - EIP-1559 and legacy transaction serialization.
+     - Nonce reservation manager with atomic database locking to prevent sequence collisions.
+     - Dynamic fee estimator with max fee ceiling policies.
+     - Signed transaction broadcaster with multi-RPC fallback.
+  2. Implement Policy Engine (TAP):
+     - Daily volume limits, destination address allowlisting, and velocity rules.
+     - Dual-control $N$-of-$M$ approval gating.
+  3. Build isolated EVM Indexer service (`coffer-indexer-evm`):
+     - WebSocket subscription + block poller for observed addresses.
+     - ERC-20 transfer event decoder (`Transfer(address,address,uint256)`).
+     - Confirmation tracking and reorg detector with block rollback compensation entries.
+  4. Implement Vault Asset balance synchronization and spendable balance calculators.
+- **Exit Gate**: Successful end-to-end flow on Sepolia testnet: Address generation -> Deposit observation -> TAP approval -> MPC signing via MPCIUM -> On-chain broadcast -> 12-block confirmation -> Webhook delivery.
+
+#### Phase 4: Bitcoin Custody Engine (ECDSA / SegWit / PSBT) (Weeks 18–21)
+- **Objectives**: Implement Bitcoin custody support using Native SegWit (P2WPKH) and Partially Signed Bitcoin Transactions (PSBT).
+- **Tasks**:
+  1. Build Bitcoin Adapter using `bitcoinjs-lib` / Bitcoin Core RPC:
+     - P2WPKH (Bech32) address derivation from secp256k1 public key.
+     - UTXO coin selection algorithm (Branch and Bound / Knapsack) with dust output protection.
+     - Change address derivation and UTXO reservation lock.
+     - PSBT builder generating individual input sighashes (`SIGHASH_ALL`).
+  2. Extend `MpciumSignerAdapter` to orchestrate multi-input threshold signing for PSBTs.
+  3. Finalize and extract raw transaction; broadcast via Bitcoin Core RPC.
+  4. Build Bitcoin Block Observer tracking transaction inclusion depth (6 confirmations).
+- **Exit Gate**: Successful P2WPKH transfer on Bitcoin Testnet4 with multi-input UTXO selection, change output derivation, and threshold ECDSA signatures.
+
+#### Phase 5: Solana Custody Engine (EdDSA Ed25519 via MPCIUM) (Weeks 22–26)
+- **Objectives**: Implement Solana custody utilizing MPCIUM’s EdDSA Ed25519 capability via `tss-lib` (with FROST as research fallback).
+- **Tasks**:
+  1. Evaluate and verify MPCIUM’s EdDSA DKG and signing protocols for Ed25519 curve.
+  2. Build Solana Adapter using `@solana/web3.js`:
+     - Base58 public key and address validation.
+     - Recent blockhash fetching and lifetime tracking (150 blocks / ~60 seconds).
+     - Transaction message compilation and exact serialized message signing.
+     - Native SOL and SPL Token transfer instruction builders.
+  3. Build Solana Observer monitoring `confirmed` and `finalized` commitment statuses.
+- **Exit Gate**: Complete SOL and SPL token transfer on Solana Devnet; valid threshold Ed25519 signature verified on-chain.
+
+#### Phase 6: Contract Interaction, ABI Decoding & Advisory Risk Engine (Weeks 27–29)
+- **Objectives**: Enable secure, policy-controlled smart contract interactions without deploying smart contract wallets.
+- **Tasks**:
+  1. Build Contract Registry table and metadata store (storing verified ABIs and standard classification: ERC-20, ERC-721, ERC-1155).
+  2. Implement Calldata Decoder:
+     - Dissects 4-byte function selector and parameters.
+     - Maps approved function rules (e.g. `approve(address,uint256)` limit rules).
+  3. Implement Simulation Engine:
+     - Integrates with local test fork (Anvil) or public RPC simulation (`eth_call` / Tenderly API).
+     - Detects token balance deltas, asset transfers, and approval changes.
+  4. Build Risk Analyzer:
+     - Flags unverified target contracts, unlimited token approvals (`type(uint256).max`), and blacklisted destination addresses.
+- **Exit Gate**: Attempted contract interaction correctly decodes calldata, displays human-readable parameters in Admin UI, and enforces policy limits on ERC-20 `approve`.
+
+#### Phase 7: Fireblocks P0 Facade Conformance Testing (Weeks 30–33)
+- **Objectives**: Complete implementation of the 83 P0 routes and achieve behavioral parity with Fireblocks SDKs.
+- **Tasks**:
+  1. Implement complete P0 route catalogue:
+     - Vault Accounts (6 routes), Vault Wallets (8 routes), Balances (5 routes).
+     - Transactions Management (13 routes: create, list, get, cancel, drop, freeze, unfreeze).
+     - Fee Management (2 routes), Gas Station (5 routes).
+     - External & Internal Wallets (16 routes).
+     - Users & API Keys (12 routes).
+     - TAP Policy (5 routes), Audits (2 routes), Supported Assets (2 routes).
+     - Payouts (3 routes), Webhooks (2 routes).
+  2. Implement Fireblocks Error Envelope standard (`{ message, code, subCode }`).
+  3. Execute automated contract test suite using Prism mock server and golden JSON fixtures.
+  4. Execute official Fireblocks SDK smoke tests (JavaScript/TypeScript SDK & Python SDK) targeting `coffer-api` directly.
+- **Exit Gate**: 100% of P0 routes pass schema, authentication, idempotency, and official SDK contract tests.
+
+#### Phase 8: Production Hardening, Multi-Host Deployment, Drills & Security Audit (Weeks 34–38)
+- **Objectives**: Validate high availability, deploy distributed MPC clusters, conduct disaster recovery drills, and complete independent cryptographic/application security audits.
+- **Tasks**:
+  1. Provision distributed production topology:
+     - 3 MPCIUM nodes deployed across 3 distinct cloud providers / availability zones over TLS NATS.
+     - MySQL 8 High Availability cluster with automated binary log backups and replica failover.
+     - Strict egress/ingress firewalling (no public IPs on MPC or DB instances).
+  2. Execute Disaster Recovery Drills:
+     - Node Loss Scenario: Simulate sudden destruction of Node 1; verify 2-of-3 signing continues with Nodes 2 & 3.
+     - Node Recovery Scenario: Execute cold Badger KV backup restoration on a newly provisioned instance.
+     - Key Resharing Scenario: Execute dynamic group resharing and verify new node share participation.
+  3. Perform Third-Party Application & Cryptographic Penetration Testing.
+  4. Remediate all Critical, High, and Medium audit findings.
+- **Exit Gate**: Formal sign-off on production readiness checklist; all disaster recovery runbooks validated; zero open High/Critical vulnerabilities.
+
+---
+
+### Priority P0 Endpoint Catalog & Implementation Inventory
+
+The following 83 routes represent the core custody foundation that must be implemented and tested during Phases 1–7:
+
+```
+Category                     Count  Routes & Purpose
+---------------------------------------------------------------------------------------------------
+Vault Accounts                 6    POST/GET /vault/accounts, /accounts_paged, /{id}, rename, hide, unhide
+Vault Wallets                  8    List asset wallets, activate, create asset, get addresses, public_key_info
+Balances                       5    Get balance, refresh balance, UTXO inputs, vault aggregate balances
+Transactions Management       13    Create, list, get by ID/extId, cancel, drop, freeze, unfreeze, validate, rescan
+Fee Management                 2    Estimate fee, get network fee estimate
+Gas Station                    5    Auto-fuel configuration, get/update station rules per asset
+External Wallets               8    Create, list, get, delete, customerRefId, add/delete asset
+Internal Wallets               8    Create, list, get, delete, customerRefId, add/delete asset
+Users Management               9    User groups CRUD, users list, management users CRUD, device reset
+API Keys Management            3    API users list, create API user, IP allowlist inspection
+Workspace Settings             2    OTA configuration, workspace status check
+TAP (Policy Engine)            5    Get active policy, draft CRUD, publish policy
+Audit Log                      2    Audits list, management audit logs
+Supported Assets               2    Get supported assets, register custom asset
+Payouts                        3    Create payout, execute payout actions, get payout status
+Webhooks                       2    Resend webhooks, resend by transaction ID
+---------------------------------------------------------------------------------------------------
+TOTAL P0 ROUTES:              83
+```
+
+---
+
+### Verification, Testing & Disaster Recovery Runbooks
+
+#### Test Automation Matrix
+| Test Type | Target Scope | Tooling / Framework | Gate Criteria |
+|:---|:---|:---|:---|
+| **Unit** | Amount math, address derivation, policy rules, DTO mapping | Vitest / Jest | 100% pass, $>90\%$ code coverage on domain core |
+| **Cryptographic** | MPCIUM DKG vectors, threshold signature verification, resharing | MPCIUM Go test harness & `tss-lib` tests | Zero private key leakage, all edge vectors pass |
+| **Contract / API**| Fireblocks route paths, schema validation, error formats | Supertest, Prism, OpenAPI Schema Validator | 100% compliance with reference OpenAPI 3.0 |
+| **End-to-End** | Deposit -> TAP Approval -> Signing -> Broadcast -> Confirm | Playwright / Node.js test runner against Testnet | Zero dropped transactions, accurate balance ledger |
+| **Chaos / Fault** | Dropped MPCIUM node, NATS partition, RPC provider timeout | Docker Compose fault injection, Toxiproxy | Automatic recovery without state corruption |
+
+#### Node Loss & Recovery Runbook (MPCIUM Cluster)
+```bash
+# -------------------------------------------------------------------------------
+# RUNBOOK: MPCIUM Node 3 Loss & Recovery (2-of-3 Quorum)
+# -------------------------------------------------------------------------------
+
+# Step 1: Verify Quorum Health (Nodes 1 & 2 remain active)
+coffer-admin-cli mpc status --cluster-id=cluster-prod-01
+# Expected output: Node 1: OK, Node 2: OK, Node 3: UNREACHABLE. Quorum: AVAILABLE (2/3)
+
+# Step 2: Provision Fresh Target Instance
+# Deploy new host, install MPCIUM binary, configure NATS TLS certs and IP allowlists.
+
+# Step 3: Restore Node 3 Encrypted Badger KV Keystore from Cold Backup
+coffer-admin-cli backup restore \
+  --backup-file=/secure/backup/node-3-badger.enc \
+  --target-dir=/var/lib/mpcium/data \
+  --age-key=/etc/coffer/keys/node-3.age
+
+# Step 4: Reconnect Node 3 to NATS Mesh
+systemctl start mpcium-node-3
+
+# Step 5: Execute Testnet Threshold Signing Verification
+coffer-admin-cli mpc test-ceremony --cluster-id=cluster-prod-01 --curve=secp256k1
+# Expected output: Keygen/Sign test: SUCCESS. Quorum: HEALTHY (3/3)
+```
+
+---
+
+### Summary Checklist for Implementation Kickoff
+
+- [x] **Blueprint v0.5 Scope Locked**: Option A with MPCIUM reuse, EOA-only wallets, $0 software licenses.
+- [x] **SignerProvider Architecture Defined**: Strict boundary isolating COFFER policy engine from MPCIUM nodes.
+- [x] **Database Schema Modeled**: Prisma multi-tenant, double-entry ledger, idempotency, and audit trails.
+- [x] **Fireblocks Facade Specified**: 83 P0 routes prioritized with complete JWT/API-key auth verification.
+- [x] **8-Phase Roadmap Scheduled**: 38-week structured progression from MPCIUM evaluation to Production Audit.
+- [x] **Disaster Recovery & Risk Controls Documented**: Detailed operational runbooks and threat mitigations.
