@@ -8,7 +8,7 @@ export const config = {
   port: parseInt(process.env.PORT || '3000', 10),
   isDev: (process.env.NODE_ENV || 'development') === 'development',
 
-  databaseUrl: process.env.DATABASE_URL || 'mysql://coffer_user:coffer_secret_pass@127.0.0.1:3306/coffer_db',
+  databaseUrl: process.env.DATABASE_URL || 'mysql://coffer_user:coffer_secret_pass@127.0.0.1:3308/coffer_db',
   redisUrl: process.env.REDIS_URL || 'redis://127.0.0.1:6379',
 
   // Policy Engine authorization signing keys

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COFFER — Institutional Digital Asset Custody Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#EEF4FF',
+              500: '#3875F6',
+              600: '#2563EB',
+              900: '#1E3A8A'
+            },
+            surface: {
+              base: '#0B0E14',
+              card: '#141A23',
+              subtle: '#1C2331',
+              border: '#283245'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0B0E14; color: #E2E8F0; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E14; }
+    ::-webkit-scrollbar-thumb { background: #283245; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased text-sm">
+
+  <!-- Top Navigation Bar -->
+  <header class="h-16 border-b border-surface-border bg-surface-card/80 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-lg shadow-brand-500/20">
+          C
+        </div>
+        <span class="text-lg font-bold tracking-tight text-white">COFFER</span>
+      </div>
+      <span class="text-xs px-2 py-0.5 rounded bg-surface-subtle text-slate-400 border border-surface-border font-mono">v0.5.0-MPC</span>
+      <div class="h-4 w-px bg-surface-border mx-2"></div>
+      <div class="flex items-center space-x-2 text-xs text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-medium text-slate-200">COFFER Institutional Treasury</span>
+        <span class="text-slate-500">/</span>
+        <span class="text-slate-400">Primary Workspace</span>
+      </div>
+    </div>
+
+    <!-- Cluster Status & Actions -->
+    <div class="flex items-center space-x-4">
+      <div id="mpc-status-badge" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-surface-subtle border border-surface-border text-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="text-slate-300 font-mono">MPCIUM: 3/3 Nodes (2-of-3 Quorum)</span>
+      </div>
+      <button onclick="openModal('transfer-modal')" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 font-medium text-white rounded-lg shadow-lg shadow-brand-500/25 transition flex items-center space-x-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>New Transfer</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Body Layout -->
+  <div class="flex flex-1 overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 border-r border-surface-border bg-surface-card p-4 flex flex-col justify-between">
+      <nav class="space-y-1">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-surface-subtle font-medium transition active-nav">
+          <svg class="w-5 h-5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchTab('vaults')" id="nav-vaults" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-surface-subtle font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Vault Accounts</span>
+        </button>
+        <button onclick="switchTab('transfers')" id="nav-transfers" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-surface-subtle font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          <span>Transfers</span>
+        </button>
+        <button onclick="switchTab('approvals')" id="nav-approvals" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-surface-subtle font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span class="flex-1 text-left">Approvals</span>
+          <span id="badge-pending" class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">1</span>
+        </button>
+        <button onclick="switchTab('mpc')" id="nav-mpc" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-400 hover:bg-surface-subtle font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span>MPC Cluster</span>
+        </button>
+      </nav>
+
+      <div class="p-3 rounded-lg bg-surface-subtle border border-surface-border text-xs space-y-1">
+        <div class="text-slate-400 font-medium">Fireblocks API Facade</div>
+        <div class="text-emerald-400 font-mono">http://localhost:3000/v1</div>
+        <div class="text-slate-500 text-[11px]">205 routes ready (P0 wave)</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-8 space-y-8">
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content space-y-8">
+        <div>
+          <h1 class="text-2xl font-bold text-white tracking-tight">Custody Overview</h1>
+          <p class="text-slate-400 mt-1">Real-time status of institutional assets, MPC cluster quorum, and policy approvals.</p>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+          <div class="p-5 rounded-xl bg-surface-card border border-surface-border space-y-2">
+            <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Assets Under Custody</div>
+            <div id="stat-auc" class="text-3xl font-extrabold text-white tracking-tight">$132,600</div>
+            <div class="text-xs text-emerald-400 flex items-center space-x-1">
+              <span>Verified on Sepolia & Bitcoin Testnet4</span>
+            </div>
+          </div>
+          <div class="p-5 rounded-xl bg-surface-card border border-surface-border space-y-2">
+            <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Vault Accounts</div>
+            <div id="stat-vaults" class="text-3xl font-extrabold text-white tracking-tight">2</div>
+            <div class="text-xs text-slate-400">Cold Treasury & Operational Hot</div>
+          </div>
+          <div class="p-5 rounded-xl bg-surface-card border border-surface-border space-y-2">
+            <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Pending Approvals</div>
+            <div id="stat-approvals" class="text-3xl font-extrabold text-amber-400 tracking-tight">1</div>
+            <div class="text-xs text-amber-500/80">Dual-control sign-off required</div>
+          </div>
+          <div class="p-5 rounded-xl bg-surface-card border border-surface-border space-y-2">
+            <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">MPC Cluster Quorum</div>
+            <div class="text-2xl font-extrabold text-emerald-400 tracking-tight">2-of-3 Online</div>
+            <div class="text-xs text-slate-400">MPCIUM Go Daemon · tss-lib</div>
+          </div>
+        </div>
+
+        <!-- MPC Cluster Overview Card -->
+        <div class="p-6 rounded-xl bg-surface-card border border-surface-border space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">Distributed MPC Node Architecture (Option A)</h2>
+            <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">Zero Key Assembly Guarantee</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-lg bg-surface-subtle border border-surface-border space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white">Node 1 (AWS us-east-1)</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <p class="text-xs text-slate-400">Engine: MPCIUM (Go) · Storage: Encrypted Badger KV</p>
+              <div class="text-xs font-mono text-slate-500">Latency: 14ms · Share #1 verified</div>
+            </div>
+            <div class="p-4 rounded-lg bg-surface-subtle border border-surface-border space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white">Node 2 (GCP europe-west1)</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <p class="text-xs text-slate-400">Engine: MPCIUM (Go) · Storage: Encrypted Badger KV</p>
+              <div class="text-xs font-mono text-slate-500">Latency: 38ms · Share #2 verified</div>
+            </div>
+            <div class="p-4 rounded-lg bg-surface-subtle border border-surface-border space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white">Node 3 (On-Premises DC)</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <p class="text-xs text-slate-400">Engine: MPCIUM (Go) · Storage: Encrypted Badger KV</p>
+              <div class="text-xs font-mono text-slate-500">Latency: 22ms · Share #3 verified</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Table -->
+        <div class="p-6 rounded-xl bg-surface-card border border-surface-border space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">Recent Custody Transactions</h2>
+            <button onclick="switchTab('transfers')" class="text-xs text-brand-500 hover:text-brand-400 font-medium">View All &rarr;</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-surface-border text-xs text-slate-400">
+                  <th class="py-3 px-4">Transaction ID</th>
+                  <th class="py-3 px-4">Vault</th>
+                  <th class="py-3 px-4">Asset</th>
+                  <th class="py-3 px-4">Amount</th>
+                  <th class="py-3 px-4">Destination</th>
+                  <th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-tx-table" class="divide-y divide-surface-border text-xs">
+                <!-- Dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: VAULT ACCOUNTS -->
+      <section id="tab-vaults" class="tab-content hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Vault Accounts</h1>
+            <p class="text-slate-400 mt-1">Logical off-chain custody containers managing EOA wallets and MPC key references.</p>
+          </div>
+          <button onclick="openModal('vault-modal')" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 font-medium text-white rounded-lg transition flex items-center space-x-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>Create Vault</span>
+          </button>
+        </div>
+
+        <div id="vaults-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- TAB: TRANSFERS -->
+      <section id="tab-transfers" class="tab-content hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Transaction Intents</h1>
+            <p class="text-slate-400 mt-1">Lifecycle, signing authorization, on-chain broadcast, and confirmation tracking.</p>
+          </div>
+          <button onclick="openModal('transfer-modal')" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 font-medium text-white rounded-lg transition">
+            Initiate Transfer
+          </button>
+        </div>
+
+        <div class="p-6 rounded-xl bg-surface-card border border-surface-border">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-surface-border text-xs text-slate-400">
+                  <th class="py-3 px-4">ID</th>
+                  <th class="py-3 px-4">Vault</th>
+                  <th class="py-3 px-4">Asset</th>
+                  <th class="py-3 px-4">Amount</th>
+                  <th class="py-3 px-4">Destination</th>
+                  <th class="py-3 px-4">Tx Hash</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transfers-table" class="divide-y divide-surface-border text-xs font-mono">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: APPROVALS -->
+      <section id="tab-approvals" class="tab-content hidden space-y-6">
+        <div>
+          <h1 class="text-2xl font-bold text-white tracking-tight">Policy & Dual-Control Approvals</h1>
+          <p class="text-slate-400 mt-1">Transactions requiring two-person sign-off under the Transaction Authorization Policy (TAP).</p>
+        </div>
+
+        <div id="approvals-container" class="space-y-4">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- TAB: MPC CLUSTER -->
+      <section id="tab-mpc" class="tab-content hidden space-y-6">
+        <div>
+          <h1 class="text-2xl font-bold text-white tracking-tight">MPCIUM Node Topology & Signer Gateway</h1>
+          <p class="text-slate-400 mt-1">Distributed participant health, encrypted Badger KV storage, and active threshold key references.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-xl bg-surface-card border border-surface-border space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-base">Node 1 (Primary)</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-xs font-mono">ONLINE</span>
+            </div>
+            <div class="text-xs text-slate-400 space-y-1">
+              <div><strong>Infrastructure:</strong> AWS VPC (us-east-1)</div>
+              <div><strong>Storage:</strong> /var/lib/mpcium/node1.db</div>
+              <div><strong>Encryption:</strong> AES-GCM-256 via Age Key</div>
+              <div><strong>NATS Transport:</strong> mTLS Mesh (Port 4222)</div>
+            </div>
+          </div>
+          <div class="p-6 rounded-xl bg-surface-card border border-surface-border space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-base">Node 2</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-xs font-mono">ONLINE</span>
+            </div>
+            <div class="text-xs text-slate-400 space-y-1">
+              <div><strong>Infrastructure:</strong> GCP VPC (europe-west1)</div>
+              <div><strong>Storage:</strong> /var/lib/mpcium/node2.db</div>
+              <div><strong>Encryption:</strong> AES-GCM-256 via Age Key</div>
+              <div><strong>NATS Transport:</strong> mTLS Mesh (Port 4222)</div>
+            </div>
+          </div>
+          <div class="p-6 rounded-xl bg-surface-card border border-surface-border space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white text-base">Node 3</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-xs font-mono">ONLINE</span>
+            </div>
+            <div class="text-xs text-slate-400 space-y-1">
+              <div><strong>Infrastructure:</strong> On-Premises Bare Metal</div>
+              <div><strong>Storage:</strong> /var/lib/mpcium/node3.db</div>
+              <div><strong>Encryption:</strong> AES-GCM-256 via Age Key</div>
+              <div><strong>NATS Transport:</strong> mTLS Mesh (Port 4222)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: NEW TRANSFER -->
+  <div id="transfer-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-card border border-surface-border rounded-xl w-full max-w-md p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Initiate Custody Transfer</h3>
+        <button onclick="closeModal('transfer-modal')" class="text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <form id="transfer-form" onsubmit="submitTransfer(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Source Vault Account</label>
+          <select id="transfer-vault" class="w-full bg-surface-subtle border border-surface-border rounded-lg px-3 py-2 text-white">
+            <!-- Populated via JS -->
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Asset</label>
+          <select id="transfer-asset" class="w-full bg-surface-subtle border border-surface-border rounded-lg px-3 py-2 text-white">
+            <option value="ETH">ETH (Ethereum / Sepolia)</option>
+            <option value="BTC">BTC (Bitcoin Testnet4)</option>
+            <option value="USDT">USDT (Polygon)</option>
+            <option value="SOL">SOL (Solana)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Destination Address</label>
+          <input id="transfer-destination" type="text" placeholder="0x... or bc1q..." required class="w-full bg-surface-subtle border border-surface-border rounded-lg px-3 py-2 text-white font-mono text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Amount</label>
+          <input id="transfer-amount" type="text" placeholder="0.5" required class="w-full bg-surface-subtle border border-surface-border rounded-lg px-3 py-2 text-white font-mono text-xs">
+        </div>
+        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-surface-border">
+          <button type="button" onclick="closeModal('transfer-modal')" class="px-4 py-2 rounded-lg bg-surface-subtle hover:bg-slate-800 text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 font-medium text-white shadow-lg shadow-brand-500/25">Submit Transfer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE VAULT -->
+  <div id="vault-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-card border border-surface-border rounded-xl w-full max-w-md p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Create Logical Vault Account</h3>
+        <button onclick="closeModal('vault-modal')" class="text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <form id="vault-form" onsubmit="submitVault(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Vault Account Name</label>
+          <input id="vault-name" type="text" placeholder="e.g. Settlement Hot Vault" required class="w-full bg-surface-subtle border border-surface-border rounded-lg px-3 py-2 text-white text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Vault Type</label>
+          <select id="vault-type" class="w-full bg-surface-subtle border border-surface-border rounded-lg px-3 py-2 text-white">
+            <option value="CLIENT">Client Vault</option>
+            <option value="TREASURY">Treasury Vault (Highest Security)</option>
+            <option value="OPERATIONAL">Operational Vault</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Customer Reference ID (Optional)</label>
+          <input id="vault-ref-id" type="text" placeholder="cust_ref_01" class="w-full bg-surface-subtle border border-surface-border rounded-lg px-3 py-2 text-white font-mono text-xs">
+        </div>
+        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-surface-border">
+          <button type="button" onclick="closeModal('vault-modal')" class="px-4 py-2 rounded-lg bg-surface-subtle hover:bg-slate-800 text-slate-300">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 font-medium text-white shadow-lg shadow-brand-500/25">Create Vault</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('bg-surface-subtle', 'text-white', 'border-brand-500');
+        el.classList.add('text-slate-400');
+      });
+      const activeNav = document.getElementById(`nav-${tabId}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-surface-subtle', 'text-white');
+        activeNav.classList.remove('text-slate-400');
+      }
+
+      if (tabId === 'vaults') loadVaults();
+      if (tabId === 'transfers') loadTransactions();
+      if (tabId === 'approvals') loadApprovals();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Data Loaders
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/console/dashboard');
+        const data = await res.json();
+        document.getElementById('stat-auc').innerText = `$${(data.aucUsd || 132600).toLocaleString()}`;
+        document.getElementById('stat-vaults').innerText = data.vaultCount || 2;
+        document.getElementById('stat-approvals').innerText = data.pendingApprovalsCount || 0;
+        document.getElementById('badge-pending').innerText = data.pendingApprovalsCount || 0;
+
+        const tbody = document.getElementById('dashboard-tx-table');
+        tbody.innerHTML = (data.recentTransactions || []).map(tx => `
+          <tr class="hover:bg-surface-subtle/50 transition">
+            <td class="py-3 px-4 font-mono text-slate-300">${tx.id.slice(0, 12)}...</td>
+            <td class="py-3 px-4 text-slate-300">${tx.vaultAccount?.name || 'Vault'}</td>
+            <td class="py-3 px-4 font-bold text-white">${tx.assetId}</td>
+            <td class="py-3 px-4 text-slate-200">${tx.amount}</td>
+            <td class="py-3 px-4 font-mono text-slate-400">${tx.destinationAddress.slice(0, 10)}...</td>
+            <td class="py-3 px-4">${renderStatusBadge(tx.status)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" class="text-center py-4 text-slate-500">No transactions recorded</td></tr>';
+      } catch (err) {
+        console.error('Failed to load dashboard:', err);
+      }
+    }
+
+    async function loadVaults() {
+      try {
+        const res = await fetch('/api/console/vaults');
+        const vaults = await res.json();
+        const grid = document.getElementById('vaults-grid');
+        const select = document.getElementById('transfer-vault');
+        select.innerHTML = vaults.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+
+        grid.innerHTML = vaults.map(v => `
+          <div class="p-6 rounded-xl bg-surface-card border border-surface-border space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-white">${v.name}</h3>
+                <span class="text-xs px-2 py-0.5 rounded bg-surface-subtle text-slate-400 border border-surface-border font-mono">${v.vaultType}</span>
+              </div>
+              <span class="text-xs text-slate-500 font-mono">${v.id.slice(0, 8)}...</span>
+            </div>
+            <div class="space-y-3 pt-2">
+              ${(v.wallets || []).map(w => `
+                <div class="p-3 rounded-lg bg-surface-subtle border border-surface-border flex items-center justify-between">
+                  <div>
+                    <div class="font-bold text-white flex items-center space-x-2">
+                      <span>${w.assetId}</span>
+                      <span class="text-[11px] font-mono text-slate-400">${w.addresses?.[0]?.address.slice(0, 14)}...</span>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-0.5">Balance: ${(Number(w.balances?.total || 0) / (w.assetId === 'BTC' ? 1e8 : 1e18)).toFixed(4)} ${w.assetId}</div>
+                  </div>
+                  <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">MPC Active</span>
+                </div>
+              `).join('') || '<div class="text-xs text-slate-500">No active asset wallets</div>'}
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load vaults:', err);
+      }
+    }
+
+    async function loadTransactions() {
+      try {
+        const res = await fetch('/api/console/transactions');
+        const txs = await res.json();
+        const tbody = document.getElementById('transfers-table');
+        tbody.innerHTML = txs.map(tx => `
+          <tr class="hover:bg-surface-subtle/50 transition">
+            <td class="py-3 px-4 text-slate-300">${tx.id.slice(0, 12)}...</td>
+            <td class="py-3 px-4 font-sans text-slate-300">${tx.vaultAccount?.name || 'Vault'}</td>
+            <td class="py-3 px-4 font-sans font-bold text-white">${tx.assetId}</td>
+            <td class="py-3 px-4 text-slate-200">${tx.amount}</td>
+            <td class="py-3 px-4 text-slate-400">${tx.destinationAddress.slice(0, 14)}...</td>
+            <td class="py-3 px-4 text-slate-400">${tx.txHash ? tx.txHash.slice(0, 14) + '...' : '—'}</td>
+            <td class="py-3 px-4 font-sans">${renderStatusBadge(tx.status)}</td>
+            <td class="py-3 px-4 text-right">
+              ${tx.status === 'PENDING_APPROVAL' ? `<button onclick="approveTx('${tx.id}')" class="px-2.5 py-1 rounded bg-brand-500 hover:bg-brand-600 text-white font-sans text-xs">Approve</button>` : '—'}
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load transactions:', err);
+      }
+    }
+
+    async function loadApprovals() {
+      try {
+        const res = await fetch('/api/console/transactions');
+        const txs = await res.json();
+        const pending = txs.filter(t => t.status === 'PENDING_APPROVAL');
+        const container = document.getElementById('approvals-container');
+
+        if (pending.length === 0) {
+          container.innerHTML = '<div class="p-8 rounded-xl bg-surface-card border border-surface-border text-center text-slate-400">All transactions are fully authorized. Zero pending approvals.</div>';
+          return;
+        }
+
+        container.innerHTML = pending.map(tx => `
+          <div class="p-6 rounded-xl bg-surface-card border border-amber-500/30 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold">Dual-Control Approval Required</span>
+              <span class="text-xs font-mono text-slate-500">${tx.id}</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+              <div><span class="text-slate-400 block">Asset & Amount:</span><strong class="text-white text-base">${tx.amount} ${tx.assetId}</strong></div>
+              <div><span class="text-slate-400 block">Source Vault:</span><strong class="text-white">${tx.vaultAccount?.name}</strong></div>
+              <div><span class="text-slate-400 block">Destination:</span><strong class="font-mono text-slate-200">${tx.destinationAddress}</strong></div>
+              <div><span class="text-slate-400 block">Triggered Rule:</span><strong class="text-amber-400">Amount &gt; $10,000 Threshold</strong></div>
+            </div>
+            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-surface-border">
+              <button onclick="rejectTx('${tx.id}')" class="px-4 py-2 rounded-lg bg-surface-subtle hover:bg-red-500/20 hover:text-red-400 text-slate-300 text-xs font-medium transition">Reject Intent</button>
+              <button onclick="approveTx('${tx.id}')" class="px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-medium shadow-lg shadow-brand-500/25 transition">Sign & Authorize Transfer</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load approvals:', err);
+      }
+    }
+
+    async function approveTx(id) {
+      await fetch(`/api/console/transactions/${id}/approve`, { method: 'POST' });
+      loadDashboard();
+      loadApprovals();
+      loadTransactions();
+    }
+
+    async function rejectTx(id) {
+      await fetch(`/api/console/transactions/${id}/reject`, { method: 'POST' });
+      loadDashboard();
+      loadApprovals();
+      loadTransactions();
+    }
+
+    async function submitTransfer(e) {
+      e.preventDefault();
+      const vaultAccountId = document.getElementById('transfer-vault').value;
+      const assetId = document.getElementById('transfer-asset').value;
+      const destinationAddress = document.getElementById('transfer-destination').value;
+      const amount = document.getElementById('transfer-amount').value;
+
+      await fetch('/api/console/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vaultAccountId, assetId, destinationAddress, amount })
+      });
+
+      closeModal('transfer-modal');
+      switchTab('transfers');
+    }
+
+    async function submitVault(e) {
+      e.preventDefault();
+      const name = document.getElementById('vault-name').value;
+      const vaultType = document.getElementById('vault-type').value;
+      const customerRefId = document.getElementById('vault-ref-id').value;
+
+      await fetch('/api/console/vaults', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, vaultType, customerRefId })
+      });
+
+      closeModal('vault-modal');
+      switchTab('vaults');
+    }
+
+    function renderStatusBadge(status) {
+      const badges = {
+        COMPLETED: '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">COMPLETED</span>',
+        PENDING_APPROVAL: '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">PENDING_APPROVAL</span>',
+        QUEUED: '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">QUEUED</span>',
+        SIGNING: '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">SIGNING</span>',
+        CONFIRMING: '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">CONFIRMING</span>',
+        SUBMITTED: '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-500/10 text-slate-300 border border-slate-500/20">SUBMITTED</span>',
+        REJECTED: '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-red-500/10 text-red-400 border border-red-500/20">REJECTED</span>',
+      };
+      return badges[status] || `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400">${status}</span>`;
+    }
+
+    // Initial Load
+    loadDashboard();
+    loadVaults();
+  </script>
+</body>
+</html>

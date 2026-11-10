@@ -2,6 +2,7 @@
   "name": "coffer",
   "version": "0.3.0",
   "description": "Independent, self-hosted digital asset custody platform with Fireblocks API compatibility",
+  "type": "module",
   "private": true,
   "workspaces": [
     "packages/*"

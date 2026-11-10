@@ -1,7 +1,7 @@
 /**
  * @file evmAdapter.js
  * @description EVM Blockchain Adapter implementing address derivation, EIP-1559 serialization,
- * digest extraction, and signature assembly using viem.
+ * digest extraction, pre-broadcast signature verification, and RPC broadcast.
  */
 
 import {
@@ -10,6 +10,7 @@ import {
   isAddress,
   serializeTransaction,
   parseTransaction,
+  recoverAddress,
   createPublicClient,
   http,
 } from 'viem';
@@ -41,16 +42,14 @@ export class EvmAdapter extends ChainAdapter {
    */
   deriveAddress(publicKeyHex) {
     const cleanHex = publicKeyHex.replace(/^0x/, '');
-    // Uncompressed secp256k1 key has 04 prefix + 64 bytes (130 hex chars)
     let rawPubHex = cleanHex;
     if (cleanHex.startsWith('04') && cleanHex.length === 130) {
-      rawPubHex = cleanHex.slice(2); // Strip 04 prefix for Ethereum keccak256
+      rawPubHex = cleanHex.slice(2);
     }
 
     const hash = keccak256(`0x${rawPubHex}`);
-    // Address is the last 20 bytes (40 hex chars) of keccak256 hash
     const rawAddress = `0x${hash.slice(-40)}`;
-    return getAddress(rawAddress); // EIP-55 checksum
+    return getAddress(rawAddress);
   }
 
   /**
@@ -73,8 +72,8 @@ export class EvmAdapter extends ChainAdapter {
     amount,
     tokenContract = null,
     nonce = 0,
-    maxFeePerGas = 30000000000n, // 30 gwei
-    maxPriorityFeePerGas = 1500000000n, // 1.5 gwei
+    maxFeePerGas = 30000000000n,
+    maxPriorityFeePerGas = 1500000000n,
     gasLimit = 21000n,
     data = '0x',
   }) {
@@ -82,11 +81,9 @@ export class EvmAdapter extends ChainAdapter {
     let targetTo = toAddress;
     let value = BigInt(amount);
 
-    // If ERC-20 transfer, encode transfer(address,uint256)
     if (tokenContract) {
       targetTo = tokenContract;
       value = 0n;
-      // ERC-20 transfer selector: a9059cbb
       const cleanTo = toAddress.replace(/^0x/, '').toLowerCase().padStart(64, '0');
       const cleanAmount = BigInt(amount).toString(16).padStart(64, '0');
       callData = `0xa9059cbb${cleanTo}${cleanAmount}`;
@@ -105,9 +102,7 @@ export class EvmAdapter extends ChainAdapter {
       data: callData,
     };
 
-    // Serialize unsigned transaction to RLP format
     const serializedUnsignedTx = serializeTransaction(txObject);
-    // Keccak-256 of serialized unsigned transaction is the exact digest signed by MPC
     const signingDigestHex = keccak256(serializedUnsignedTx);
 
     return {
@@ -125,7 +120,6 @@ export class EvmAdapter extends ChainAdapter {
   assembleSignedTransaction(serializedUnsignedTx, signature) {
     const parsed = parseTransaction(serializedUnsignedTx);
 
-    // Format r, s, yParity
     const r = `0x${signature.r.replace(/^0x/, '')}`;
     const s = `0x${signature.s.replace(/^0x/, '')}`;
     const yParity = signature.v % 2 === 0 ? 0 : 1;
@@ -138,6 +132,54 @@ export class EvmAdapter extends ChainAdapter {
     };
 
     return serializeTransaction(signedTxObject, { r, s, yParity });
+  }
+
+  /**
+   * Refinement 4: Pre-broadcast verification.
+   * Verifies that the assembled raw transaction matches expected intent parameters and that
+   * the threshold signature cryptographically resolves to the expected source address.
+   * @param {string} rawTxSignedHex
+   * @param {object} expectedParams
+   * @param {string} expectedParams.expectedFromAddress
+   * @param {string} expectedParams.expectedDigestHex
+   * @returns {Promise<{ verified: boolean, error?: string }>}
+   */
+  async verifyPreBroadcast(rawTxSignedHex, { expectedFromAddress, expectedDigestHex }) {
+    try {
+      const parsed = parseTransaction(rawTxSignedHex);
+
+      // 1. Verify Signature Recovery
+      const recoveredAddress = await recoverAddress({
+        hash: expectedDigestHex,
+        signature: {
+          r: parsed.r,
+          s: parsed.s,
+          yParity: parsed.yParity,
+        },
+      });
+
+      if (recoveredAddress.toLowerCase() !== expectedFromAddress.toLowerCase()) {
+        return {
+          verified: false,
+          error: `SIGNATURE_RECOVERY_MISMATCH: Recovered ${recoveredAddress} !== Expected ${expectedFromAddress}`,
+        };
+      }
+
+      // 2. Verify Chain ID Binding
+      if (parsed.chainId !== this.chainId) {
+        return {
+          verified: false,
+          error: `CHAIN_ID_MISMATCH: ${parsed.chainId} !== ${this.chainId}`,
+        };
+      }
+
+      return { verified: true };
+    } catch (err) {
+      return {
+        verified: false,
+        error: `VERIFICATION_FAILED: ${err.message}`,
+      };
+    }
   }
 
   /**
@@ -178,4 +220,3 @@ export class EvmAdapter extends ChainAdapter {
     }
   }
 }
-

@@ -5,7 +5,10 @@
 
 import { createApp } from './app.js';
 import { config } from './config/index.js';
+import { PrismaClient } from '@prisma/client';
 import { MpciumSignerAdapter, MockSignerAdapter } from '@coffer/signer-gateway';
+
+const prisma = new PrismaClient();
 
 // Initialize Signer Provider based on configuration
 let signerProvider;
@@ -20,7 +23,7 @@ if (config.signerProviderType === 'mpcium') {
 }
 
 const app = createApp({
-  prismaClient: null, // Prisma connected when DB initialized
+  prismaClient: prisma,
   signerProvider,
 });
 
