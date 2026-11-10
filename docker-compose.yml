@@ -12,7 +12,7 @@ services:
       MYSQL_USER: coffer_user
       MYSQL_PASSWORD: coffer_secret_pass
     ports:
-      - "3306:3306"
+      - "3308:3306"
     volumes:
       - coffer_db_data:/var/lib/mysql
     networks:
@@ -74,3 +74,4 @@ volumes:
   coffer_db_data:
   coffer_indexer_db_data:
   coffer_redis_data:
+

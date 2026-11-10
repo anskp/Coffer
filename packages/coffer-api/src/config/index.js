@@ -23,3 +23,4 @@ export const config = {
   jwtClockToleranceSec: 30,
   jwtMaxTtlSec: 60,
 };
+

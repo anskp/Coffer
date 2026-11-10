@@ -1,0 +1,15 @@
+{
+  "name": "@coffer/chain-adapters",
+  "version": "0.5.0",
+  "description": "COFFER multi-chain adapters (EVM, Bitcoin, Solana)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "viem": "^2.23.5"
+  },
+  "license": "Apache-2.0"
+}
+

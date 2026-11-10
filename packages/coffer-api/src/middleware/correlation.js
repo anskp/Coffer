@@ -11,3 +11,4 @@ export function correlationMiddleware(req, res, next) {
   res.setHeader('X-Correlation-ID', correlationId);
   next();
 }
+

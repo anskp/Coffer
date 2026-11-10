@@ -49,3 +49,4 @@ export class SignerProvider {
     throw new Error('SignerProvider.getClusterHealth must be implemented by adapter');
   }
 }
+

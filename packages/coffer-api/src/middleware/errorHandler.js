@@ -24,3 +24,4 @@ export function errorHandlerMiddleware(err, req, res, next) {
 
   res.status(statusCode).json(errorEnvelope);
 }
+

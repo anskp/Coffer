@@ -1,0 +1,18 @@
+{
+  "name": "@coffer/worker",
+  "version": "0.5.0",
+  "description": "COFFER background worker for outbox dispatch, transaction state progression and reconciliation",
+  "type": "module",
+  "main": "src/worker.js",
+  "scripts": {
+    "start": "node src/worker.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@coffer/chain-adapters": "*",
+    "@coffer/signer-gateway": "*",
+    "@prisma/client": "^6.4.1"
+  },
+  "license": "Apache-2.0"
+}
+

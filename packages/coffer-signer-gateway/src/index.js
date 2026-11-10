@@ -7,3 +7,4 @@ export { SignerProvider } from './signerProvider.js';
 export { MpciumSignerAdapter } from './adapters/mpciumAdapter.js';
 export { MockSignerAdapter } from './adapters/mockAdapter.js';
 export { AuthorizationGrantValidator } from './grantValidator.js';
+

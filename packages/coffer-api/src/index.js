@@ -28,3 +28,4 @@ app.listen(config.port, () => {
   console.log(`[COFFER API] Server running on port ${config.port} (env: ${config.env})`);
   console.log(`[COFFER API] Fireblocks Facade active at http://localhost:${config.port}/v1`);
 });
+
