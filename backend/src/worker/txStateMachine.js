@@ -65,13 +65,21 @@ export class TxStateMachine {
         data: { status: 'SIGNING', subStatus: 'DISPATCHED_TO_MPCIUM' },
       });
 
+      let sourceWallet = tx.sourceWallet;
+      if (!sourceWallet || !sourceWallet.keyReference) {
+        sourceWallet = await prisma.wallet.findUnique({
+          where: { id: tx.sourceWalletId },
+          include: { keyReference: true, addresses: true },
+        });
+      }
+
       const chainKey = tx.chainKey;
       const isEvm = chainKey.startsWith('ETH') || chainKey.startsWith('POLYGON') || chainKey.startsWith('BASE') || chainKey.startsWith('ARBITRUM');
       const isBtc = chainKey.startsWith('BTC');
       const isSol = chainKey.startsWith('SOL');
 
       const algorithm = isSol ? 'EDDSA_ED25519' : 'ECDSA_SECP256K1';
-      const keyRef = tx.sourceWallet?.keyReference;
+      const keyRef = sourceWallet?.keyReference;
       const mpciumKeyId = keyRef?.clusterId || keyRef?.id || 'key-default';
 
       // 1. Threshold Signing via MPCIUM
@@ -94,7 +102,7 @@ export class TxStateMachine {
       });
 
       // 2. Cryptographic Pre-Broadcast Verification
-      const expectedSourceAddress = tx.sourceWallet?.addresses?.[0]?.address || '0x' + '00'.repeat(20);
+      const expectedSourceAddress = sourceWallet?.addresses?.[0]?.address || '0x' + '00'.repeat(20);
       let verification;
       if (isEvm) {
         verification = await evmAdapter.verifyPreBroadcast({
@@ -123,7 +131,7 @@ export class TxStateMachine {
           data: {
             status: 'FAILED',
             subStatus: 'PRE_BROADCAST_SECURITY_CHECK_FAILED',
-            note: verification.error,
+            failureReason: verification.error,
           },
         });
         return;
@@ -184,7 +192,7 @@ export class TxStateMachine {
             amount: tx.amount,
             assetId: tx.assetId,
           },
-          status: 'PENDING',
+          published: false,
         },
       });
     } catch (err) {
@@ -193,7 +201,7 @@ export class TxStateMachine {
         data: {
           status: 'FAILED',
           subStatus: 'WORKER_EXECUTION_ERROR',
-          note: err.message,
+          failureReason: err.message,
         },
       });
     }

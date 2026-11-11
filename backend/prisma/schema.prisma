@@ -237,8 +237,12 @@ model TransactionIntent {
   priority            String         @default("MEDIUM") // LOW, MEDIUM, HIGH
 
   status              TxStatus       @default(CREATED)
+  subStatus           String?
   policyVersionId     String?
   signingDigest       String?        // Exact 32-byte hash signed by MPC
+  signedDigest        String?        @db.LongText
+  rawPayload          String?        @db.LongText
+  authorizationGrantToken String?    @db.LongText
   txHash              String?        // On-chain broadcast hash
   rawTxSigned         String?        @db.LongText
   blockNumber         BigInt?

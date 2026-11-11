@@ -13,7 +13,8 @@ import { grantValidator } from './grantValidator.js';
 export class MpciumClient {
   constructor() {
     this.nodes = config.mpcium.nodes;
-    this.primaryNodeUrl = this.nodes[0].url;
+    this.primaryNodeUrl = config.signerGateway.url || 'http://127.0.0.1:50051';
+    this.timeoutMs = config.signerGateway.timeoutMs || 25000;
   }
 
   /**
@@ -23,7 +24,7 @@ export class MpciumClient {
   async keygen(curve = 'SECP256K1') {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3000);
+      const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
       const res = await fetch(`${this.primaryNodeUrl}/v1/mpc/keygen`, {
         method: 'POST',
@@ -83,7 +84,7 @@ export class MpciumClient {
     // 2. Attempt call to MPCIUM cluster
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
+      const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
 
       const res = await fetch(`${this.primaryNodeUrl}/v1/mpc/sign`, {
         method: 'POST',

@@ -35,15 +35,15 @@ export const config = {
   },
 
   signerGateway: {
-    url: process.env.SIGNER_GATEWAY_URL || 'http://127.0.0.1:50051',
-    timeoutMs: parseInt(process.env.SIGNER_GATEWAY_TIMEOUT_MS || '15000', 10),
+    url: process.env.SIGNER_GATEWAY_URL || 'http://localhost:50051',
+    timeoutMs: parseInt(process.env.SIGNER_GATEWAY_TIMEOUT_MS || '25000', 10),
   },
 
   mpcium: {
     nodes: [
-      { id: 'node-1', name: 'MPC Node 1 (AWS us-east-1)', url: process.env.MPCIUM_NODE_1_URL || 'http://127.0.0.1:8001' },
-      { id: 'node-2', name: 'MPC Node 2 (GCP europe-west3)', url: process.env.MPCIUM_NODE_2_URL || 'http://127.0.0.1:8002' },
-      { id: 'node-3', name: 'MPC Node 3 (On-Prem HSM Tier-4)', url: process.env.MPCIUM_NODE_3_URL || 'http://127.0.0.1:8003' },
+      { id: 'node-1', name: 'MPC Node 1 (AWS us-east-1)', url: process.env.MPCIUM_NODE_1_URL || 'http://localhost:8001' },
+      { id: 'node-2', name: 'MPC Node 2 (GCP europe-west3)', url: process.env.MPCIUM_NODE_2_URL || 'http://localhost:8002' },
+      { id: 'node-3', name: 'MPC Node 3 (On-Prem HSM Tier-4)', url: process.env.MPCIUM_NODE_3_URL || 'http://localhost:8003' },
     ],
     threshold: 2,
     totalShares: 3,

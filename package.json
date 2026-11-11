@@ -8,6 +8,7 @@
     "dev": "pnpm --filter coffer-backend dev",
     "dev:backend": "pnpm --filter coffer-backend dev",
     "dev:frontend": "pnpm --filter coffer-frontend dev",
+    "dev:all": "concurrently -n backend,frontend -c green,cyan \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
     "build": "pnpm --filter coffer-frontend build",
     "test": "pnpm --filter coffer-backend test",
     "seed": "pnpm --filter coffer-backend seed",
