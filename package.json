@@ -1,30 +1,28 @@
 {
   "name": "coffer",
-  "version": "0.3.0",
-  "description": "Independent, self-hosted digital asset custody platform with Fireblocks API compatibility",
-  "type": "module",
+  "version": "0.5.0",
+  "description": "COFFER Institutional Digital Asset Custody Platform & Console",
   "private": true,
+  "type": "module",
   "workspaces": [
-    "packages/*"
+    "backend",
+    "frontend"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=packages/coffer-api",
-    "worker": "npm run start --workspace=packages/coffer-worker",
-    "test": "npm run test --workspaces --if-present",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
+    "dev": "npm run dev --workspace=backend",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=frontend",
+    "test": "npm run test --workspace=backend",
+    "seed": "npm run seed --workspace=backend",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },
   "devDependencies": {
-    "prisma": "^6.4.1"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.4.1"
+    "concurrently": "^9.1.2"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "license": "Apache-2.0"
 }
-

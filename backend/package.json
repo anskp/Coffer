@@ -1,0 +1,27 @@
+{
+  "name": "coffer-backend",
+  "version": "0.5.0",
+  "description": "COFFER Institutional Digital Asset Custody Server & Fireblocks API Facade",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test",
+    "seed": "node prisma/seed.js",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push"
+  },
+  "dependencies": {
+    "@noble/ed25519": "^2.2.3",
+    "@prisma/client": "^6.4.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jose": "^5.9.6",
+    "prisma": "^6.4.1",
+    "viem": "^2.23.5",
+    "zod": "^3.24.2"
+  },
+  "license": "Apache-2.0"
+}
