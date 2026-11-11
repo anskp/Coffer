@@ -69,3 +69,4 @@ usersRouter.delete(['/users/:userId', '/v1/users/:userId'], async (req, res, nex
     next(err);
   }
 });
+

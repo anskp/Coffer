@@ -179,3 +179,4 @@ export class EvmAdapter {
 }
 
 export const evmAdapter = new EvmAdapter();
+

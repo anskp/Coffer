@@ -38,3 +38,4 @@ All governance, policy changes, and transaction state changes are appended to th
 $$H_i = \text{SHA-256}(H_{i-1} \parallel \text{EventType} \parallel \text{EntityID} \parallel \text{Timestamp} \parallel \text{Payload})$$
 
 If an attacker modifies a past audit record or database entry, the hash chain breaks across all subsequent records, immediately alerting auditors.
+

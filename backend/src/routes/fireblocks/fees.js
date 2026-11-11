@@ -37,3 +37,4 @@ feesRouter.post(['/transactions/estimate_fee', '/v1/transactions/estimate_fee'],
 
   res.json(transformFeeEstimate(chainKey));
 });
+

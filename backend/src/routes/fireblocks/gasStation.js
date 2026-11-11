@@ -46,3 +46,4 @@ gasStationRouter.put(['/gas_station/configuration', '/v1/gas_station/configurati
   gasConfig.configuration = { ...gasConfig.configuration, ...req.body };
   res.json(gasConfig.configuration);
 });
+

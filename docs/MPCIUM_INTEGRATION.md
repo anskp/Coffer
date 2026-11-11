@@ -42,3 +42,4 @@ MPCIUM nodes must never sign a transaction digest unless accompanied by a crypto
 3. **Replay Protection**: Every grant includes a 16-byte random nonce. Once consumed, the nonce is stored in Redis/memory and any subsequent request with the same nonce is rejected immediately.
 4. **Time-to-Live (TTL)**: Grants expire after 5 minutes (300,000 ms).
 5. **Ed25519 Signature**: Signed by the offline Policy Engine private key and verified by the Signer Gateway before MPC execution.
+

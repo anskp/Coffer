@@ -69,3 +69,4 @@ describe('Multi-Chain Adapters', () => {
     assert.ok(result.serializedMessage);
   });
 });
+

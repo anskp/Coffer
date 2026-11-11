@@ -84,3 +84,4 @@ export function Sidebar({ currentTab, setCurrentTab, pendingApprovalsCount = 0 }
     </aside>
   );
 }
+

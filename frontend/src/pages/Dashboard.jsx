@@ -230,3 +230,4 @@ export function Dashboard({ onNavigate }) {
     </div>
   );
 }
+

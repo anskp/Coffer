@@ -70,3 +70,4 @@ webhooksRouter.delete(['/webhooks/:webhookId', '/v1/webhooks/:webhookId'], async
     next(err);
   }
 });
+

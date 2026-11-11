@@ -94,3 +94,4 @@ tapRouter.post(['/tap/rules', '/v1/tap/rules'], async (req, res, next) => {
 tapRouter.get(['/tap/draft', '/v1/tap/draft'], (req, res) => {
   res.json({ status: 'NO_ACTIVE_DRAFT', rules: [] });
 });
+

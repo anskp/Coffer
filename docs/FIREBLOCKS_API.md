@@ -79,3 +79,4 @@ COFFER implements full compatibility with the Fireblocks API authentication prot
 - `GET /v1/supported_assets` — Supported digital assets catalog
 - `GET /v1/workspaces` — Workspace hierarchy
 - `GET /v1/audit_logs` — Audit log trail
+

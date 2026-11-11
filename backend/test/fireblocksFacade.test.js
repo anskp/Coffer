@@ -119,3 +119,4 @@ describe('Fireblocks API Facade & Console API', () => {
     assert.strictEqual(data.mpcCluster.nodesOnline, 3);
   });
 });
+

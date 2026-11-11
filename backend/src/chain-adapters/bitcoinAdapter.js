@@ -188,3 +188,4 @@ export class BitcoinAdapter {
 }
 
 export const bitcoinAdapter = new BitcoinAdapter();
+

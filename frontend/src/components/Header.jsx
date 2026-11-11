@@ -43,3 +43,4 @@ export function Header({ workspaceName = 'Primary Treasury Workspace' }) {
     </header>
   );
 }
+

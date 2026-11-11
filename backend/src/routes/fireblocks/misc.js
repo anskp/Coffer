@@ -71,3 +71,4 @@ miscRouter.get(['/exchange_accounts', '/v1/exchange_accounts'], (req, res) => {
 miscRouter.get(['/fiat_accounts', '/v1/fiat_accounts'], (req, res) => {
   res.json([]);
 });
+

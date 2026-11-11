@@ -82,3 +82,4 @@ Coffer/
 1. **Core Database (MySQL 8 - Port 3308)**: Stores tenants, vaults, wallets, policies, transactions, and audit records.
 2. **Blockchain Indexer Database (Port 3307)**: Strictly isolated from Core DB. Blockchain blocks and unconfirmed reorg data cannot contaminate settled custody balances.
 3. **Redis (Port 6379)**: Caches authorization nonces, rate limits, and task coordination.
+

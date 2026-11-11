@@ -4,22 +4,28 @@
   "description": "COFFER Institutional Digital Asset Custody Platform & Console",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
   "scripts": {
-    "dev": "npm run dev --workspace=backend",
-    "dev:backend": "npm run dev --workspace=backend",
-    "dev:frontend": "npm run dev --workspace=frontend",
-    "build": "npm run build --workspace=frontend",
-    "test": "npm run test --workspace=backend",
-    "seed": "npm run seed --workspace=backend",
+    "dev": "pnpm --filter coffer-backend dev",
+    "dev:backend": "pnpm --filter coffer-backend dev",
+    "dev:frontend": "pnpm --filter coffer-frontend dev",
+    "build": "pnpm --filter coffer-frontend build",
+    "test": "pnpm --filter coffer-backend test",
+    "seed": "pnpm --filter coffer-backend seed",
+    "prisma:generate": "pnpm --filter coffer-backend prisma:generate",
+    "prisma:push": "pnpm --filter coffer-backend prisma:push",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild"
+    ]
   },
   "engines": {
     "node": ">=20.0.0"

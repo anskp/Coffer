@@ -80,16 +80,17 @@ Coffer/
 
 ---
 
-## Quickstart Guide
+## Local Development with pnpm
 
 ### 1. Prerequisites
 - **Node.js**: v20.0.0 or higher
-- **Docker & Docker Compose**: For local MySQL 8 and Redis instances
+- **pnpm**: v9+ / v11 (`corepack enable && corepack prepare pnpm@latest --activate`)
+- **Docker**: For MySQL 8 and Redis instances (`pnpm docker:up`)
 
 ### 2. Infrastructure Startup
 Launch the isolated database and caching containers:
 ```bash
-npm run docker:up
+pnpm docker:up
 ```
 *Port allocations:*
 - Core Database: `localhost:3308` (User: `coffer_user`, Pass: `coffer_secret_pass`, DB: `coffer_db`)
@@ -98,13 +99,13 @@ npm run docker:up
 
 ### 3. Database Initialization & Seeding
 ```bash
-npm run seed
+pnpm seed
 ```
-Seeds the initial institutional tenant, workspace, cold & hot vaults, MPC key references, TAP dual-control policy, and sample transfers.
+Seeds the institutional tenant, workspace, cold & hot vaults, MPC key references, TAP dual-control policy, and sample transfers.
 
 ### 4. Run Automated Test Suite
 ```bash
-npm test
+pnpm test
 ```
 Executes all unit and integration test suites:
 - EVM, Bitcoin Bech32, and Solana Ed25519 Chain Adapters
@@ -116,12 +117,28 @@ Executes all unit and integration test suites:
 Start both backend and frontend applications concurrently:
 ```bash
 # Terminal 1: Backend API Server (Port 3000)
-npm run dev:backend
+pnpm dev:backend
 
 # Terminal 2: Institutional Console UI (Port 5173)
-npm run dev:frontend
+pnpm dev:frontend
 ```
 Open **[http://localhost:5173](http://localhost:5173)** to access the institutional custody console.
+
+---
+
+## Docker Production Deployment
+
+Multi-stage Dockerfiles are provided for both services. When ready to containerize the entire stack:
+
+```bash
+# Build and run the entire stack (Databases + Backend + Frontend Nginx) in Docker:
+docker compose --profile full up -d --build
+
+# Stop all containers:
+docker compose --profile full down
+```
+- `backend/Dockerfile`: Multi-stage Debian Slim container with OpenSSL and Prisma runtime.
+- `frontend/Dockerfile`: Multi-stage Nginx Alpine container serving optimized Vite static bundles with reverse-proxy for `/api` and `/v1`.
 
 ---
 
@@ -159,3 +176,4 @@ COFFER provides compatibility with the standard Fireblocks v2 API:
 ## License
 
 Distributed under the Apache 2.0 License.
+

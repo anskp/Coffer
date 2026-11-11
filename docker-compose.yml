@@ -66,6 +66,56 @@ services:
       timeout: 5s
       retries: 5
 
+  # ----------------------------------------------------------------------------
+  # 4. BACKEND: COFFER Custody Server & Fireblocks API Facade
+  # (Activate with: docker compose --profile full up -d --build)
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: coffer_backend
+    profiles:
+      - app
+      - full
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: "mysql://coffer_user:coffer_secret_pass@coffer_db:3306/coffer_db"
+      INDEXER_DATABASE_URL: "mysql://coffer_indexer:indexer_secret_pass@coffer_indexer_db:3306/coffer_indexer_db"
+      REDIS_URL: "redis://coffer_redis:6379"
+      SIGNER_GATEWAY_URL: "http://signer-gateway:50051"
+    depends_on:
+      coffer_db:
+        condition: service_healthy
+      coffer_redis:
+        condition: service_healthy
+    networks:
+      - coffer_internal_net
+
+  # ----------------------------------------------------------------------------
+  # 5. FRONTEND: Institutional Custody Web Console
+  # (Activate with: docker compose --profile full up -d --build)
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: coffer_frontend
+    profiles:
+      - app
+      - full
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - coffer_internal_net
+
 networks:
   coffer_internal_net:
     driver: bridge
@@ -74,4 +124,3 @@ volumes:
   coffer_db_data:
   coffer_indexer_db_data:
   coffer_redis_data:
-

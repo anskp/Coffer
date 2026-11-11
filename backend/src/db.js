@@ -15,3 +15,4 @@ if (!BigInt.prototype.toJSON) {
 export const prisma = new PrismaClient({
   log: process.env.NODE_ENV === 'test' ? [] : ['warn', 'error'],
 });
+
