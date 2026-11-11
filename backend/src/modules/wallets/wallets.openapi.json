@@ -1,0 +1,142 @@
+{
+  "tags": [
+    {
+      "name": "Wallets",
+      "description": "External Unmanaged Whitelists, Internal Wallets & Smart Contracts"
+    }
+  ],
+  "paths": {
+    "/v1/external_wallets": {
+      "get": {
+        "summary": "List external wallets",
+        "description": "Returns whitelisted external counterparty addresses.",
+        "tags": ["Wallets"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Array of external wallets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ExternalWallet" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create external wallet",
+        "description": "Adds a counterparty wallet address to the tenant whitelist.",
+        "tags": ["Wallets"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Bitstamp Liquidity" },
+                  "customerRefId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "External wallet created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExternalWallet" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/external_wallets/{walletId}": {
+      "get": {
+        "summary": "Get external wallet",
+        "tags": ["Wallets"],
+        "parameters": [
+          { "name": "walletId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExternalWallet" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete external wallet",
+        "tags": ["Wallets"],
+        "parameters": [
+          { "name": "walletId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "success": { "type": "boolean", "example": true } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/internal_wallets": {
+      "get": {
+        "summary": "List internal unmanaged wallets",
+        "description": "Returns unmanaged non-custodial wallets tracked for reconciliation.",
+        "tags": ["Wallets"],
+        "responses": {
+          "200": {
+            "description": "Array of internal unmanaged wallets",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/contracts": {
+      "get": {
+        "summary": "List whitelisted smart contracts",
+        "description": "Returns verified smart contracts allowed for custody interactions.",
+        "tags": ["Wallets"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExternalWallet": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "ext-wlt-01" },
+          "name": { "type": "string", "example": "Kraken Treasury Destination" },
+          "customerRefId": { "type": "string", "nullable": true },
+          "assets": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    }
+  }
+}

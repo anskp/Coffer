@@ -1,0 +1,78 @@
+{
+  "tags": [
+    {
+      "name": "Fees",
+      "description": "Dynamic Blockchain Gas & Network Fee Estimation"
+    }
+  ],
+  "paths": {
+    "/v1/estimate_network_fee": {
+      "get": {
+        "summary": "Estimate network fee",
+        "description": "Calculates low, medium, and high fee estimates for a given asset using live RPC or chain indexers.",
+        "tags": ["Fees"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "parameters": [
+          { "name": "assetId", "in": "query", "required": true, "schema": { "type": "string", "example": "ETH_SEPOLIA" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estimated fees",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "low": { "type": "object", "properties": { "networkFee": { "type": "string", "example": "0.00021" } } },
+                    "medium": { "type": "object", "properties": { "networkFee": { "type": "string", "example": "0.00035" } } },
+                    "high": { "type": "object", "properties": { "networkFee": { "type": "string", "example": "0.00050" } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/estimate_fee": {
+      "post": {
+        "summary": "Estimate transaction fee",
+        "description": "Calculates precise network gas and transaction fee for a specific transfer payload.",
+        "tags": ["Fees"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["assetId", "amount"],
+                "properties": {
+                  "assetId": { "type": "string", "example": "ETH_SEPOLIA" },
+                  "amount": { "type": "string", "example": "1.0" },
+                  "operation": { "type": "string", "example": "TRANSFER" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estimated transaction fee",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "low": { "type": "object" },
+                    "medium": { "type": "object" },
+                    "high": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

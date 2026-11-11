@@ -1,0 +1,306 @@
+{
+  "tags": [
+    {
+      "name": "Console API",
+      "description": "Administrative Web Console APIs, MPC Node Telemetry & Governance Approvals"
+    }
+  ],
+  "paths": {
+    "/api/console/dashboard": {
+      "get": {
+        "summary": "Console dashboard summary",
+        "description": "Returns aggregate financial balances, pending approvals count, MPC quorum status, and recent activity.",
+        "tags": ["Console API"],
+        "responses": {
+          "200": {
+            "description": "Dashboard overview metrics",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ConsoleDashboardResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/vaults": {
+      "get": {
+        "summary": "List vaults for console",
+        "tags": ["Console API"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create vault from console",
+        "tags": ["Console API"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Secondary Reserve Vault" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/vaults/{vaultId}/assets": {
+      "post": {
+        "summary": "Provision asset wallet with live MPC DKG",
+        "description": "Executes real DKG ceremony across MPCIUM cluster nodes and generates blockchain address.",
+        "tags": ["Console API"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["assetId"],
+                "properties": {
+                  "assetId": { "type": "string", "example": "ETH_SEPOLIA" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Asset wallet provisioned with MPC key reference",
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/transfers": {
+      "get": {
+        "summary": "List console transfers",
+        "tags": ["Console API"],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "type": "array", "items": { "type": "object" } } }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Initiate console transfer with TAP evaluation",
+        "tags": ["Console API"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["vaultAccountId", "assetId", "destinationAddress", "amount"],
+                "properties": {
+                  "vaultAccountId": { "type": "string" },
+                  "assetId": { "type": "string" },
+                  "destinationAddress": { "type": "string" },
+                  "amount": { "type": "string" },
+                  "feeLevel": { "type": "string", "default": "MEDIUM" },
+                  "note": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/approvals": {
+      "get": {
+        "summary": "List pending TAP dual-control approvals",
+        "tags": ["Console API"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "type": "array", "items": { "type": "object" } } }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/approvals/{id}/action": {
+      "post": {
+        "summary": "Submit approval vote (Approve / Reject)",
+        "tags": ["Console API"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["APPROVE", "REJECT"], "example": "APPROVE" },
+                  "reason": { "type": "string", "example": "Dual control verification completed" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/mpc-cluster": {
+      "get": {
+        "summary": "Get MPCIUM cluster health and active keys",
+        "tags": ["Console API"],
+        "responses": {
+          "200": {
+            "description": "Cluster health and active keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "health": { "$ref": "#/components/schemas/ClusterHealthResponse" },
+                    "activeKeys": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/mpc-cluster/dkg": {
+      "post": {
+        "summary": "Trigger on-demand DKG ceremony",
+        "tags": ["Console API"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "curve": { "type": "string", "enum": ["SECP256K1", "ED25519"], "default": "SECP256K1" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/audits": {
+      "get": {
+        "summary": "Get console audit trail",
+        "tags": ["Console API"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "type": "array", "items": { "type": "object" } } }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/settings": {
+      "get": {
+        "summary": "Get console security & system settings",
+        "tags": ["Console API"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": { "schema": { "type": "object" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConsoleDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "totalVaults": { "type": "integer", "example": 14 },
+              "totalWallets": { "type": "integer", "example": 6 },
+              "pendingApprovals": { "type": "integer", "example": 0 },
+              "totalTransfers": { "type": "integer", "example": 12 },
+              "portfolioUsd": { "type": "string", "example": "245000.00" }
+            }
+          },
+          "mpcHealth": { "$ref": "#/components/schemas/ClusterHealthResponse" }
+        }
+      },
+      "ClusterHealthResponse": {
+        "type": "object",
+        "properties": {
+          "clusterId": { "type": "string", "example": "cluster-prod-01" },
+          "threshold": { "type": "string", "example": "2-of-3" },
+          "quorumStatus": { "type": "string", "example": "QUORUM_HEALTHY" },
+          "nodesOnline": { "type": "integer", "example": 3 },
+          "totalNodes": { "type": "integer", "example": 3 },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "example": "node-1" },
+                "name": { "type": "string", "example": "MPC Node 1 (AWS us-east-1)" },
+                "url": { "type": "string", "example": "http://localhost:8001" },
+                "status": { "type": "string", "example": "ONLINE" },
+                "latencyMs": { "type": "integer", "example": 14 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

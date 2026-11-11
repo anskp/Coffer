@@ -1,0 +1,82 @@
+{
+  "tags": [
+    {
+      "name": "Gas Station",
+      "description": "Automated Gas Fueling & Balance Buffer Management"
+    }
+  ],
+  "paths": {
+    "/v1/gas_station": {
+      "get": {
+        "summary": "Get gas station overview",
+        "description": "Returns current gas station balance, configured asset thresholds, and refueling history.",
+        "tags": ["Gas Station"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Gas station overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "balance": { "type": "string", "example": "2.5" },
+                    "configuration": { "$ref": "#/components/schemas/GasStationConfig" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/gas_station/configuration": {
+      "get": {
+        "summary": "Get gas station configuration",
+        "tags": ["Gas Station"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GasStationConfig" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update gas station configuration",
+        "tags": ["Gas Station"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GasStationConfig" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GasStationConfig" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GasStationConfig": {
+        "type": "object",
+        "properties": {
+          "gasThreshold": { "type": "string", "example": "0.005" },
+          "gasCap": { "type": "string", "example": "0.05" },
+          "maxFeePerGas": { "type": "string", "example": "100" }
+        }
+      }
+    }
+  }
+}

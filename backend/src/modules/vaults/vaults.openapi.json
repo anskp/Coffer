@@ -1,0 +1,392 @@
+{
+  "tags": [
+    {
+      "name": "Vaults",
+      "description": "Institutional Vault Accounts, Multi-chain Asset Wallets & Address Derivation"
+    }
+  ],
+  "paths": {
+    "/v1/vault/accounts": {
+      "get": {
+        "summary": "List all vault accounts",
+        "description": "Returns a paginated list of institutional vault accounts and their associated asset wallets.",
+        "tags": ["Vaults"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "parameters": [
+          {
+            "name": "namePrefix",
+            "in": "query",
+            "description": "Filter vault accounts with name prefix",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of vault accounts to return",
+            "schema": { "type": "integer", "default": 50 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of vault accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/VaultAccount" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create vault account",
+        "description": "Creates a new logical vault container within the tenant workspace.",
+        "tags": ["Vaults"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }, { "IdempotencyAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateVaultAccountRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Vault account created successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VaultAccount" }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or missing name"
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}": {
+      "get": {
+        "summary": "Get vault account details",
+        "description": "Retrieves metadata, asset wallets, and balances for a specific vault account.",
+        "tags": ["Vaults"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "description": "Vault account UUID",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vault account details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VaultAccount" }
+              }
+            }
+          },
+          "404": { "description": "Vault account not found" }
+        }
+      },
+      "put": {
+        "summary": "Update vault account",
+        "description": "Renames an existing vault account.",
+        "tags": ["Vaults"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Treasury Primary Vault" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vault account updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VaultAccount" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/hide": {
+      "post": {
+        "summary": "Hide vault account",
+        "description": "Marks a vault account as hidden on the web console UI.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Vault account hidden" }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/unhide": {
+      "post": {
+        "summary": "Unhide vault account",
+        "description": "Restores a hidden vault account to the active UI views.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Vault account restored to active view" }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/set_auto_fuel": {
+      "post": {
+        "summary": "Configure auto fueling",
+        "description": "Toggles automatic gas station refueling for transactions originating from this vault.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["autoFuel"],
+                "properties": {
+                  "autoFuel": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Auto-fueling updated" }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/max_spendable_amount": {
+      "get": {
+        "summary": "Calculate max spendable amount",
+        "description": "Computes the maximum spendable balance for an asset accounting for network gas reserves.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "assetId", "in": "query", "required": true, "schema": { "type": "string", "example": "ETH_SEPOLIA" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calculated spendable amount",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "maxSpendableAmount": { "type": "string", "example": "10.49965" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/{assetId}": {
+      "get": {
+        "summary": "Get asset wallet",
+        "description": "Returns asset wallet balances, addresses, and MPC key status.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "assetId", "in": "path", "required": true, "schema": { "type": "string", "example": "ETH_SEPOLIA" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset wallet information",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AssetWallet" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create asset wallet via MPC DKG",
+        "description": "Executes a Distributed Key Generation ceremony across the 3 MPCIUM nodes and derives a native blockchain deposit address.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "assetId", "in": "path", "required": true, "schema": { "type": "string", "example": "ETH_SEPOLIA" } }
+        ],
+        "responses": {
+          "201": {
+            "description": "Asset wallet successfully provisioned",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AssetWallet" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/{assetId}/addresses": {
+      "get": {
+        "summary": "List deposit addresses",
+        "description": "Returns all public deposit addresses generated for this asset wallet.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "assetId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of deposit addresses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/VaultAddress" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Generate new address",
+        "description": "Generates a secondary address (or change address) for this asset wallet.",
+        "tags": ["Vaults"],
+        "parameters": [
+          { "name": "vaultId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "assetId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": { "type": "string", "example": "Deposit Sub-address 01" },
+                  "customerRefId": { "type": "string", "example": "usr_99812" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "New deposit address created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VaultAddress" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/assets": {
+      "get": {
+        "summary": "Get aggregate vault asset balances",
+        "description": "Calculates aggregate total, available, and pending balances across all vaults.",
+        "tags": ["Vaults"],
+        "responses": {
+          "200": {
+            "description": "Aggregate balances by asset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string", "example": "ETH_SEPOLIA" },
+                      "total": { "type": "string", "example": "142.500000000000000000" },
+                      "available": { "type": "string", "example": "140.000000000000000000" },
+                      "pending": { "type": "string", "example": "2.500000000000000000" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VaultAccount": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "vault-acc-01" },
+          "name": { "type": "string", "example": "Operational Cold Vault" },
+          "hiddenOnUI": { "type": "boolean", "example": false },
+          "customerRefId": { "type": "string", "nullable": true },
+          "autoFuel": { "type": "boolean", "example": false },
+          "assets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AssetWallet" }
+          }
+        }
+      },
+      "CreateVaultAccountRequest": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "example": "Treasury Primary Vault" },
+          "hiddenOnUI": { "type": "boolean", "default": false },
+          "customerRefId": { "type": "string" },
+          "autoFuel": { "type": "boolean", "default": false }
+        }
+      },
+      "AssetWallet": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "ETH_SEPOLIA" },
+          "total": { "type": "string", "example": "10.500000000000000000" },
+          "available": { "type": "string", "example": "10.500000000000000000" },
+          "pending": { "type": "string", "example": "0.000000000000000000" },
+          "lockedAmount": { "type": "string", "example": "0.000000000000000000" },
+          "address": { "type": "string", "example": "0x9a5072087022941736684327fb061b96dc4f1f91" }
+        }
+      },
+      "VaultAddress": {
+        "type": "object",
+        "properties": {
+          "assetId": { "type": "string", "example": "ETH_SEPOLIA" },
+          "address": { "type": "string", "example": "0x9a5072087022941736684327fb061b96dc4f1f91" },
+          "tag": { "type": "string", "nullable": true },
+          "description": { "type": "string", "nullable": true },
+          "type": { "type": "string", "example": "Permanent" },
+          "customerRefId": { "type": "string", "nullable": true },
+          "addressIndex": { "type": "integer", "example": 0 }
+        }
+      }
+    }
+  }
+}

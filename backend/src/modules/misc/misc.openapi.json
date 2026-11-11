@@ -1,0 +1,140 @@
+{
+  "tags": [
+    {
+      "name": "System & Compliance",
+      "description": "System Probes, Supported Assets, Workspaces & Immutable Audit Trail"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "System Health Probe",
+        "description": "Returns platform health, version, and timestamp. Unauthenticated probe for orchestrators and load balancers.",
+        "tags": ["System & Compliance"],
+        "responses": {
+          "200": {
+            "description": "System operational",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "OK" },
+                    "product": { "type": "string", "example": "COFFER Institutional Custody" },
+                    "version": { "type": "string", "example": "0.5.0" },
+                    "timestamp": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/supported_assets": {
+      "get": {
+        "summary": "List supported blockchain assets",
+        "description": "Returns catalog of supported blockchain assets, networks, and token standards.",
+        "tags": ["System & Compliance"],
+        "responses": {
+          "200": {
+            "description": "Array of supported assets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SupportedAsset" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces": {
+      "get": {
+        "summary": "Get workspace details",
+        "tags": ["System & Compliance"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "name": { "type": "string" },
+                    "tenantId": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit_logs": {
+      "get": {
+        "summary": "Query immutable audit logs",
+        "description": "Returns cryptographic hash-chained audit records of platform operations.",
+        "tags": ["System & Compliance"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Array of audit events",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/exchange_accounts": {
+      "get": {
+        "summary": "List exchange connections",
+        "tags": ["System & Compliance"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fiat_accounts": {
+      "get": {
+        "summary": "List fiat accounts",
+        "tags": ["System & Compliance"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "type": "object" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SupportedAsset": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "ETH_SEPOLIA" },
+          "name": { "type": "string", "example": "Ethereum Sepolia" },
+          "type": { "type": "string", "example": "BASE_ASSET" },
+          "contractAddress": { "type": "string", "nullable": true },
+          "nativeAsset": { "type": "string", "example": "ETH_SEPOLIA" },
+          "decimals": { "type": "integer", "example": 18 }
+        }
+      }
+    }
+  }
+}

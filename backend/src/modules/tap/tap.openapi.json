@@ -1,0 +1,129 @@
+{
+  "tags": [
+    {
+      "name": "TAP Policy",
+      "description": "Transaction Authorization Policy, Quorum Matrices & Dual-Control Approvals"
+    }
+  ],
+  "paths": {
+    "/v1/tap/active": {
+      "get": {
+        "summary": "Get active TAP policy rules",
+        "description": "Returns active threshold rules, quorum requirements, and operator groups.",
+        "tags": ["TAP Policy"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Active policy rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rules": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/TapRule" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tap/rules": {
+      "get": {
+        "summary": "List all policy rules",
+        "tags": ["TAP Policy"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/TapRule" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create policy rule",
+        "description": "Appends a new governance rule (e.g. threshold limits or mandatory dual control) to the active policy draft.",
+        "tags": ["TAP Policy"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["ALLOW", "REQUIRE_APPROVAL", "BLOCK"], "example": "REQUIRE_APPROVAL" },
+                  "asset": { "type": "string", "example": "ETH_SEPOLIA" },
+                  "amount": { "type": "string", "example": "1.00" },
+                  "quorumRequired": { "type": "integer", "example": 2 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Policy rule created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TapRule" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tap/draft": {
+      "get": {
+        "summary": "Get draft policy",
+        "description": "Inspects pending uncommitted policy modifications awaiting quorum ratification.",
+        "tags": ["TAP Policy"],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "DRAFT" },
+                    "rules": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TapRule": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "rule-01" },
+          "type": { "type": "string", "example": "TRANSFER" },
+          "action": { "type": "string", "enum": ["ALLOW", "REQUIRE_APPROVAL", "BLOCK"], "example": "REQUIRE_APPROVAL" },
+          "asset": { "type": "string", "example": "ETH_SEPOLIA" },
+          "amount": { "type": "string", "example": "0.100000" },
+          "operators": {
+            "type": "object",
+            "properties": {
+              "users": { "type": "array", "items": { "type": "string" } },
+              "services": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

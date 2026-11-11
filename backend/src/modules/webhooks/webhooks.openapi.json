@@ -1,0 +1,95 @@
+{
+  "tags": [
+    {
+      "name": "Webhooks",
+      "description": "Event Publication, Notification Subscriptions & HMAC-SHA256 Signatures"
+    }
+  ],
+  "paths": {
+    "/v1/webhooks": {
+      "get": {
+        "summary": "List webhook subscriptions",
+        "tags": ["Webhooks"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Registered webhook endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/WebhookEndpoint" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Register webhook endpoint",
+        "description": "Configures an HTTPS destination URL and shared secret for HMAC-SHA256 event deliveries.",
+        "tags": ["Webhooks"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": { "type": "string", "example": "https://api.institution.com/coffer-webhooks" },
+                  "events": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "example": ["TRANSACTION_STATUS_UPDATED", "VAULT_CREATED"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Webhook endpoint registered",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WebhookEndpoint" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhookId}": {
+      "delete": {
+        "summary": "Delete webhook endpoint",
+        "tags": ["Webhooks"],
+        "parameters": [
+          { "name": "webhookId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "success": { "type": "boolean", "example": true } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WebhookEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "wh-endpoint-01" },
+          "url": { "type": "string", "example": "https://api.institution.com/coffer-webhooks" },
+          "enabled": { "type": "boolean", "example": true },
+          "events": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

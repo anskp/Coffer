@@ -1,0 +1,295 @@
+{
+  "tags": [
+    {
+      "name": "Transactions",
+      "description": "Institutional Transaction Lifecycle, MPC Signing, TAP Approvals & On-Chain Broadcast"
+    }
+  ],
+  "paths": {
+    "/v1/transactions": {
+      "get": {
+        "summary": "List transaction intents",
+        "description": "Retrieves transactions with comprehensive filters on status, asset, time ranges, and pagination.",
+        "tags": ["Transactions"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "description": "Filter by transaction status", "schema": { "type": "string" } },
+          { "name": "assetId", "in": "query", "description": "Filter by asset identifier", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "description": "Maximum number of records", "schema": { "type": "integer", "default": 50 } },
+          { "name": "orderBy", "in": "query", "schema": { "type": "string", "default": "createdAt" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of transactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/TransactionResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create transaction intent",
+        "description": "Submits a transfer intent. The platform validates parameters, runs TAP dual-control policy rules, and queues the intent for MPC signing or operator approval.",
+        "tags": ["Transactions"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }, { "IdempotencyAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateTransactionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction created and queued",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "400": { "description": "Validation or balance error" }
+        }
+      }
+    },
+    "/v1/transactions/{txId}": {
+      "get": {
+        "summary": "Get transaction details",
+        "description": "Returns full details including on-chain transaction hash, block confirmations, fee metrics, and TAP approval state.",
+        "tags": ["Transactions"],
+        "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
+        "parameters": [
+          { "name": "txId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionResponse" }
+              }
+            }
+          },
+          "404": { "description": "Transaction not found" }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/cancel": {
+      "post": {
+        "summary": "Cancel transaction",
+        "description": "Cancels a transaction currently in PENDING_APPROVAL or QUEUED state before it has been submitted to the blockchain.",
+        "tags": ["Transactions"],
+        "parameters": [
+          { "name": "txId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "success": { "type": "boolean", "example": true } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/drop": {
+      "post": {
+        "summary": "Drop stuck transaction",
+        "description": "Administrative drop of a failed or permanently stuck transaction.",
+        "tags": ["Transactions"],
+        "parameters": [
+          { "name": "txId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction dropped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "success": { "type": "boolean", "example": true } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/freeze": {
+      "post": {
+        "summary": "Emergency freeze transaction",
+        "description": "Blocks transaction from executing or broadcasting during an incident.",
+        "tags": ["Transactions"],
+        "parameters": [
+          { "name": "txId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction frozen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "success": { "type": "boolean", "example": true } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/unfreeze": {
+      "post": {
+        "summary": "Unfreeze transaction",
+        "description": "Resumes processing of a previously frozen transaction intent.",
+        "tags": ["Transactions"],
+        "parameters": [
+          { "name": "txId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction unfrozen and returned to queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "success": { "type": "boolean", "example": true } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/validate_address": {
+      "post": {
+        "summary": "Validate blockchain address",
+        "description": "Validates format, checksum, and network match for an EVM, Bitcoin, or Solana address.",
+        "tags": ["Transactions"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["assetId", "address"],
+                "properties": {
+                  "assetId": { "type": "string", "example": "ETH_SEPOLIA" },
+                  "address": { "type": "string", "example": "0x765475a3bf049d354d592a9d0e4ba8732e7e5c04" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Address validation outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isValid": { "type": "boolean", "example": true }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateTransactionRequest": {
+        "type": "object",
+        "required": ["assetId", "source", "destination", "amount"],
+        "properties": {
+          "assetId": { "type": "string", "example": "ETH_SEPOLIA" },
+          "source": {
+            "type": "object",
+            "required": ["type", "id"],
+            "properties": {
+              "type": { "type": "string", "enum": ["VAULT_ACCOUNT"], "example": "VAULT_ACCOUNT" },
+              "id": { "type": "string", "example": "vault-01" }
+            }
+          },
+          "destination": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "type": "string", "enum": ["VAULT_ACCOUNT", "EXTERNAL_WALLET", "ONE_TIME_ADDRESS"], "example": "ONE_TIME_ADDRESS" },
+              "id": { "type": "string" },
+              "oneTimeAddress": {
+                "type": "object",
+                "properties": {
+                  "address": { "type": "string", "example": "0x000000000000000000000000000000000000dead" }
+                }
+              }
+            }
+          },
+          "amount": { "type": "string", "example": "0.05" },
+          "feeLevel": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "default": "MEDIUM" },
+          "note": { "type": "string", "example": "Vendor payout Q4" },
+          "externalTxId": { "type": "string", "example": "ext-tx-9941" }
+        }
+      },
+      "TransactionResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "760494b2-2405-4e5d-a245-051e740f9991" },
+          "assetId": { "type": "string", "example": "ETH_SEPOLIA" },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "example": "VAULT_ACCOUNT" },
+              "id": { "type": "string", "example": "vault-01" },
+              "name": { "type": "string", "example": "Treasury Primary" }
+            }
+          },
+          "destination": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "example": "ONE_TIME_ADDRESS" },
+              "address": { "type": "string", "example": "0x000000000000000000000000000000000000dead" }
+            }
+          },
+          "amount": { "type": "string", "example": "0.05" },
+          "fee": { "type": "string", "example": "0.00035" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "QUEUED",
+              "PENDING_AUTHORIZATION",
+              "PENDING_SIGNATURE",
+              "BROADCASTING",
+              "CONFIRMING",
+              "COMPLETED",
+              "CANCELLED",
+              "FAILED",
+              "BLOCKED"
+            ],
+            "example": "SUBMITTED"
+          },
+          "subStatus": { "type": "string", "example": "PENDING_CHAIN_CONFIRMATIONS" },
+          "txHash": { "type": "string", "example": "0xfbfb765e69422f34d06dc4543a3a523778165a5efede4231435f6df6cf507d58" },
+          "numOfConfirmations": { "type": "integer", "example": 1 },
+          "createdAt": { "type": "integer", "example": 1794409885979 },
+          "lastUpdated": { "type": "integer", "example": 1794409890120 }
+        }
+      }
+    }
+  }
+}

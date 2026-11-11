@@ -11,6 +11,7 @@
     "dev:all": "concurrently -n backend,frontend -c green,cyan \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
     "build": "pnpm --filter coffer-frontend build",
     "test": "pnpm --filter coffer-backend test",
+    "openapi:generate": "pnpm --filter coffer-backend openapi:generate",
     "seed": "pnpm --filter coffer-backend seed",
     "prisma:generate": "pnpm --filter coffer-backend prisma:generate",
     "prisma:push": "pnpm --filter coffer-backend prisma:push",
