@@ -1,0 +1,80 @@
+{
+  "tags": [
+    {
+      "name": "Signer Gateway (Internal)",
+      "description": "Internal microservice boundary for MPC key creation, grant authorization, and threshold signing"
+    }
+  ],
+  "paths": {
+    "/internal/v1/health": {
+      "get": {
+        "tags": ["Signer Gateway (Internal)"],
+        "summary": "Signer Gateway health probe",
+        "description": "Checks internal connection to MPC nodes, NATS, and threshold quorum",
+        "responses": {
+          "200": { "description": "Signer is healthy" },
+          "503": { "description": "Signer is offline" }
+        }
+      }
+    },
+    "/internal/v1/keys": {
+      "post": {
+        "tags": ["Signer Gateway (Internal)"],
+        "summary": "Initiate MPC DKG",
+        "description": "Generates a new threshold keypair via MPC cluster. Persists only non-secret public metadata.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tenantId"],
+                "properties": {
+                  "tenantId": { "type": "string" },
+                  "workspaceId": { "type": "string" },
+                  "curve": { "type": "string", "enum": ["SECP256K1", "ED25519"], "default": "SECP256K1" },
+                  "clusterId": { "type": "string" },
+                  "operationId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Key generated successfully"
+          }
+        }
+      }
+    },
+    "/internal/v1/signing-requests": {
+      "post": {
+        "tags": ["Signer Gateway (Internal)"],
+        "summary": "Execute threshold signing",
+        "description": "Validates transaction-bound authorization grant and atomic nonce before invoking MPC signing",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["grantToken", "digest", "keyId"],
+                "properties": {
+                  "grantToken": { "type": "string", "description": "Base64url encoded Authorization Grant" },
+                  "digest": { "type": "string", "description": "32-byte hexadecimal digest" },
+                  "keyId": { "type": "string", "description": "Target key reference ID" },
+                  "tenantId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Signature generated and cryptographically verified" },
+          "403": { "description": "Authorization Grant rejected or expired" }
+        }
+      }
+    }
+  }
+}
+

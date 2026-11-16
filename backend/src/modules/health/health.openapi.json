@@ -1,0 +1,40 @@
+{
+  "tags": [
+    {
+      "name": "Health & System",
+      "description": "Liveness, readiness probes, and institutional dependency health telemetry"
+    }
+  ],
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": ["Health & System"],
+        "summary": "Process liveness check",
+        "responses": {
+          "200": { "description": "Process is alive" }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": ["Health & System"],
+        "summary": "Database and dependency readiness check",
+        "responses": {
+          "200": { "description": "All dependencies reachable" },
+          "503": { "description": "Dependency unavailable" }
+        }
+      }
+    },
+    "/v1/system/health": {
+      "get": {
+        "tags": ["Health & System"],
+        "summary": "Authorized operator dependency telemetry",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Detailed telemetry for DB, Redis, Outbox, and MPC cluster" }
+        }
+      }
+    }
+  }
+}
+

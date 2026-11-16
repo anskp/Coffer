@@ -124,6 +124,40 @@
           }
         }
       }
+    },
+    "/v1/wallets/{id}/multichain": {
+      "get": {
+        "summary": "Get multi-chain wallet topology",
+        "description": "Returns unified multi-chain wallet topology, key associations (SECP256K1 & ED25519), and multi-network addresses.",
+        "tags": ["Wallets"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Multi-chain wallet details with curve associations and addresses",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/v1/wallets/{id}/utxos": {
+      "get": {
+        "summary": "List Bitcoin UTXOs",
+        "description": "Lists unspent, reserved, and spent Bitcoin UTXOs for a wallet.",
+        "tags": ["Wallets"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "networkId", "in": "query", "schema": { "type": "string", "default": "bitcoin-testnet" } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["UNSPENT", "RESERVED", "SPENT", "ORPHANED"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of Bitcoin UTXOs",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -140,3 +174,4 @@
     }
   }
 }
+

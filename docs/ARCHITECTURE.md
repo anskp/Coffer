@@ -2,7 +2,9 @@
 
 ## 1. System Overview & Monorepo Structure
 
-COFFER is an institutional, self-hosted digital asset custody platform and transaction authorization control engine. It is architected as a clean two-application monorepo without shared code packages:
+COFFER is an **API-first, self-hosted institutional digital asset custody infrastructure platform** and transaction governance engine. Designed for developers, crypto exchanges, fintech applications, and institutional treasury desks, it provides secure multi-chain MPC custody, transaction authorization policies (TAP), treasury management, and developer tools through a clean, self-hosted architecture.
+
+COFFER is architected as a clean two-application monorepo without shared code packages:
 
 ```
 Coffer/
@@ -82,4 +84,26 @@ Coffer/
 1. **Core Database (MySQL 8 - Port 3308)**: Stores tenants, vaults, wallets, policies, transactions, and audit records.
 2. **Blockchain Indexer Database (Port 3307)**: Strictly isolated from Core DB. Blockchain blocks and unconfirmed reorg data cannot contaminate settled custody balances.
 3. **Redis (Port 6379)**: Caches authorization nonces, rate limits, and task coordination.
+
+---
+
+## 4. Developer Platform & Application Domain Model
+
+To provide a developer-first custody experience, COFFER introduces first-class **Developer Applications**:
+
+```
+Tenant / Organization
+  ├── Developer Applications (Sandbox & Production)
+  │     ├── Scoped API Credentials (`coff_live_...`, `coff_test_...`)
+  │     ├── Granular Scope Permissions (`wallets:read`, `transfers:create`, etc.)
+  │     ├── Application Webhook Subscriptions
+  │     └── Rate Limit Policies
+  ├── Vault Accounts & Wallets
+  └── Institutional TAP Policies & Approval Quorums
+```
+
+## 5. Master Roadmap & Capability Registry
+
+Refer to [`docs/COFFER_DEVELOPER_PLATFORM_MASTER_PLAN.md`](file:///c:/Users/anask/Desktop/Coffer/docs/COFFER_DEVELOPER_PLATFORM_MASTER_PLAN.md) for the complete 6-pillar product specifications, TypeScript SDK design, Developer Portal UI layout, and the Phase 1–7 engineering roadmap.
+
 

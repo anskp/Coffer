@@ -1,0 +1,131 @@
+{
+  "tags": [
+    {
+      "name": "API Principals",
+      "description": "Machine credentials, one-time secret issuance, cryptographic rotation, and IP allowlists"
+    }
+  ],
+  "paths": {
+    "/v1/api_principals": {
+      "get": {
+        "tags": ["API Principals"],
+        "summary": "List API Principals (secrets are never returned)",
+        "responses": {
+          "200": { "description": "Array of API principals" }
+        }
+      },
+      "post": {
+        "tags": ["API Principals"],
+        "summary": "Create API Principal with ONE-TIME secret issuance",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "role": { "type": "string" },
+                  "workspaceId": { "type": "string" },
+                  "allowedIps": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "API Principal created with one-time plaintext secret" }
+        }
+      }
+    },
+    "/v1/api_principals/{id}": {
+      "get": {
+        "tags": ["API Principals"],
+        "summary": "Get API Principal details and IP allowlists",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "API Principal details" }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/rotate": {
+      "post": {
+        "tags": ["API Principals"],
+        "summary": "Rotate API Principal secret (returns new secret once)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Secret rotated successfully" }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/revoke": {
+      "post": {
+        "tags": ["API Principals"],
+        "summary": "Revoke API Principal immediately",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Principal revoked" }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/ip_allowlist": {
+      "get": {
+        "tags": ["API Principals"],
+        "summary": "List allowed IP ranges/CIDRs for principal",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "List of IP allowlist entries" }
+        }
+      },
+      "post": {
+        "tags": ["API Principals"],
+        "summary": "Add IP CIDR allowlist entry",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["cidr"],
+                "properties": {
+                  "cidr": { "type": "string", "example": "192.168.1.0/24" },
+                  "description": { "type": "string", "example": "Production Gateway Egress" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "IP allowlist entry created" }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/ip_allowlist/{ipId}": {
+      "delete": {
+        "tags": ["API Principals"],
+        "summary": "Remove IP allowlist entry",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "ipId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "IP allowlist entry removed" }
+        }
+      }
+    }
+  }
+}
+

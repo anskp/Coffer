@@ -1,6 +1,7 @@
 packages:
   - 'backend'
   - 'frontend'
+  - 'sdk'
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true

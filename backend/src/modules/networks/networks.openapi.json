@@ -1,0 +1,61 @@
+{
+  "tags": [
+    {
+      "name": "Networks",
+      "description": "EVM Multi-Network Registry, RPC Provider Configuration, and Chain Readiness"
+    }
+  ],
+  "paths": {
+    "/v1/networks": {
+      "get": {
+        "tags": ["Networks"],
+        "summary": "List supported EVM networks",
+        "parameters": [
+          { "name": "environment", "in": "query", "schema": { "type": "string", "enum": ["MAINNET", "TESTNET"] } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["ACTIVE", "TESTING", "DISABLED", "DEGRADED"] } }
+        ],
+        "responses": {
+          "200": { "description": "Array of network records with chain IDs, environments, and confirmation policies" }
+        }
+      }
+    },
+    "/v1/networks/{networkId}": {
+      "get": {
+        "tags": ["Networks"],
+        "summary": "Get network configuration and RPC providers",
+        "parameters": [
+          { "name": "networkId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Network configuration details" },
+          "404": { "description": "Network not found" }
+        }
+      }
+    },
+    "/v1/networks/{networkId}/health": {
+      "get": {
+        "tags": ["Networks"],
+        "summary": "Live RPC health check and chain ID verification",
+        "parameters": [
+          { "name": "networkId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Health status of network RPC providers" }
+        }
+      }
+    },
+    "/v1/networks/{networkId}/assets": {
+      "get": {
+        "tags": ["Networks"],
+        "summary": "List native assets for network",
+        "parameters": [
+          { "name": "networkId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Supported native assets" }
+        }
+      }
+    }
+  }
+}
+

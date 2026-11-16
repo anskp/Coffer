@@ -1,0 +1,64 @@
+{
+  "paths": {
+    "/v1/emergency/status": {
+      "get": {
+        "summary": "Get Emergency Pause Status",
+        "tags": ["Emergency Controls"],
+        "responses": {
+          "200": { "description": "Active emergency pauses and platform status" }
+        }
+      }
+    },
+    "/v1/emergency/pause": {
+      "post": {
+        "summary": "Activate Emergency Signing Pause",
+        "tags": ["Emergency Controls"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["scope", "reason"],
+                "properties": {
+                  "scope": { "type": "string", "enum": ["PLATFORM", "TENANT", "WALLET", "NETWORK"] },
+                  "scopeId": { "type": "string" },
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Emergency pause activated" }
+        }
+      }
+    },
+    "/v1/emergency/unpause": {
+      "post": {
+        "summary": "Deactivate Emergency Signing Pause",
+        "tags": ["Emergency Controls"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["scope"],
+                "properties": {
+                  "scope": { "type": "string", "enum": ["PLATFORM", "TENANT", "WALLET", "NETWORK"] },
+                  "scopeId": { "type": "string" },
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Emergency pause deactivated" }
+        }
+      }
+    }
+  }
+}
+

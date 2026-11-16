@@ -89,6 +89,85 @@ tapRouter.post(['/tap/rules', '/v1/tap/rules'], async (req, res, next) => {
 });
 
 /**
+ * GET /v1/tap/history
+ */
+tapRouter.get(['/tap/history', '/v1/tap/history'], async (req, res, next) => {
+  try {
+    const policy = await prisma.policy.findFirst({
+      where: { tenantId: req.tenantId, status: 'ACTIVE' },
+    });
+    if (!policy) return res.json([]);
+
+    const versions = await prisma.policyVersion.findMany({
+      where: { policyId: policy.id },
+      orderBy: { versionNumber: 'desc' },
+    });
+
+    res.json(versions.map((v) => ({
+      versionNumber: v.versionNumber,
+      rules: v.rulesJson,
+      publishedAt: v.publishedAt,
+    })));
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /v1/tap/rollback
+ */
+tapRouter.post(['/tap/rollback', '/v1/tap/rollback'], async (req, res, next) => {
+  try {
+    const { versionNumber } = req.body;
+    if (!versionNumber) {
+      return res.status(400).json({ error: 'versionNumber is required for rollback' });
+    }
+
+    const policy = await prisma.policy.findFirst({
+      where: { tenantId: req.tenantId, status: 'ACTIVE' },
+    });
+    if (!policy) {
+      return res.status(404).json({ error: 'Active policy not found' });
+    }
+
+    const historical = await prisma.policyVersion.findUnique({
+      where: {
+        policyId_versionNumber: {
+          policyId: policy.id,
+          versionNumber: Number(versionNumber),
+        },
+      },
+    });
+
+    if (!historical) {
+      return res.status(404).json({ error: `Version ${versionNumber} not found` });
+    }
+
+    const latest = await prisma.policyVersion.findFirst({
+      where: { policyId: policy.id },
+      orderBy: { versionNumber: 'desc' },
+    });
+
+    const newVersion = await prisma.policyVersion.create({
+      data: {
+        policyId: policy.id,
+        versionNumber: (latest?.versionNumber || 0) + 1,
+        rulesJson: historical.rulesJson,
+      },
+    });
+
+    res.status(201).json({
+      policyId: policy.id,
+      version: newVersion.versionNumber,
+      revertedFrom: versionNumber,
+      rules: newVersion.rulesJson,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * GET /v1/tap/draft
  */
 tapRouter.get(['/tap/draft', '/v1/tap/draft'], (req, res) => {

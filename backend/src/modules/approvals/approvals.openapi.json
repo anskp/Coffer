@@ -1,0 +1,41 @@
+{
+  "paths": {
+    "/v1/approvals/pending": {
+      "get": {
+        "summary": "List Pending Transaction Approvals",
+        "tags": ["Approvals"],
+        "responses": {
+          "200": { "description": "List of pending transaction approval requests" }
+        }
+      }
+    },
+    "/v1/approvals/{id}/decision": {
+      "post": {
+        "summary": "Submit Approval or Rejection Vote",
+        "tags": ["Approvals"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["decision"],
+                "properties": {
+                  "decision": { "type": "string", "enum": ["APPROVED", "REJECTED"] },
+                  "comment": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Approval decision recorded" }
+        }
+      }
+    }
+  }
+}
+

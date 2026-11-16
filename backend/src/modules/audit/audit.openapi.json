@@ -1,0 +1,49 @@
+{
+  "tags": [
+    {
+      "name": "Audit Trail",
+      "description": "Cryptographically verifiable SHA-256 hash-chained immutable audit events"
+    }
+  ],
+  "paths": {
+    "/v1/audit_logs": {
+      "get": {
+        "tags": ["Audit Trail"],
+        "summary": "Search and paginate immutable audit events",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50 } },
+          { "name": "action", "in": "query", "schema": { "type": "string" } },
+          { "name": "actorId", "in": "query", "schema": { "type": "string" } },
+          { "name": "resourceType", "in": "query", "schema": { "type": "string" } },
+          { "name": "outcome", "in": "query", "schema": { "type": "string", "enum": ["SUCCESS", "FAILURE"] } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated audit logs" }
+        }
+      }
+    },
+    "/v1/audit_logs/verify_chain": {
+      "get": {
+        "tags": ["Audit Trail"],
+        "summary": "Cryptographically verify the SHA-256 hash chain integrity",
+        "responses": {
+          "200": { "description": "Verification report confirming tamper-free state" }
+        }
+      }
+    },
+    "/v1/audit_logs/{id}": {
+      "get": {
+        "tags": ["Audit Trail"],
+        "summary": "Get specific audit event details and metadata",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Audit event details" }
+        }
+      }
+    }
+  }
+}
+

@@ -18,6 +18,23 @@ describe('Fireblocks API Facade & Console API', () => {
     server = app.listen(0);
     const port = server.address().port;
     baseUrl = `http://127.0.0.1:${port}`;
+
+    // Ensure test vault exists for integration assertions
+    const activeTenant = await prisma.tenant.findFirst({ where: { status: 'ACTIVE' } });
+    if (activeTenant) {
+      const existing = await prisma.vaultAccount.findFirst({ where: { tenantId: activeTenant.id } });
+      if (!existing) {
+        const ws = await prisma.workspace.findFirst({ where: { tenantId: activeTenant.id } });
+        await prisma.vaultAccount.create({
+          data: {
+            tenantId: activeTenant.id,
+            workspaceId: ws?.id,
+            name: 'Integration Test Vault',
+            vaultType: 'TREASURY',
+          },
+        });
+      }
+    }
   });
 
   after(async () => {

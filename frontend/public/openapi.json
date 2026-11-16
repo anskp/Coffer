@@ -1,0 +1,5066 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "COFFER Institutional Digital Asset Custody API",
+    "version": "0.5.0",
+    "description": "Enterprise self-hosted digital asset custody platform and transaction control plane. Implements 100% compliant Fireblocks Platform API v2 facade and institutional console endpoints powered by MPCIUM threshold signing.",
+    "contact": {
+      "name": "COFFER Engineering & Cryptographic Operations"
+    },
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local COFFER Server"
+    },
+    {
+      "url": "http://localhost:3000/v1",
+      "description": "Fireblocks API v2 Direct Prefix"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Fireblocks v2 Bearer JWT containing bodyChecksum SHA-256 hash claim signed with API Principal private key."
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Client API Principal identifier UUID."
+      },
+      "IdempotencyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Idempotency-Key",
+        "description": "Unique UUID to guarantee mutation idempotency."
+      }
+    },
+    "schemas": {
+      "ConsoleDashboardResponse": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "totalVaults": {
+                "type": "integer",
+                "example": 14
+              },
+              "totalWallets": {
+                "type": "integer",
+                "example": 6
+              },
+              "pendingApprovals": {
+                "type": "integer",
+                "example": 0
+              },
+              "totalTransfers": {
+                "type": "integer",
+                "example": 12
+              },
+              "portfolioUsd": {
+                "type": "string",
+                "example": "245000.00"
+              }
+            }
+          },
+          "mpcHealth": {
+            "$ref": "#/components/schemas/ClusterHealthResponse"
+          }
+        }
+      },
+      "ClusterHealthResponse": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string",
+            "example": "cluster-prod-01"
+          },
+          "threshold": {
+            "type": "string",
+            "example": "2-of-3"
+          },
+          "quorumStatus": {
+            "type": "string",
+            "example": "QUORUM_HEALTHY"
+          },
+          "nodesOnline": {
+            "type": "integer",
+            "example": 3
+          },
+          "totalNodes": {
+            "type": "integer",
+            "example": 3
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "example": "node-1"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "MPC Node 1 (AWS us-east-1)"
+                },
+                "url": {
+                  "type": "string",
+                  "example": "http://localhost:8001"
+                },
+                "status": {
+                  "type": "string",
+                  "example": "ONLINE"
+                },
+                "latencyMs": {
+                  "type": "integer",
+                  "example": 14
+                }
+              }
+            }
+          }
+        }
+      },
+      "GasStationConfig": {
+        "type": "object",
+        "properties": {
+          "gasThreshold": {
+            "type": "string",
+            "example": "0.005"
+          },
+          "gasCap": {
+            "type": "string",
+            "example": "0.05"
+          },
+          "maxFeePerGas": {
+            "type": "string",
+            "example": "100"
+          }
+        }
+      },
+      "SupportedAsset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ETH_SEPOLIA"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ethereum Sepolia"
+          },
+          "type": {
+            "type": "string",
+            "example": "BASE_ASSET"
+          },
+          "contractAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "nativeAsset": {
+            "type": "string",
+            "example": "ETH_SEPOLIA"
+          },
+          "decimals": {
+            "type": "integer",
+            "example": 18
+          }
+        }
+      },
+      "MpcClusterInfo": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ONLINE",
+              "DEGRADED",
+              "OFFLINE"
+            ]
+          },
+          "nodesCount": {
+            "type": "integer"
+          },
+          "threshold": {
+            "type": "integer"
+          },
+          "quorum": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      },
+      "MpcParticipantNode": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "type": "string"
+          }
+        }
+      },
+      "MpcKeyReferenceInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mpcKeyId": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "curve": {
+            "type": "string"
+          },
+          "threshold": {
+            "type": "integer"
+          },
+          "totalShares": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        }
+      },
+      "TapRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "rule-01"
+          },
+          "type": {
+            "type": "string",
+            "example": "TRANSFER"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ALLOW",
+              "REQUIRE_APPROVAL",
+              "BLOCK"
+            ],
+            "example": "REQUIRE_APPROVAL"
+          },
+          "asset": {
+            "type": "string",
+            "example": "ETH_SEPOLIA"
+          },
+          "amount": {
+            "type": "string",
+            "example": "0.100000"
+          },
+          "operators": {
+            "type": "object",
+            "properties": {
+              "users": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateTransactionRequest": {
+        "type": "object",
+        "required": [
+          "assetId",
+          "source",
+          "destination",
+          "amount"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "example": "ETH_SEPOLIA"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "VAULT_ACCOUNT"
+                ],
+                "example": "VAULT_ACCOUNT"
+              },
+              "id": {
+                "type": "string",
+                "example": "vault-01"
+              }
+            }
+          },
+          "destination": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "VAULT_ACCOUNT",
+                  "EXTERNAL_WALLET",
+                  "ONE_TIME_ADDRESS"
+                ],
+                "example": "ONE_TIME_ADDRESS"
+              },
+              "id": {
+                "type": "string"
+              },
+              "oneTimeAddress": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "example": "0x000000000000000000000000000000000000dead"
+                  }
+                }
+              }
+            }
+          },
+          "amount": {
+            "type": "string",
+            "example": "0.05"
+          },
+          "feeLevel": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "default": "MEDIUM"
+          },
+          "note": {
+            "type": "string",
+            "example": "Vendor payout Q4"
+          },
+          "externalTxId": {
+            "type": "string",
+            "example": "ext-tx-9941"
+          }
+        }
+      },
+      "TransactionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "760494b2-2405-4e5d-a245-051e740f9991"
+          },
+          "assetId": {
+            "type": "string",
+            "example": "ETH_SEPOLIA"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "example": "VAULT_ACCOUNT"
+              },
+              "id": {
+                "type": "string",
+                "example": "vault-01"
+              },
+              "name": {
+                "type": "string",
+                "example": "Treasury Primary"
+              }
+            }
+          },
+          "destination": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "example": "ONE_TIME_ADDRESS"
+              },
+              "address": {
+                "type": "string",
+                "example": "0x000000000000000000000000000000000000dead"
+              }
+            }
+          },
+          "amount": {
+            "type": "string",
+            "example": "0.05"
+          },
+          "fee": {
+            "type": "string",
+            "example": "0.00035"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "QUEUED",
+              "PENDING_AUTHORIZATION",
+              "PENDING_SIGNATURE",
+              "BROADCASTING",
+              "CONFIRMING",
+              "COMPLETED",
+              "CANCELLED",
+              "FAILED",
+              "BLOCKED"
+            ],
+            "example": "SUBMITTED"
+          },
+          "subStatus": {
+            "type": "string",
+            "example": "PENDING_CHAIN_CONFIRMATIONS"
+          },
+          "txHash": {
+            "type": "string",
+            "example": "0xfbfb765e69422f34d06dc4543a3a523778165a5efede4231435f6df6cf507d58"
+          },
+          "numOfConfirmations": {
+            "type": "integer",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "integer",
+            "example": 1794409885979
+          },
+          "lastUpdated": {
+            "type": "integer",
+            "example": 1794409890120
+          }
+        }
+      },
+      "VaultAccount": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "vault-acc-01"
+          },
+          "name": {
+            "type": "string",
+            "example": "Operational Cold Vault"
+          },
+          "hiddenOnUI": {
+            "type": "boolean",
+            "example": false
+          },
+          "customerRefId": {
+            "type": "string",
+            "nullable": true
+          },
+          "autoFuel": {
+            "type": "boolean",
+            "example": false
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssetWallet"
+            }
+          }
+        }
+      },
+      "CreateVaultAccountRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Treasury Primary Vault"
+          },
+          "hiddenOnUI": {
+            "type": "boolean",
+            "default": false
+          },
+          "customerRefId": {
+            "type": "string"
+          },
+          "autoFuel": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "AssetWallet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ETH_SEPOLIA"
+          },
+          "total": {
+            "type": "string",
+            "example": "10.500000000000000000"
+          },
+          "available": {
+            "type": "string",
+            "example": "10.500000000000000000"
+          },
+          "pending": {
+            "type": "string",
+            "example": "0.000000000000000000"
+          },
+          "lockedAmount": {
+            "type": "string",
+            "example": "0.000000000000000000"
+          },
+          "address": {
+            "type": "string",
+            "example": "0x9a5072087022941736684327fb061b96dc4f1f91"
+          }
+        }
+      },
+      "VaultAddress": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "example": "ETH_SEPOLIA"
+          },
+          "address": {
+            "type": "string",
+            "example": "0x9a5072087022941736684327fb061b96dc4f1f91"
+          },
+          "tag": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "example": "Permanent"
+          },
+          "customerRefId": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressIndex": {
+            "type": "integer",
+            "example": 0
+          }
+        }
+      },
+      "ExternalWallet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ext-wlt-01"
+          },
+          "name": {
+            "type": "string",
+            "example": "Kraken Treasury Destination"
+          },
+          "customerRefId": {
+            "type": "string",
+            "nullable": true
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "WebhookEndpoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "wh-endpoint-01"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://api.institution.com/coffer-webhooks"
+          },
+          "enabled": {
+            "type": "boolean",
+            "example": true
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "API Principals",
+      "description": "Machine credentials, one-time secret issuance, cryptographic rotation, and IP allowlists"
+    },
+    {
+      "name": "Audit Trail",
+      "description": "Cryptographically verifiable SHA-256 hash-chained immutable audit events"
+    },
+    {
+      "name": "Authentication",
+      "description": "Institutional operator authentication, JWT token lifecycle, and session management"
+    },
+    {
+      "name": "Console API",
+      "description": "Administrative Web Console APIs, MPC Node Telemetry & Governance Approvals"
+    },
+    {
+      "name": "Deposits & Balances",
+      "description": "Native EVM deposit detection, confirmation progression, and wallet balances"
+    },
+    {
+      "name": "Developer Platform",
+      "description": "Developer Applications, Scoped API Keys, Webhook Testing, and Metrics"
+    },
+    {
+      "name": "Fees",
+      "description": "Dynamic Blockchain Gas & Network Fee Estimation"
+    },
+    {
+      "name": "Gas Station",
+      "description": "Automated Gas Fueling & Balance Buffer Management"
+    },
+    {
+      "name": "Groups",
+      "description": "Operator organization groups, team assignments, and quorum participant structures"
+    },
+    {
+      "name": "Health & System",
+      "description": "Liveness, readiness probes, and institutional dependency health telemetry"
+    },
+    {
+      "name": "Indexer & Multi-Chain Events",
+      "description": "Operator APIs for Fystack Multi-Chain Indexer monitoring, address sync, NATS JetStream consumer, and reconciliation"
+    },
+    {
+      "name": "System & Compliance",
+      "description": "System Probes, Supported Assets, Workspaces & Immutable Audit Trail"
+    },
+    {
+      "name": "MPC Cluster & Keys",
+      "description": "Threshold MPC Cluster telemetry, node participants, and non-secret key lifecycle endpoints"
+    },
+    {
+      "name": "Networks",
+      "description": "EVM Multi-Network Registry, RPC Provider Configuration, and Chain Readiness"
+    },
+    {
+      "name": "Roles & Permissions",
+      "description": "Role-Based Access Control catalog, system roles, and granular permission definitions"
+    },
+    {
+      "name": "Signer Gateway (Internal)",
+      "description": "Internal microservice boundary for MPC key creation, grant authorization, and threshold signing"
+    },
+    {
+      "name": "TAP Policy",
+      "description": "Transaction Authorization Policy, Quorum Matrices & Dual-Control Approvals"
+    },
+    {
+      "name": "Transactions",
+      "description": "Institutional Transaction Lifecycle, MPC Signing, TAP Approvals & On-Chain Broadcast"
+    },
+    {
+      "name": "Users",
+      "description": "User Administration, Access Controls, Invitations, and Lifecycle Controls"
+    },
+    {
+      "name": "Vaults",
+      "description": "Institutional Vault Accounts, Multi-chain Asset Wallets & Address Derivation"
+    },
+    {
+      "name": "Wallets",
+      "description": "External Unmanaged Whitelists, Internal Wallets & Smart Contracts"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Event Publication, Notification Subscriptions & HMAC-SHA256 Signatures"
+    },
+    {
+      "name": "Workspaces",
+      "description": "Tenant organization boundaries, operational workspaces, and workspace policies"
+    }
+  ],
+  "paths": {
+    "/v1/whitelist_addresses": {
+      "get": {
+        "summary": "List Whitelisted Destination Addresses",
+        "tags": [
+          "Allowlist"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of active whitelisted addresses"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add Whitelist Address",
+        "tags": [
+          "Allowlist"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "address",
+                  "label"
+                ],
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "networkId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "PENDING"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Address added to whitelist"
+          }
+        }
+      }
+    },
+    "/v1/whitelist_addresses/{id}": {
+      "delete": {
+        "summary": "Revoke Whitelist Address",
+        "tags": [
+          "Allowlist"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whitelist address revoked"
+          }
+        }
+      }
+    },
+    "/v1/api_principals": {
+      "get": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "List API Principals (secrets are never returned)",
+        "responses": {
+          "200": {
+            "description": "Array of API principals"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "Create API Principal with ONE-TIME secret issuance",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "workspaceId": {
+                    "type": "string"
+                  },
+                  "allowedIps": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "API Principal created with one-time plaintext secret"
+          }
+        }
+      }
+    },
+    "/v1/api_principals/{id}": {
+      "get": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "Get API Principal details and IP allowlists",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "API Principal details"
+          }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/rotate": {
+      "post": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "Rotate API Principal secret (returns new secret once)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Secret rotated successfully"
+          }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/revoke": {
+      "post": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "Revoke API Principal immediately",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Principal revoked"
+          }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/ip_allowlist": {
+      "get": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "List allowed IP ranges/CIDRs for principal",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of IP allowlist entries"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "Add IP CIDR allowlist entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "cidr"
+                ],
+                "properties": {
+                  "cidr": {
+                    "type": "string",
+                    "example": "192.168.1.0/24"
+                  },
+                  "description": {
+                    "type": "string",
+                    "example": "Production Gateway Egress"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "IP allowlist entry created"
+          }
+        }
+      }
+    },
+    "/v1/api_principals/{id}/ip_allowlist/{ipId}": {
+      "delete": {
+        "tags": [
+          "API Principals"
+        ],
+        "summary": "Remove IP allowlist entry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IP allowlist entry removed"
+          }
+        }
+      }
+    },
+    "/v1/approvals/pending": {
+      "get": {
+        "summary": "List Pending Transaction Approvals",
+        "tags": [
+          "Approvals"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of pending transaction approval requests"
+          }
+        }
+      }
+    },
+    "/v1/approvals/{id}/decision": {
+      "post": {
+        "summary": "Submit Approval or Rejection Vote",
+        "tags": [
+          "Approvals"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "decision"
+                ],
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVED",
+                      "REJECTED"
+                    ]
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approval decision recorded"
+          }
+        }
+      }
+    },
+    "/v1/audit_logs": {
+      "get": {
+        "summary": "Query immutable audit logs",
+        "description": "Returns cryptographic hash-chained audit records of platform operations.",
+        "tags": [
+          "System & Compliance"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of audit events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit_logs/verify_chain": {
+      "get": {
+        "tags": [
+          "Audit Trail"
+        ],
+        "summary": "Cryptographically verify the SHA-256 hash chain integrity",
+        "responses": {
+          "200": {
+            "description": "Verification report confirming tamper-free state"
+          }
+        }
+      }
+    },
+    "/v1/audit_logs/{id}": {
+      "get": {
+        "tags": [
+          "Audit Trail"
+        ],
+        "summary": "Get specific audit event details and metadata",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit event details"
+          }
+        }
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Register new institution and primary owner account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "organizationName",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "organizationName": {
+                    "type": "string",
+                    "example": "Acme Capital Management"
+                  },
+                  "workspaceName": {
+                    "type": "string",
+                    "example": "Main Treasury"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Jane Doe"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "admin@acmecapital.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "MasterSecret2026!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Institution onboarded, session established"
+          },
+          "400": {
+            "description": "Validation error or duplicate account"
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Authenticate operator and issue session tokens",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "admin@coffer.local"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "InstitutionalPassword123!"
+                  },
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session established with JWT access and refresh tokens"
+          },
+          "401": {
+            "description": "Invalid credentials or deactivated account"
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Refresh expired access token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refreshToken"
+                ],
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New access token issued"
+          },
+          "401": {
+            "description": "Session expired or revoked"
+          }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Revoke active session and logout",
+        "responses": {
+          "200": {
+            "description": "Successfully logged out"
+          }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Get authenticated user profile and permissions",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authenticated user profile"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        }
+      }
+    },
+    "/v1/compatibility/matrix": {
+      "get": {
+        "summary": "Get Fireblocks Platform API Compatibility Register",
+        "tags": [
+          "Fireblocks Compatibility"
+        ],
+        "responses": {
+          "200": {
+            "description": "Compatibility breakdown and route status matrix"
+          }
+        }
+      }
+    },
+    "/api/console/dashboard": {
+      "get": {
+        "summary": "Console dashboard summary",
+        "description": "Returns aggregate financial balances, pending approvals count, MPC quorum status, and recent activity.",
+        "tags": [
+          "Console API"
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard overview metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleDashboardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/vaults": {
+      "get": {
+        "summary": "List vaults for console",
+        "tags": [
+          "Console API"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create vault from console",
+        "tags": [
+          "Console API"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Secondary Reserve Vault"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/vaults/{vaultId}/assets": {
+      "post": {
+        "summary": "Provision asset wallet with live MPC DKG",
+        "description": "Executes real DKG ceremony across MPCIUM cluster nodes and generates blockchain address.",
+        "tags": [
+          "Console API"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "assetId"
+                ],
+                "properties": {
+                  "assetId": {
+                    "type": "string",
+                    "example": "ETH_SEPOLIA"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Asset wallet provisioned with MPC key reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/transfers": {
+      "get": {
+        "summary": "List console transfers",
+        "tags": [
+          "Console API"
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Initiate console transfer with TAP evaluation",
+        "tags": [
+          "Console API"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "vaultAccountId",
+                  "assetId",
+                  "destinationAddress",
+                  "amount"
+                ],
+                "properties": {
+                  "vaultAccountId": {
+                    "type": "string"
+                  },
+                  "assetId": {
+                    "type": "string"
+                  },
+                  "destinationAddress": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "feeLevel": {
+                    "type": "string",
+                    "default": "MEDIUM"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/approvals": {
+      "get": {
+        "summary": "List pending TAP dual-control approvals",
+        "tags": [
+          "Console API"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/approvals/{id}/action": {
+      "post": {
+        "summary": "Submit approval vote (Approve / Reject)",
+        "tags": [
+          "Console API"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "REJECT"
+                    ],
+                    "example": "APPROVE"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "example": "Dual control verification completed"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/mpc-cluster": {
+      "get": {
+        "summary": "Get MPCIUM cluster health and active keys",
+        "tags": [
+          "Console API"
+        ],
+        "responses": {
+          "200": {
+            "description": "Cluster health and active keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "health": {
+                      "$ref": "#/components/schemas/ClusterHealthResponse"
+                    },
+                    "activeKeys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/mpc-cluster/dkg": {
+      "post": {
+        "summary": "Trigger on-demand DKG ceremony",
+        "tags": [
+          "Console API"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "curve": {
+                    "type": "string",
+                    "enum": [
+                      "SECP256K1",
+                      "ED25519"
+                    ],
+                    "default": "SECP256K1"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/audits": {
+      "get": {
+        "summary": "Get console audit trail",
+        "tags": [
+          "Console API"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/console/settings": {
+      "get": {
+        "summary": "Get console security & system settings",
+        "tags": [
+          "Console API"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/deposits": {
+      "get": {
+        "tags": [
+          "Deposits & Balances"
+        ],
+        "summary": "List tracked native deposits",
+        "parameters": [
+          {
+            "name": "networkId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "walletId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of detected and confirmed deposits"
+          }
+        }
+      }
+    },
+    "/v1/deposits/{depositId}": {
+      "get": {
+        "tags": [
+          "Deposits & Balances"
+        ],
+        "summary": "Get deposit details by ID",
+        "parameters": [
+          {
+            "name": "depositId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deposit details with confirmation and reorg evidence"
+          },
+          "404": {
+            "description": "Deposit not found"
+          }
+        }
+      }
+    },
+    "/v1/wallets/{walletId}/deposits": {
+      "get": {
+        "tags": [
+          "Deposits & Balances"
+        ],
+        "summary": "List deposits for specific wallet",
+        "parameters": [
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet deposit history"
+          }
+        }
+      }
+    },
+    "/v1/wallets/{walletId}/balances": {
+      "get": {
+        "tags": [
+          "Deposits & Balances"
+        ],
+        "summary": "Get wallet balances and spendable amounts across networks",
+        "parameters": [
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet observed and spendable balances with freshness state"
+          }
+        }
+      }
+    },
+    "/v1/developer/scopes": {
+      "get": {
+        "tags": [
+          "Developer Platform"
+        ],
+        "summary": "List supported permission scopes",
+        "description": "Returns all valid scopes that can be assigned to Developer API Keys.",
+        "responses": {
+          "200": {
+            "description": "Array of permission scopes"
+          }
+        }
+      }
+    },
+    "/v1/developer/applications": {
+      "get": {
+        "tags": [
+          "Developer Platform"
+        ],
+        "summary": "List developer applications",
+        "description": "Returns all developer applications registered under the current tenant.",
+        "responses": {
+          "200": {
+            "description": "List of developer applications"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Developer Platform"
+        ],
+        "summary": "Create developer application",
+        "description": "Creates a new Sandbox or Production application container.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Exchange Deposit Processor"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "SANDBOX",
+                      "PRODUCTION"
+                    ],
+                    "default": "SANDBOX"
+                  },
+                  "rateLimitRpm": {
+                    "type": "integer",
+                    "default": 600
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Developer application created"
+          }
+        }
+      }
+    },
+    "/v1/developer/applications/{id}/keys": {
+      "post": {
+        "tags": [
+          "Developer Platform"
+        ],
+        "summary": "Generate scoped API key",
+        "description": "Generates a cryptographically secure API key with granular permission scopes. Raw key is returned only once.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Backend Worker Key"
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "wallets:read",
+                      "transfers:create"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "API key generated with raw secret"
+          }
+        }
+      }
+    },
+    "/v1/developer/applications/{id}/metrics": {
+      "get": {
+        "tags": [
+          "Developer Platform"
+        ],
+        "summary": "Get application telemetry metrics",
+        "description": "Returns total requests, average latency, and recent request event logs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Application metrics and telemetry"
+          }
+        }
+      }
+    },
+    "/v1/emergency/status": {
+      "get": {
+        "summary": "Get Emergency Pause Status",
+        "tags": [
+          "Emergency Controls"
+        ],
+        "responses": {
+          "200": {
+            "description": "Active emergency pauses and platform status"
+          }
+        }
+      }
+    },
+    "/v1/emergency/pause": {
+      "post": {
+        "summary": "Activate Emergency Signing Pause",
+        "tags": [
+          "Emergency Controls"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scope",
+                  "reason"
+                ],
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "PLATFORM",
+                      "TENANT",
+                      "WALLET",
+                      "NETWORK"
+                    ]
+                  },
+                  "scopeId": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Emergency pause activated"
+          }
+        }
+      }
+    },
+    "/v1/emergency/unpause": {
+      "post": {
+        "summary": "Deactivate Emergency Signing Pause",
+        "tags": [
+          "Emergency Controls"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "scope"
+                ],
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "PLATFORM",
+                      "TENANT",
+                      "WALLET",
+                      "NETWORK"
+                    ]
+                  },
+                  "scopeId": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Emergency pause deactivated"
+          }
+        }
+      }
+    },
+    "/v1/estimate_network_fee": {
+      "get": {
+        "summary": "Estimate network fee",
+        "description": "Calculates low, medium, and high fee estimates for a given asset using live RPC or chain indexers.",
+        "tags": [
+          "Fees"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ETH_SEPOLIA"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estimated fees",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "low": {
+                      "type": "object",
+                      "properties": {
+                        "networkFee": {
+                          "type": "string",
+                          "example": "0.00021"
+                        }
+                      }
+                    },
+                    "medium": {
+                      "type": "object",
+                      "properties": {
+                        "networkFee": {
+                          "type": "string",
+                          "example": "0.00035"
+                        }
+                      }
+                    },
+                    "high": {
+                      "type": "object",
+                      "properties": {
+                        "networkFee": {
+                          "type": "string",
+                          "example": "0.00050"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/estimate_fee": {
+      "post": {
+        "summary": "Estimate transaction fee",
+        "description": "Calculates precise network gas and transaction fee for a specific transfer payload.",
+        "tags": [
+          "Fees"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "assetId",
+                  "amount"
+                ],
+                "properties": {
+                  "assetId": {
+                    "type": "string",
+                    "example": "ETH_SEPOLIA"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "example": "1.0"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "example": "TRANSFER"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estimated transaction fee",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "low": {
+                      "type": "object"
+                    },
+                    "medium": {
+                      "type": "object"
+                    },
+                    "high": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/gas_station": {
+      "get": {
+        "summary": "Get gas station overview",
+        "description": "Returns current gas station balance, configured asset thresholds, and refueling history.",
+        "tags": [
+          "Gas Station"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gas station overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "balance": {
+                      "type": "string",
+                      "example": "2.5"
+                    },
+                    "configuration": {
+                      "$ref": "#/components/schemas/GasStationConfig"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/gas_station/configuration": {
+      "get": {
+        "summary": "Get gas station configuration",
+        "tags": [
+          "Gas Station"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GasStationConfig"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update gas station configuration",
+        "tags": [
+          "Gas Station"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GasStationConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GasStationConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List operator groups",
+        "responses": {
+          "200": {
+            "description": "Array of groups"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Create new operator group",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "workspaceId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Group created"
+          }
+        }
+      }
+    },
+    "/v1/groups/{id}": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Retrieve group with member roster",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Group and members"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Update group metadata or role",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Group updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Delete operator group",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Group deleted"
+          }
+        }
+      }
+    },
+    "/v1/groups/{id}/members": {
+      "post": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Add user to group",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "userId"
+                ],
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Member added"
+          }
+        }
+      }
+    },
+    "/v1/groups/{id}/members/{userId}": {
+      "delete": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Remove user from group",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Member removed"
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "tags": [
+          "Health & System"
+        ],
+        "summary": "Process liveness check",
+        "responses": {
+          "200": {
+            "description": "Process is alive"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "Health & System"
+        ],
+        "summary": "Database and dependency readiness check",
+        "responses": {
+          "200": {
+            "description": "All dependencies reachable"
+          },
+          "503": {
+            "description": "Dependency unavailable"
+          }
+        }
+      }
+    },
+    "/v1/system/health": {
+      "get": {
+        "tags": [
+          "Health & System"
+        ],
+        "summary": "Authorized operator dependency telemetry",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detailed telemetry for DB, Redis, Outbox, and MPC cluster"
+          }
+        }
+      }
+    },
+    "/v1/indexer/networks": {
+      "get": {
+        "tags": [
+          "Indexer & Multi-Chain Events"
+        ],
+        "summary": "List indexer checkpoint status across networks",
+        "responses": {
+          "200": {
+            "description": "Fystack Multi-Chain Indexer synchronization status and chain tips"
+          }
+        }
+      }
+    },
+    "/v1/indexer/{networkCode}/checkpoint": {
+      "get": {
+        "tags": [
+          "Indexer & Multi-Chain Events"
+        ],
+        "summary": "Get latest indexer checkpoint for network",
+        "parameters": [
+          {
+            "name": "networkCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest indexed block and hash"
+          }
+        }
+      }
+    },
+    "/v1/indexer/addresses": {
+      "get": {
+        "tags": [
+          "Indexer & Multi-Chain Events"
+        ],
+        "summary": "List monitored wallet addresses synchronized to Fystack Indexer repository",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monitored addresses"
+          }
+        }
+      }
+    },
+    "/v1/indexer/addresses/sync": {
+      "post": {
+        "tags": [
+          "Indexer & Multi-Chain Events"
+        ],
+        "summary": "Trigger full synchronization of COFFER wallet addresses to Fystack Indexer",
+        "responses": {
+          "200": {
+            "description": "Address synchronization complete"
+          }
+        }
+      }
+    },
+    "/v1/indexer/consumer/status": {
+      "get": {
+        "tags": [
+          "Indexer & Multi-Chain Events"
+        ],
+        "summary": "Get NATS JetStream event consumer telemetry and metrics",
+        "responses": {
+          "200": {
+            "description": "Consumer operational metrics"
+          }
+        }
+      }
+    },
+    "/v1/indexer/{networkCode}/reconciliation": {
+      "get": {
+        "tags": [
+          "Indexer & Multi-Chain Events"
+        ],
+        "summary": "Run audit reconciliation between indexer evidence and COFFER primary database",
+        "parameters": [
+          {
+            "name": "networkCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reconciliation report with discrepancy findings"
+          }
+        }
+      }
+    },
+    "/v1/indexer/{networkCode}/rescan": {
+      "post": {
+        "tags": [
+          "Indexer & Multi-Chain Events"
+        ],
+        "summary": "Queue a historical block rescan job",
+        "parameters": [
+          {
+            "name": "networkCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fromBlock",
+                  "toBlock"
+                ],
+                "properties": {
+                  "fromBlock": {
+                    "type": "integer"
+                  },
+                  "toBlock": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Rescan job accepted and queued"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "System Health Probe",
+        "description": "Returns platform health, version, and timestamp. Unauthenticated probe for orchestrators and load balancers.",
+        "tags": [
+          "System & Compliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "System operational",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "product": {
+                      "type": "string",
+                      "example": "COFFER Institutional Custody"
+                    },
+                    "version": {
+                      "type": "string",
+                      "example": "0.5.0"
+                    },
+                    "timestamp": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/supported_assets": {
+      "get": {
+        "summary": "List supported blockchain assets",
+        "description": "Returns catalog of supported blockchain assets, networks, and token standards.",
+        "tags": [
+          "System & Compliance"
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of supported assets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SupportedAsset"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces": {
+      "get": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "List all accessible workspaces",
+        "responses": {
+          "200": {
+            "description": "Array of workspaces"
+          }
+        }
+      }
+    },
+    "/v1/exchange_accounts": {
+      "get": {
+        "summary": "List exchange connections",
+        "tags": [
+          "System & Compliance"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fiat_accounts": {
+      "get": {
+        "summary": "List fiat accounts",
+        "tags": [
+          "System & Compliance"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/cluster": {
+      "get": {
+        "tags": [
+          "MPC Cluster & Keys"
+        ],
+        "summary": "Get MPC cluster telemetry and quorum status",
+        "description": "Returns cluster state, healthy nodes count, quorum threshold, and provider readiness",
+        "responses": {
+          "200": {
+            "description": "MPC cluster status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MpcClusterInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/participants": {
+      "get": {
+        "tags": [
+          "MPC Cluster & Keys"
+        ],
+        "summary": "List MPC participant nodes",
+        "description": "Lists all participant nodes in the threshold cluster and their reachability status",
+        "responses": {
+          "200": {
+            "description": "List of participant nodes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MpcParticipantNode"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/keys": {
+      "get": {
+        "tags": [
+          "MPC Cluster & Keys"
+        ],
+        "summary": "List MPC key references",
+        "description": "Returns active non-secret key references, curves, and linked wallet counts",
+        "responses": {
+          "200": {
+            "description": "List of key references",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MpcKeyReferenceInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/keys/{id}/retire": {
+      "post": {
+        "tags": [
+          "MPC Cluster & Keys"
+        ],
+        "summary": "Retire an MPC key reference",
+        "description": "Permanently disables an MPC key from future transaction signing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Key retired successfully"
+          }
+        }
+      }
+    },
+    "/v1/mpc/operations": {
+      "get": {
+        "tags": [
+          "MPC Cluster & Keys"
+        ],
+        "summary": "List MPC operations audit history",
+        "description": "Returns immutable logs of DKG and signing operations without sensitive shares",
+        "responses": {
+          "200": {
+            "description": "List of operations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "keyReferenceId": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "startedAt": {
+                        "type": "string"
+                      },
+                      "completedAt": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/capabilities": {
+      "get": {
+        "tags": [
+          "MPC Cluster & Keys"
+        ],
+        "summary": "Get MPC cryptographic capability matrix",
+        "description": "Returns verified, in-test, and disabled cryptographic capabilities across SECP256K1 and ED25519 curves.",
+        "responses": {
+          "200": {
+            "description": "Cryptographic capability matrix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mpciumVersion": {
+                      "type": "string"
+                    },
+                    "capabilities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/capabilities/report": {
+      "get": {
+        "tags": [
+          "MPC Cluster & Keys"
+        ],
+        "summary": "Detailed capability verification report",
+        "description": "Returns full report including pinned commit SHA and verification timestamps.",
+        "responses": {
+          "200": {
+            "description": "Full verification report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/networks": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "List supported EVM networks",
+        "parameters": [
+          {
+            "name": "environment",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MAINNET",
+                "TESTNET"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "TESTING",
+                "DISABLED",
+                "DEGRADED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of network records with chain IDs, environments, and confirmation policies"
+          }
+        }
+      }
+    },
+    "/v1/networks/{networkId}": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Get network configuration and RPC providers",
+        "parameters": [
+          {
+            "name": "networkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Network configuration details"
+          },
+          "404": {
+            "description": "Network not found"
+          }
+        }
+      }
+    },
+    "/v1/networks/{networkId}/health": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Live RPC health check and chain ID verification",
+        "parameters": [
+          {
+            "name": "networkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Health status of network RPC providers"
+          }
+        }
+      }
+    },
+    "/v1/networks/{networkId}/assets": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "List native assets for network",
+        "parameters": [
+          {
+            "name": "networkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Supported native assets"
+          }
+        }
+      }
+    },
+    "/v1/roles": {
+      "get": {
+        "tags": [
+          "Roles & Permissions"
+        ],
+        "summary": "List system and workspace roles with mapped permissions",
+        "responses": {
+          "200": {
+            "description": "Array of roles with explicit permission arrays"
+          }
+        }
+      }
+    },
+    "/v1/permissions": {
+      "get": {
+        "tags": [
+          "Roles & Permissions"
+        ],
+        "summary": "List granular institutional permissions catalog",
+        "responses": {
+          "200": {
+            "description": "Catalog of all permissions categorized by operational domain"
+          }
+        }
+      }
+    },
+    "/internal/v1/health": {
+      "get": {
+        "tags": [
+          "Signer Gateway (Internal)"
+        ],
+        "summary": "Signer Gateway health probe",
+        "description": "Checks internal connection to MPC nodes, NATS, and threshold quorum",
+        "responses": {
+          "200": {
+            "description": "Signer is healthy"
+          },
+          "503": {
+            "description": "Signer is offline"
+          }
+        }
+      }
+    },
+    "/internal/v1/keys": {
+      "post": {
+        "tags": [
+          "Signer Gateway (Internal)"
+        ],
+        "summary": "Initiate MPC DKG",
+        "description": "Generates a new threshold keypair via MPC cluster. Persists only non-secret public metadata.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tenantId"
+                ],
+                "properties": {
+                  "tenantId": {
+                    "type": "string"
+                  },
+                  "workspaceId": {
+                    "type": "string"
+                  },
+                  "curve": {
+                    "type": "string",
+                    "enum": [
+                      "SECP256K1",
+                      "ED25519"
+                    ],
+                    "default": "SECP256K1"
+                  },
+                  "clusterId": {
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Key generated successfully"
+          }
+        }
+      }
+    },
+    "/internal/v1/signing-requests": {
+      "post": {
+        "tags": [
+          "Signer Gateway (Internal)"
+        ],
+        "summary": "Execute threshold signing",
+        "description": "Validates transaction-bound authorization grant and atomic nonce before invoking MPC signing",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "grantToken",
+                  "digest",
+                  "keyId"
+                ],
+                "properties": {
+                  "grantToken": {
+                    "type": "string",
+                    "description": "Base64url encoded Authorization Grant"
+                  },
+                  "digest": {
+                    "type": "string",
+                    "description": "32-byte hexadecimal digest"
+                  },
+                  "keyId": {
+                    "type": "string",
+                    "description": "Target key reference ID"
+                  },
+                  "tenantId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signature generated and cryptographically verified"
+          },
+          "403": {
+            "description": "Authorization Grant rejected or expired"
+          }
+        }
+      }
+    },
+    "/v1/tap/active": {
+      "get": {
+        "summary": "Get active TAP policy rules",
+        "description": "Returns active threshold rules, quorum requirements, and operator groups.",
+        "tags": [
+          "TAP Policy"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active policy rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rules": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TapRule"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tap/rules": {
+      "get": {
+        "summary": "List all policy rules",
+        "tags": [
+          "TAP Policy"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TapRule"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create policy rule",
+        "description": "Appends a new governance rule (e.g. threshold limits or mandatory dual control) to the active policy draft.",
+        "tags": [
+          "TAP Policy"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "ALLOW",
+                      "REQUIRE_APPROVAL",
+                      "BLOCK"
+                    ],
+                    "example": "REQUIRE_APPROVAL"
+                  },
+                  "asset": {
+                    "type": "string",
+                    "example": "ETH_SEPOLIA"
+                  },
+                  "amount": {
+                    "type": "string",
+                    "example": "1.00"
+                  },
+                  "quorumRequired": {
+                    "type": "integer",
+                    "example": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Policy rule created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TapRule"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tap/draft": {
+      "get": {
+        "summary": "Get draft policy",
+        "description": "Inspects pending uncommitted policy modifications awaiting quorum ratification.",
+        "tags": [
+          "TAP Policy"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "DRAFT"
+                    },
+                    "rules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions": {
+      "get": {
+        "summary": "List transaction intents",
+        "description": "Retrieves transactions with comprehensive filters on status, asset, time ranges, and pagination.",
+        "tags": [
+          "Transactions"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by transaction status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "description": "Filter by asset identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of records",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "createdAt"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of transactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransactionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create transaction intent",
+        "description": "Submits a transfer intent. The platform validates parameters, runs TAP dual-control policy rules, and queues the intent for MPC signing or operator approval.",
+        "tags": [
+          "Transactions"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "IdempotencyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaction created and queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation or balance error"
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}": {
+      "get": {
+        "summary": "Get transaction details",
+        "description": "Returns full details including on-chain transaction hash, block confirmations, fee metrics, and TAP approval state.",
+        "tags": [
+          "Transactions"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "txId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Transaction not found"
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/cancel": {
+      "post": {
+        "summary": "Cancel transaction",
+        "description": "Cancels a transaction currently in PENDING_APPROVAL or QUEUED state before it has been submitted to the blockchain.",
+        "tags": [
+          "Transactions"
+        ],
+        "parameters": [
+          {
+            "name": "txId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/drop": {
+      "post": {
+        "summary": "Drop stuck transaction",
+        "description": "Administrative drop of a failed or permanently stuck transaction.",
+        "tags": [
+          "Transactions"
+        ],
+        "parameters": [
+          {
+            "name": "txId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction dropped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/freeze": {
+      "post": {
+        "summary": "Emergency freeze transaction",
+        "description": "Blocks transaction from executing or broadcasting during an incident.",
+        "tags": [
+          "Transactions"
+        ],
+        "parameters": [
+          {
+            "name": "txId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction frozen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/{txId}/unfreeze": {
+      "post": {
+        "summary": "Unfreeze transaction",
+        "description": "Resumes processing of a previously frozen transaction intent.",
+        "tags": [
+          "Transactions"
+        ],
+        "parameters": [
+          {
+            "name": "txId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transaction unfrozen and returned to queue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transactions/validate_address": {
+      "post": {
+        "summary": "Validate blockchain address",
+        "description": "Validates format, checksum, and network match for an EVM, Bitcoin, or Solana address.",
+        "tags": [
+          "Transactions"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "assetId",
+                  "address"
+                ],
+                "properties": {
+                  "assetId": {
+                    "type": "string",
+                    "example": "ETH_SEPOLIA"
+                  },
+                  "address": {
+                    "type": "string",
+                    "example": "0x765475a3bf049d354d592a9d0e4ba8732e7e5c04"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Address validation outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isValid": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users": {
+      "get": {
+        "summary": "List workspace users",
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of users and pagination metadata"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create or invite workspace user",
+        "description": "Creates a new operator with scrypt-hashed credentials and role assignment.",
+        "tags": [
+          "Users"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "security@institution.com"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Security Officer"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "OWNER",
+                      "ADMIN",
+                      "SECURITY_ADMIN",
+                      "POLICY_ADMIN",
+                      "OPERATOR",
+                      "AUDITOR",
+                      "VIEWER"
+                    ],
+                    "default": "OPERATOR"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  },
+                  "workspaceId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created"
+          },
+          "409": {
+            "description": "User already exists"
+          }
+        }
+      }
+    },
+    "/v1/users/{userId}": {
+      "get": {
+        "summary": "Get user details",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User details"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update user profile or role",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User updated"
+          }
+        }
+      }
+    },
+    "/v1/users/{userId}/deactivate": {
+      "post": {
+        "summary": "Deactivate user and revoke all sessions",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User deactivated"
+          }
+        }
+      }
+    },
+    "/v1/users/{userId}/reactivate": {
+      "post": {
+        "summary": "Reactivate deactivated user",
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User reactivated"
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts": {
+      "get": {
+        "summary": "List all vault accounts",
+        "description": "Returns a paginated list of institutional vault accounts and their associated asset wallets.",
+        "tags": [
+          "Vaults"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "namePrefix",
+            "in": "query",
+            "description": "Filter vault accounts with name prefix",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of vault accounts to return",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of vault accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VaultAccount"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create vault account",
+        "description": "Creates a new logical vault container within the tenant workspace.",
+        "tags": [
+          "Vaults"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "IdempotencyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVaultAccountRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Vault account created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultAccount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or missing name"
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}": {
+      "get": {
+        "summary": "Get vault account details",
+        "description": "Retrieves metadata, asset wallets, and balances for a specific vault account.",
+        "tags": [
+          "Vaults"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "description": "Vault account UUID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vault account details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultAccount"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vault account not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update vault account",
+        "description": "Renames an existing vault account.",
+        "tags": [
+          "Vaults"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Treasury Primary Vault"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vault account updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultAccount"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/hide": {
+      "post": {
+        "summary": "Hide vault account",
+        "description": "Marks a vault account as hidden on the web console UI.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vault account hidden"
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/unhide": {
+      "post": {
+        "summary": "Unhide vault account",
+        "description": "Restores a hidden vault account to the active UI views.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vault account restored to active view"
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/set_auto_fuel": {
+      "post": {
+        "summary": "Configure auto fueling",
+        "description": "Toggles automatic gas station refueling for transactions originating from this vault.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "autoFuel"
+                ],
+                "properties": {
+                  "autoFuel": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Auto-fueling updated"
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/max_spendable_amount": {
+      "get": {
+        "summary": "Calculate max spendable amount",
+        "description": "Computes the maximum spendable balance for an asset accounting for network gas reserves.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ETH_SEPOLIA"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calculated spendable amount",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "maxSpendableAmount": {
+                      "type": "string",
+                      "example": "10.49965"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/{assetId}": {
+      "get": {
+        "summary": "Get asset wallet",
+        "description": "Returns asset wallet balances, addresses, and MPC key status.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ETH_SEPOLIA"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset wallet information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetWallet"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create asset wallet via MPC DKG",
+        "description": "Executes a Distributed Key Generation ceremony across the 3 MPCIUM nodes and derives a native blockchain deposit address.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "ETH_SEPOLIA"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Asset wallet successfully provisioned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetWallet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/accounts/{vaultId}/{assetId}/addresses": {
+      "get": {
+        "summary": "List deposit addresses",
+        "description": "Returns all public deposit addresses generated for this asset wallet.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of deposit addresses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VaultAddress"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Generate new address",
+        "description": "Generates a secondary address (or change address) for this asset wallet.",
+        "tags": [
+          "Vaults"
+        ],
+        "parameters": [
+          {
+            "name": "vaultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "example": "Deposit Sub-address 01"
+                  },
+                  "customerRefId": {
+                    "type": "string",
+                    "example": "usr_99812"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "New deposit address created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultAddress"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vault/assets": {
+      "get": {
+        "summary": "Get aggregate vault asset balances",
+        "description": "Calculates aggregate total, available, and pending balances across all vaults.",
+        "tags": [
+          "Vaults"
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregate balances by asset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "example": "ETH_SEPOLIA"
+                      },
+                      "total": {
+                        "type": "string",
+                        "example": "142.500000000000000000"
+                      },
+                      "available": {
+                        "type": "string",
+                        "example": "140.000000000000000000"
+                      },
+                      "pending": {
+                        "type": "string",
+                        "example": "2.500000000000000000"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/external_wallets": {
+      "get": {
+        "summary": "List external wallets",
+        "description": "Returns whitelisted external counterparty addresses.",
+        "tags": [
+          "Wallets"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of external wallets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExternalWallet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create external wallet",
+        "description": "Adds a counterparty wallet address to the tenant whitelist.",
+        "tags": [
+          "Wallets"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Bitstamp Liquidity"
+                  },
+                  "customerRefId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "External wallet created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalWallet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/external_wallets/{walletId}": {
+      "get": {
+        "summary": "Get external wallet",
+        "tags": [
+          "Wallets"
+        ],
+        "parameters": [
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalWallet"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete external wallet",
+        "tags": [
+          "Wallets"
+        ],
+        "parameters": [
+          {
+            "name": "walletId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/internal_wallets": {
+      "get": {
+        "summary": "List internal unmanaged wallets",
+        "description": "Returns unmanaged non-custodial wallets tracked for reconciliation.",
+        "tags": [
+          "Wallets"
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of internal unmanaged wallets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/contracts": {
+      "get": {
+        "summary": "List whitelisted smart contracts",
+        "description": "Returns verified smart contracts allowed for custody interactions.",
+        "tags": [
+          "Wallets"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wallets/{id}/multichain": {
+      "get": {
+        "summary": "Get multi-chain wallet topology",
+        "description": "Returns unified multi-chain wallet topology, key associations (SECP256K1 & ED25519), and multi-network addresses.",
+        "tags": [
+          "Wallets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Multi-chain wallet details with curve associations and addresses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wallets/{id}/utxos": {
+      "get": {
+        "summary": "List Bitcoin UTXOs",
+        "description": "Lists unspent, reserved, and spent Bitcoin UTXOs for a wallet.",
+        "tags": [
+          "Wallets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "bitcoin-testnet"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNSPENT",
+                "RESERVED",
+                "SPENT",
+                "ORPHANED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of Bitcoin UTXOs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "summary": "List webhook subscriptions",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registered webhook endpoints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WebhookEndpoint"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Register webhook endpoint",
+        "description": "Configures an HTTPS destination URL and shared secret for HMAC-SHA256 event deliveries.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "example": "https://api.institution.com/coffer-webhooks"
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "TRANSACTION_STATUS_UPDATED",
+                      "VAULT_CREATED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Webhook endpoint registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpoint"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhookId}": {
+      "delete": {
+        "summary": "Delete webhook endpoint",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhookId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{id}": {
+      "get": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Retrieve workspace details and member/vault counts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace details"
+          },
+          "404": {
+            "description": "Workspace not found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Update workspace metadata",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "SUSPENDED",
+                      "ARCHIVED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Workspace updated"
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{id}/settings": {
+      "get": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Retrieve workspace operational settings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace settings"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Workspaces"
+        ],
+        "summary": "Update workspace security and operational settings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Settings updated"
+          }
+        }
+      }
+    }
+  }
+}

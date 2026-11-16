@@ -27,3 +27,4 @@ console.log(`   - Total Endpoints: ${Object.keys(spec.paths).length}`);
 console.log(`   - Total Schemas: ${Object.keys(spec.components.schemas).length}`);
 console.log(`   - Written to: ${backendOutputPath}`);
 console.log(`   - Written to: ${rootOutputPath}`);
+

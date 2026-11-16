@@ -24,31 +24,7 @@ services:
       retries: 10
 
   # ----------------------------------------------------------------------------
-  # 2. INDEXER DATABASE: Isolated Storage (Strictly separated from coffer_db)
-  # ----------------------------------------------------------------------------
-  coffer_indexer_db:
-    image: mysql:8.0
-    container_name: coffer_indexer_db
-    restart: always
-    environment:
-      MYSQL_ROOT_PASSWORD: root_indexer_pass
-      MYSQL_DATABASE: coffer_indexer_db
-      MYSQL_USER: coffer_indexer
-      MYSQL_PASSWORD: indexer_secret_pass
-    ports:
-      - "3307:3306"
-    volumes:
-      - coffer_indexer_db_data:/var/lib/mysql
-    networks:
-      - coffer_internal_net
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "coffer_indexer", "-pindexer_secret_pass"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  # ----------------------------------------------------------------------------
-  # 3. REDIS: Nonce Synchronization, Idempotency & Message Queues
+  # 2. REDIS: Nonce Synchronization, Idempotency & Message Queues
   # ----------------------------------------------------------------------------
   coffer_redis:
     image: redis:7-alpine
@@ -67,52 +43,43 @@ services:
       retries: 5
 
   # ----------------------------------------------------------------------------
-  # 4. BACKEND: COFFER Custody Server & Fireblocks API Facade
-  # (Activate with: docker compose --profile full up -d --build)
+  # 3. UNIVERSAL ALL-IN-ONE COFFER PLATFORM (Frontend + Backend + Nginx Proxy)
   # ----------------------------------------------------------------------------
-  backend:
+  coffer:
     build:
       context: .
-      dockerfile: backend/Dockerfile
-    container_name: coffer_backend
-    profiles:
-      - app
-      - full
+      dockerfile: Dockerfile
+    image: coffer:latest
+    container_name: coffer_app
     restart: unless-stopped
     ports:
+      - "5173:5173"
+      - "80:80"
       - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       NODE_ENV: production
       PORT: 3000
+      LOG_LEVEL: info
       DATABASE_URL: "mysql://coffer_user:coffer_secret_pass@coffer_db:3306/coffer_db"
-      INDEXER_DATABASE_URL: "mysql://coffer_indexer:indexer_secret_pass@coffer_indexer_db:3306/coffer_indexer_db"
       REDIS_URL: "redis://coffer_redis:6379"
-      SIGNER_GATEWAY_URL: "http://signer-gateway:50051"
+      SIGNER_GATEWAY_URL: "http://host.docker.internal:50051"
+      MPCIUM_GATEWAY_URL: "http://host.docker.internal:50051"
+      INDEXER_POSTGRES_URL: "postgres://postgres:postgres@host.docker.internal:5432/postgres"
+      NATS_URL: "nats://host.docker.internal:4222"
+      INDEXER_STATUS_URL: "http://host.docker.internal:8088/status"
+      RPC_ETH_SEPOLIA: "https://rpc.sepolia.org"
+      RPC_POLYGON_AMOY: "https://rpc-amoy.polygon.technology"
+      RPC_BASE_SEPOLIA: "https://sepolia.base.org"
+      RPC_ARBITRUM_SEPOLIA: "https://sepolia-rollup.arbitrum.io/rpc"
+      SOLANA_RPC_URL: "https://api.devnet.solana.com"
+      SOLANA_NETWORK: "devnet"
     depends_on:
       coffer_db:
         condition: service_healthy
       coffer_redis:
         condition: service_healthy
-    networks:
-      - coffer_internal_net
-
-  # ----------------------------------------------------------------------------
-  # 5. FRONTEND: Institutional Custody Web Console
-  # (Activate with: docker compose --profile full up -d --build)
-  # ----------------------------------------------------------------------------
-  frontend:
-    build:
-      context: .
-      dockerfile: frontend/Dockerfile
-    container_name: coffer_frontend
-    profiles:
-      - app
-      - full
-    restart: unless-stopped
-    ports:
-      - "5173:80"
-    depends_on:
-      - backend
     networks:
       - coffer_internal_net
 
@@ -122,5 +89,5 @@ networks:
 
 volumes:
   coffer_db_data:
-  coffer_indexer_db_data:
+  postgres_data:
   coffer_redis_data:

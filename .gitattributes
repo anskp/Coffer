@@ -1,0 +1,7 @@
+# Enforce LF for all shell scripts and entrypoints across all operating systems
+*.sh text eol=lf
+*.bash text eol=lf
+Dockerfile text eol=lf
+nginx*.conf text eol=lf
+*.json text eol=lf
+

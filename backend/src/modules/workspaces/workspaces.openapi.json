@@ -1,0 +1,79 @@
+{
+  "tags": [
+    {
+      "name": "Workspaces",
+      "description": "Tenant organization boundaries, operational workspaces, and workspace policies"
+    }
+  ],
+  "paths": {
+    "/v1/workspaces": {
+      "get": {
+        "tags": ["Workspaces"],
+        "summary": "List all accessible workspaces",
+        "responses": {
+          "200": { "description": "Array of workspaces" }
+        }
+      }
+    },
+    "/v1/workspaces/{id}": {
+      "get": {
+        "tags": ["Workspaces"],
+        "summary": "Retrieve workspace details and member/vault counts",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Workspace details" },
+          "404": { "description": "Workspace not found" }
+        }
+      },
+      "patch": {
+        "tags": ["Workspaces"],
+        "summary": "Update workspace metadata",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "ARCHIVED"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Workspace updated" }
+        }
+      }
+    },
+    "/v1/workspaces/{id}/settings": {
+      "get": {
+        "tags": ["Workspaces"],
+        "summary": "Retrieve workspace operational settings",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Workspace settings" }
+        }
+      },
+      "patch": {
+        "tags": ["Workspaces"],
+        "summary": "Update workspace security and operational settings",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Settings updated" }
+        }
+      }
+    }
+  }
+}
+

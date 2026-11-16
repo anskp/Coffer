@@ -1,0 +1,102 @@
+{
+  "tags": [
+    {
+      "name": "Indexer & Multi-Chain Events",
+      "description": "Operator APIs for Fystack Multi-Chain Indexer monitoring, address sync, NATS JetStream consumer, and reconciliation"
+    }
+  ],
+  "paths": {
+    "/v1/indexer/networks": {
+      "get": {
+        "tags": ["Indexer & Multi-Chain Events"],
+        "summary": "List indexer checkpoint status across networks",
+        "responses": {
+          "200": { "description": "Fystack Multi-Chain Indexer synchronization status and chain tips" }
+        }
+      }
+    },
+    "/v1/indexer/{networkCode}/checkpoint": {
+      "get": {
+        "tags": ["Indexer & Multi-Chain Events"],
+        "summary": "Get latest indexer checkpoint for network",
+        "parameters": [
+          { "name": "networkCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Latest indexed block and hash" }
+        }
+      }
+    },
+    "/v1/indexer/addresses": {
+      "get": {
+        "tags": ["Indexer & Multi-Chain Events"],
+        "summary": "List monitored wallet addresses synchronized to Fystack Indexer repository",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 100 } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "type", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Monitored addresses" }
+        }
+      }
+    },
+    "/v1/indexer/addresses/sync": {
+      "post": {
+        "tags": ["Indexer & Multi-Chain Events"],
+        "summary": "Trigger full synchronization of COFFER wallet addresses to Fystack Indexer",
+        "responses": {
+          "200": { "description": "Address synchronization complete" }
+        }
+      }
+    },
+    "/v1/indexer/consumer/status": {
+      "get": {
+        "tags": ["Indexer & Multi-Chain Events"],
+        "summary": "Get NATS JetStream event consumer telemetry and metrics",
+        "responses": {
+          "200": { "description": "Consumer operational metrics" }
+        }
+      }
+    },
+    "/v1/indexer/{networkCode}/reconciliation": {
+      "get": {
+        "tags": ["Indexer & Multi-Chain Events"],
+        "summary": "Run audit reconciliation between indexer evidence and COFFER primary database",
+        "parameters": [
+          { "name": "networkCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Reconciliation report with discrepancy findings" }
+        }
+      }
+    },
+    "/v1/indexer/{networkCode}/rescan": {
+      "post": {
+        "tags": ["Indexer & Multi-Chain Events"],
+        "summary": "Queue a historical block rescan job",
+        "parameters": [
+          { "name": "networkCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["fromBlock", "toBlock"],
+                "properties": {
+                  "fromBlock": { "type": "integer" },
+                  "toBlock": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": { "description": "Rescan job accepted and queued" }
+        }
+      }
+    }
+  }
+}

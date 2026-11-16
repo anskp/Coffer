@@ -2,7 +2,7 @@
   "tags": [
     {
       "name": "Users",
-      "description": "User Administration, API Principals & Role-Based Access Control"
+      "description": "User Administration, Access Controls, Invitations, and Lifecycle Controls"
     }
   ],
   "paths": {
@@ -13,21 +13,13 @@
         "security": [{ "BearerAuth": [] }, { "ApiKeyAuth": [] }],
         "responses": {
           "200": {
-            "description": "Array of users",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": { "$ref": "#/components/schemas/UserResponse" }
-                }
-              }
-            }
+            "description": "Array of users and pagination metadata"
           }
         }
       },
       "post": {
-        "summary": "Create workspace user",
-        "description": "Creates a new operator or API principal user with role assignment.",
+        "summary": "Create or invite workspace user",
+        "description": "Creates a new operator with scrypt-hashed credentials and role assignment.",
         "tags": ["Users"],
         "requestBody": {
           "required": true,
@@ -35,25 +27,21 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["email", "name"],
+                "required": ["email"],
                 "properties": {
                   "email": { "type": "string", "example": "security@institution.com" },
                   "name": { "type": "string", "example": "Security Officer" },
-                  "role": { "type": "string", "enum": ["ADMIN", "SIGNER", "OPERATOR", "AUDITOR", "VIEWER"], "default": "OPERATOR" }
+                  "role": { "type": "string", "enum": ["OWNER", "ADMIN", "SECURITY_ADMIN", "POLICY_ADMIN", "OPERATOR", "AUDITOR", "VIEWER"], "default": "OPERATOR" },
+                  "password": { "type": "string", "format": "password" },
+                  "workspaceId": { "type": "string" }
                 }
               }
             }
           }
         },
         "responses": {
-          "201": {
-            "description": "User created",
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/UserResponse" }
-              }
-            }
-          }
+          "201": { "description": "User created" },
+          "409": { "description": "User already exists" }
         }
       }
     },
@@ -65,43 +53,55 @@
           { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/UserResponse" }
+          "200": { "description": "User details" },
+          "404": { "description": "User not found" }
+        }
+      },
+      "patch": {
+        "summary": "Update user profile or role",
+        "tags": ["Users"],
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "role": { "type": "string" }
+                }
               }
             }
           }
+        },
+        "responses": {
+          "200": { "description": "User updated" }
         }
-      },
-      "delete": {
-        "summary": "Delete user",
+      }
+    },
+    "/v1/users/{userId}/deactivate": {
+      "post": {
+        "summary": "Deactivate user and revoke all sessions",
         "tags": ["Users"],
         "parameters": [
           { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": { "type": "object", "properties": { "success": { "type": "boolean", "example": true } } }
-              }
-            }
-          }
+          "200": { "description": "User deactivated" }
         }
       }
-    }
-  },
-  "components": {
-    "schemas": {
-      "UserResponse": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "example": "usr-88190" },
-          "name": { "type": "string", "example": "Alice Treasury" },
-          "email": { "type": "string", "example": "alice@institution.com" },
-          "role": { "type": "string", "example": "ADMIN" },
-          "status": { "type": "string", "example": "ACTIVE" }
+    },
+    "/v1/users/{userId}/reactivate": {
+      "post": {
+        "summary": "Reactivate deactivated user",
+        "tags": ["Users"],
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "User reactivated" }
         }
       }
     }

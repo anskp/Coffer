@@ -1,0 +1,101 @@
+{
+  "tags": [
+    {
+      "name": "Developer Platform",
+      "description": "Developer Applications, Scoped API Keys, Webhook Testing, and Metrics"
+    }
+  ],
+  "paths": {
+    "/v1/developer/scopes": {
+      "get": {
+        "tags": ["Developer Platform"],
+        "summary": "List supported permission scopes",
+        "description": "Returns all valid scopes that can be assigned to Developer API Keys.",
+        "responses": {
+          "200": { "description": "Array of permission scopes" }
+        }
+      }
+    },
+    "/v1/developer/applications": {
+      "get": {
+        "tags": ["Developer Platform"],
+        "summary": "List developer applications",
+        "description": "Returns all developer applications registered under the current tenant.",
+        "responses": {
+          "200": { "description": "List of developer applications" }
+        }
+      },
+      "post": {
+        "tags": ["Developer Platform"],
+        "summary": "Create developer application",
+        "description": "Creates a new Sandbox or Production application container.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Exchange Deposit Processor" },
+                  "description": { "type": "string" },
+                  "environment": { "type": "string", "enum": ["SANDBOX", "PRODUCTION"], "default": "SANDBOX" },
+                  "rateLimitRpm": { "type": "integer", "default": 600 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Developer application created" }
+        }
+      }
+    },
+    "/v1/developer/applications/{id}/keys": {
+      "post": {
+        "tags": ["Developer Platform"],
+        "summary": "Generate scoped API key",
+        "description": "Generates a cryptographically secure API key with granular permission scopes. Raw key is returned only once.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Backend Worker Key" },
+                  "scopes": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "example": ["wallets:read", "transfers:create"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "API key generated with raw secret" }
+        }
+      }
+    },
+    "/v1/developer/applications/{id}/metrics": {
+      "get": {
+        "tags": ["Developer Platform"],
+        "summary": "Get application telemetry metrics",
+        "description": "Returns total requests, average latency, and recent request event logs.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Application metrics and telemetry" }
+        }
+      }
+    }
+  }
+}
+

@@ -1,0 +1,38 @@
+{
+  "name": "@coffer/sdk",
+  "version": "1.0.0",
+  "description": "Official Type-Safe TypeScript & JavaScript SDK for COFFER Digital Asset Custody Platform",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "coffer",
+    "custody",
+    "mpc",
+    "blockchain",
+    "fireblocks",
+    "institutional",
+    "vault",
+    "sdk"
+  ],
+  "author": "COFFER Engineering",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
+

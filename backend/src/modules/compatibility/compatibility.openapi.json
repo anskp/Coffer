@@ -1,0 +1,14 @@
+{
+  "paths": {
+    "/v1/compatibility/matrix": {
+      "get": {
+        "summary": "Get Fireblocks Platform API Compatibility Register",
+        "tags": ["Fireblocks Compatibility"],
+        "responses": {
+          "200": { "description": "Compatibility breakdown and route status matrix" }
+        }
+      }
+    }
+  }
+}
+

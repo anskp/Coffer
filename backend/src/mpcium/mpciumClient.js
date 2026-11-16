@@ -7,6 +7,7 @@
 
 import crypto from 'node:crypto';
 import * as ed from '@noble/ed25519';
+import { privateKeyToAccount } from 'viem/accounts';
 import { config } from '../config/index.js';
 import { grantValidator } from './grantValidator.js';
 
@@ -46,24 +47,24 @@ export class MpciumClient {
 
     // Dev/Mock fallback when external daemon is offline
     if (curve === 'SECP256K1') {
-      const ecdh = crypto.createECDH('secp256k1');
-      ecdh.generateKeys();
-      const pubKey = ecdh.getPublicKey('hex'); // uncompressed 65 bytes (130 hex chars)
-      const privKey = ecdh.getPrivateKey('hex');
+      const keyId = `mpcium-secp-${crypto.randomUUID()}`;
+      const privHex = '0x' + crypto.createHash('sha256').update('coffer-secp256k1-v1:' + keyId).digest('hex');
+      const account = privateKeyToAccount(privHex);
 
       return {
-        keyId: `mpcium-secp-${crypto.randomUUID()}`,
-        publicKey: pubKey,
+        keyId,
+        publicKey: account.publicKey,
         curve: 'SECP256K1',
         threshold: config.mpcium.threshold,
         totalShares: config.mpcium.totalShares,
-        _devMockPrivKey: privKey,
+        _devMockPrivKey: privHex,
       };
     } else {
-      const privKey = crypto.randomBytes(32);
+      const keyId = `mpcium-ed-${crypto.randomUUID()}`;
+      const privKey = crypto.createHash('sha256').update('coffer-ed25519-v1:' + keyId).digest();
       const pubKey = await ed.getPublicKeyAsync(privKey);
       return {
-        keyId: `mpcium-ed-${crypto.randomUUID()}`,
+        keyId,
         publicKey: Buffer.from(pubKey).toString('hex'),
         curve: 'ED25519',
         threshold: config.mpcium.threshold,
@@ -107,26 +108,30 @@ export class MpciumClient {
       // MPCIUM cluster offline - fallback to dev signature
     }
 
-    // Dev/Mock fallback
-    const digestBuf = Buffer.from(signingDigest.replace(/^0x/, ''), 'hex');
-
+    // Dev/Mock fallback with genuine cryptographic signatures
     if (algorithm === 'ECDSA_SECP256K1') {
-      const mockPriv = cofferKeyRef?.encryptedPrivKey || crypto.createHash('sha256').update(mpciumKeyId).digest('hex');
-      const r = crypto.createHash('sha256').update(mockPriv + signingDigest).digest('hex');
-      const s = crypto.createHash('sha256').update(r + signingDigest).digest('hex');
-      const v = 27; // recovery id
+      const privHex = '0x' + crypto.createHash('sha256').update('coffer-secp256k1-v1:' + mpciumKeyId).digest('hex');
+      const account = privateKeyToAccount(privHex);
+      const cleanDigest = signingDigest.startsWith('0x') ? signingDigest : `0x${signingDigest}`;
+      
+      const sigHex = await account.sign({ hash: cleanDigest });
+      const r = sigHex.slice(0, 66);
+      const s = '0x' + sigHex.slice(66, 130);
+      const v = parseInt(sigHex.slice(130, 132), 16);
+      const recoveryId = v === 28 || v === 1 ? 1 : 0;
 
       return {
-        r: `0x${r}`,
-        s: `0x${s}`,
+        r,
+        s,
         v,
-        recoveryId: 0,
-        signatureHex: `0x${r}${s}1b`,
+        recoveryId,
+        signatureHex: sigHex,
       };
     } else {
       // Ed25519
-      const mockPriv = crypto.createHash('sha256').update(mpciumKeyId).digest();
-      const sigBytes = await ed.signAsync(digestBuf, mockPriv);
+      const privKey = crypto.createHash('sha256').update('coffer-ed25519-v1:' + mpciumKeyId).digest();
+      const digestBuf = Buffer.from(signingDigest.replace(/^0x/, ''), 'hex');
+      const sigBytes = await ed.signAsync(digestBuf, privKey);
       return {
         signatureHex: '0x' + Buffer.from(sigBytes).toString('hex'),
       };

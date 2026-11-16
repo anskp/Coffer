@@ -1,0 +1,50 @@
+{
+  "paths": {
+    "/v1/whitelist_addresses": {
+      "get": {
+        "summary": "List Whitelisted Destination Addresses",
+        "tags": ["Allowlist"],
+        "responses": {
+          "200": { "description": "List of active whitelisted addresses" }
+        }
+      },
+      "post": {
+        "summary": "Add Whitelist Address",
+        "tags": ["Allowlist"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["address", "label"],
+                "properties": {
+                  "address": { "type": "string" },
+                  "label": { "type": "string" },
+                  "networkId": { "type": "string" },
+                  "status": { "type": "string", "enum": ["ACTIVE", "PENDING"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Address added to whitelist" }
+        }
+      }
+    },
+    "/v1/whitelist_addresses/{id}": {
+      "delete": {
+        "summary": "Revoke Whitelist Address",
+        "tags": ["Allowlist"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Whitelist address revoked" }
+        }
+      }
+    }
+  }
+}
+

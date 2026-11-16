@@ -16,7 +16,9 @@ const SUPPORTED_ASSETS = [
   { id: 'SOL', name: 'Solana', type: 'BASE_ASSET', contractAddress: '', nativeAsset: 'SOL', decimals: 9 },
   { id: 'SOL_TEST', name: 'Solana Devnet', type: 'BASE_ASSET', contractAddress: '', nativeAsset: 'SOL_TEST', decimals: 9 },
   { id: 'USDT', name: 'Tether USD', type: 'ERC20', contractAddress: '0xdAC17F958D2ee523a2206206994597C13D831ec7', nativeAsset: 'ETH', decimals: 6 },
+  { id: 'USDT_SEPOLIA', name: 'Mock Tether USD (Sepolia)', type: 'ERC20', contractAddress: '0x477cae65d5565f444bd6f71bc02e5658ba89c3e7', nativeAsset: 'ETH_TEST5', decimals: 18 },
   { id: 'USDC', name: 'USD Coin', type: 'ERC20', contractAddress: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', nativeAsset: 'ETH', decimals: 6 },
+  { id: 'USDC_SEPOLIA', name: 'Mock USD Coin (Sepolia)', type: 'ERC20', contractAddress: '0xf3f6f980917e9304D8dC9828A463BDf4b59239D4', nativeAsset: 'ETH_TEST5', decimals: 18 },
   { id: 'MATIC_POLYGON', name: 'Polygon MATIC', type: 'BASE_ASSET', contractAddress: '', nativeAsset: 'MATIC_POLYGON', decimals: 18 },
   { id: 'BASE', name: 'Base Ether', type: 'BASE_ASSET', contractAddress: '', nativeAsset: 'BASE', decimals: 18 },
 ];

@@ -1,0 +1,63 @@
+{
+  "tags": [
+    {
+      "name": "Deposits & Balances",
+      "description": "Native EVM deposit detection, confirmation progression, and wallet balances"
+    }
+  ],
+  "paths": {
+    "/v1/deposits": {
+      "get": {
+        "tags": ["Deposits & Balances"],
+        "summary": "List tracked native deposits",
+        "parameters": [
+          { "name": "networkId", "in": "query", "schema": { "type": "string" } },
+          { "name": "walletId", "in": "query", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Array of detected and confirmed deposits" }
+        }
+      }
+    },
+    "/v1/deposits/{depositId}": {
+      "get": {
+        "tags": ["Deposits & Balances"],
+        "summary": "Get deposit details by ID",
+        "parameters": [
+          { "name": "depositId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Deposit details with confirmation and reorg evidence" },
+          "404": { "description": "Deposit not found" }
+        }
+      }
+    },
+    "/v1/wallets/{walletId}/deposits": {
+      "get": {
+        "tags": ["Deposits & Balances"],
+        "summary": "List deposits for specific wallet",
+        "parameters": [
+          { "name": "walletId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Wallet deposit history" }
+        }
+      }
+    },
+    "/v1/wallets/{walletId}/balances": {
+      "get": {
+        "tags": ["Deposits & Balances"],
+        "summary": "Get wallet balances and spendable amounts across networks",
+        "parameters": [
+          { "name": "walletId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "networkId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Wallet observed and spendable balances with freshness state" }
+        }
+      }
+    }
+  }
+}
+

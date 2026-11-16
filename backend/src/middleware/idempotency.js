@@ -21,6 +21,11 @@ export function idempotencyMiddleware() {
     }
 
     try {
+      const requestHash = crypto
+        .createHash('sha256')
+        .update(req.originalUrl + JSON.stringify(req.body || {}))
+        .digest('hex');
+
       const existing = await prisma.idempotencyRecord.findUnique({
         where: {
           tenantId_idempotencyKey: {
@@ -30,15 +35,21 @@ export function idempotencyMiddleware() {
         },
       });
 
-      if (existing && existing.responseJson) {
-        res.setHeader('X-Cache-Lookup', 'HIT-IDEMPOTENT');
-        return res.status(existing.statusCode || 200).json(existing.responseJson);
-      }
+      if (existing) {
+        // Same key with different request payload -> CONFLICT
+        if (existing.requestHash && existing.requestHash !== requestHash) {
+          return res.status(409).json({
+            code: 'IDEMPOTENCY_CONFLICT',
+            message: 'Idempotency key has already been used with a different request payload',
+          });
+        }
 
-      const requestHash = crypto
-        .createHash('sha256')
-        .update(req.originalUrl + JSON.stringify(req.body || {}))
-        .digest('hex');
+        // Same key with identical payload -> return cached response
+        if (existing.responseJson) {
+          res.setHeader('X-Cache-Lookup', 'HIT-IDEMPOTENT');
+          return res.status(existing.statusCode || 200).json(existing.responseJson);
+        }
+      }
 
       // Intercept response to persist completed payload before returning to caller
       const originalJson = res.json.bind(res);

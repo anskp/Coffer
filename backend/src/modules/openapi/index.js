@@ -157,3 +157,4 @@ openapiRouter.get('/docs', (req, res) => {
   res.setHeader('Content-Type', 'text/html');
   res.send(html);
 });
+

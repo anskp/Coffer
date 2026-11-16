@@ -1,0 +1,1298 @@
+[
+  {
+    "category": "2. Vault Accounts",
+    "method": "POST",
+    "path": "/vault/accounts",
+    "operation": "Create a new vault account",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/vault/accounts (vaults.routes.js)"
+  },
+  {
+    "category": "2. Vault Accounts",
+    "method": "GET",
+    "path": "/vault/accounts_paged",
+    "operation": "Get vault accounts (paginated)",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "2. Vault Accounts",
+    "method": "GET",
+    "path": "/vault/accounts/{vaultAccountId}",
+    "operation": "Get a vault account by ID",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/vault/accounts/:vaultId (vaults.routes.js)"
+  },
+  {
+    "category": "2. Vault Accounts",
+    "method": "PUT",
+    "path": "/vault/accounts/{vaultAccountId}",
+    "operation": "Rename a vault account",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "PUT /v1/vault/accounts/:vaultId (vaults.routes.js)"
+  },
+  {
+    "category": "2. Vault Accounts",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/hide",
+    "operation": "Hide a vault account in the console",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/vault/accounts/:vaultId/hide (vaults.routes.js)"
+  },
+  {
+    "category": "2. Vault Accounts",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/unhide",
+    "operation": "Unhide a vault account in the console",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/vault/accounts/:vaultId/unhide (vaults.routes.js)"
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "GET",
+    "path": "/vault/asset_wallets",
+    "operation": "List vault asset wallets",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/activate",
+    "operation": "Activate a vault asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}",
+    "operation": "Create/manage an asset wallet in a vault",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/vault/accounts/:vaultId/:assetId (vaults.routes.js)"
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "GET",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/addresses",
+    "operation": "Get addresses for a vault asset",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/vault/accounts/:vaultId/:assetId/addresses (vaults.routes.js)"
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "GET",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/addresses_paginated",
+    "operation": "Get paginated addresses",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "PUT",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/addresses/{addressId}",
+    "operation": "Update an address",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "GET",
+    "path": "/vault/public_key_info",
+    "operation": "Get vault public-key information",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "3. Vault Wallets",
+    "method": "GET",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/{change}/{addressIndex}/public_key_info",
+    "operation": "Get public-key information for an address",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "4. Balances",
+    "method": "GET",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}",
+    "operation": "Get vault asset balance",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/vault/accounts/:vaultId/:assetId (vaults.routes.js)"
+  },
+  {
+    "category": "4. Balances",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/balance",
+    "operation": "Request/refresh asset balance",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "4. Balances",
+    "method": "GET",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/unspent_inputs",
+    "operation": "Get unspent inputs / UTXOs",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "4. Balances",
+    "method": "GET",
+    "path": "/vault/assets",
+    "operation": "Get vault asset balances",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/vault/assets (vaults.routes.js)"
+  },
+  {
+    "category": "4. Balances",
+    "method": "GET",
+    "path": "/vault/assets/{assetId}",
+    "operation": "Get aggregate vault balance for an asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "GET",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/max_spendable_amount",
+    "operation": "Get maximum spendable amount",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "GET",
+    "path": "/transactions",
+    "operation": "List transactions",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/transactions (transactions.routes.js)"
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/transactions",
+    "operation": "Create a transaction",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/transactions (transactions.routes.js)"
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "GET",
+    "path": "/transactions/{txId}",
+    "operation": "Get a transaction by ID",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/transactions/:txId (transactions.routes.js)"
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "GET",
+    "path": "/transactions/external_tx_id/{externalTxId}",
+    "operation": "Get a transaction by external transaction ID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/transactions/{txId}/set_confirmation_threshold",
+    "operation": "Set transaction confirmation threshold",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/transactions/{txId}/drop",
+    "operation": "Drop a transaction",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/transactions/:txId/drop (transactions.routes.js)"
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/transactions/{txId}/cancel",
+    "operation": "Cancel a transaction",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/transactions/:txId/cancel (transactions.routes.js)"
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "GET",
+    "path": "/transactions/validate_address/{assetId}/{address}",
+    "operation": "Validate a destination address",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/transactions/rescan",
+    "operation": "Rescan a transaction",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/txHash/{txHash}/set_confirmation_threshold",
+    "operation": "Set confirmation threshold by transaction hash",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/transactions/{txId}/freeze",
+    "operation": "Freeze a transaction",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/transactions/:txId/freeze (transactions.routes.js)"
+  },
+  {
+    "category": "5. Transactions Management",
+    "method": "POST",
+    "path": "/transactions/{txId}/unfreeze",
+    "operation": "Unfreeze a transaction",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/transactions/:txId/unfreeze (transactions.routes.js)"
+  },
+  {
+    "category": "6. Fee Management",
+    "method": "POST",
+    "path": "/transactions/estimate_fee",
+    "operation": "Estimate a transaction fee",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/transactions/estimate_fee (fees.routes.js)"
+  },
+  {
+    "category": "6. Fee Management",
+    "method": "GET",
+    "path": "/estimate_network_fee",
+    "operation": "Get network fee estimate",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/estimate_network_fee (fees.routes.js)"
+  },
+  {
+    "category": "7. Gas Station",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/set_auto_fuel",
+    "operation": "Set Vault Account auto-fuel",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/vault/accounts/:vaultId/set_auto_fuel (vaults.routes.js)"
+  },
+  {
+    "category": "7. Gas Station",
+    "method": "GET",
+    "path": "/gas_station",
+    "operation": "Get Gas Station information",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/gas_station (gasStation.routes.js)"
+  },
+  {
+    "category": "7. Gas Station",
+    "method": "GET",
+    "path": "/gas_station/{assetId}",
+    "operation": "Get Gas Station information for an asset",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/gas_station/configuration (gasStation.routes.js)"
+  },
+  {
+    "category": "7. Gas Station",
+    "method": "PUT",
+    "path": "/gas_station/configuration",
+    "operation": "Update Gas Station configuration",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "PUT /v1/gas_station/configuration (gasStation.routes.js)"
+  },
+  {
+    "category": "7. Gas Station",
+    "method": "PUT",
+    "path": "/gas_station/configuration/{assetId}",
+    "operation": "Update Gas Station configuration for an asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "GET",
+    "path": "/external_wallets",
+    "operation": "List external wallets",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/external_wallets (wallets.routes.js)"
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "POST",
+    "path": "/external_wallets",
+    "operation": "Create an external wallet",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /v1/external_wallets (wallets.routes.js)"
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "GET",
+    "path": "/external_wallets/{walletId}",
+    "operation": "Get an external wallet",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/external_wallets/:walletId (wallets.routes.js)"
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "DELETE",
+    "path": "/external_wallets/{walletId}",
+    "operation": "Delete an external wallet",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "DELETE /v1/external_wallets/:walletId (wallets.routes.js)"
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "POST",
+    "path": "/external_wallets/{walletId}/set_customer_ref_id",
+    "operation": "Set external wallet customer reference ID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "GET",
+    "path": "/external_wallets/{walletId}/{assetId}",
+    "operation": "Get an external wallet asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "POST",
+    "path": "/external_wallets/{walletId}/{assetId}",
+    "operation": "Add an asset/address to an external wallet",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "8. External Wallets",
+    "method": "DELETE",
+    "path": "/external_wallets/{walletId}/{assetId}",
+    "operation": "Delete an external wallet asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "GET",
+    "path": "/internal_wallets",
+    "operation": "List internal wallets",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/internal_wallets (wallets.routes.js)"
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "POST",
+    "path": "/internal_wallets",
+    "operation": "Create an internal wallet",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "GET",
+    "path": "/internal_wallets/{walletId}",
+    "operation": "Get an internal wallet",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "DELETE",
+    "path": "/internal_wallets/{walletId}",
+    "operation": "Delete an internal wallet",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "POST",
+    "path": "/internal_wallets/{walletId}/set_customer_ref_id",
+    "operation": "Set internal wallet customer reference ID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "GET",
+    "path": "/internal_wallets/{walletId}/{assetId}",
+    "operation": "Get an internal wallet asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "POST",
+    "path": "/internal_wallets/{walletId}/{assetId}",
+    "operation": "Add an asset/address to an internal wallet",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "9. Internal Wallets",
+    "method": "DELETE",
+    "path": "/internal_wallets/{walletId}/{assetId}",
+    "operation": "Delete an internal wallet asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "GET",
+    "path": "/management/user_groups",
+    "operation": "List user groups",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "POST",
+    "path": "/management/user_groups",
+    "operation": "Create a user group",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "GET",
+    "path": "/management/user_groups/{groupId}",
+    "operation": "Get a user group",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "PUT",
+    "path": "/management/user_groups/{groupId}",
+    "operation": "Update a user group",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "DELETE",
+    "path": "/management/user_groups/{groupId}",
+    "operation": "Delete a user group",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "GET",
+    "path": "/users",
+    "operation": "List users",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/users (users.routes.js)"
+  },
+  {
+    "category": "11. Users Management",
+    "method": "GET",
+    "path": "/management/users",
+    "operation": "List management users",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "POST",
+    "path": "/management/users",
+    "operation": "Create a management user",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "11. Users Management",
+    "method": "POST",
+    "path": "/management/users/{id}/reset_device",
+    "operation": "Reset a user device",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "12. API Keys Management",
+    "method": "GET",
+    "path": "/management/api_users",
+    "operation": "List API users",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "12. API Keys Management",
+    "method": "POST",
+    "path": "/management/api_users",
+    "operation": "Create an API user",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "12. API Keys Management",
+    "method": "GET",
+    "path": "/management/api_users/{userId}/whitelist_ip_addresses",
+    "operation": "Get API user IP allowlist",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "13. Workspace Settings",
+    "method": "GET",
+    "path": "/management/ota",
+    "operation": "Get One-Time Address configuration",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "13. Workspace Settings",
+    "method": "GET",
+    "path": "/management/workspace_status",
+    "operation": "Get workspace status",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "14. TAP",
+    "method": "GET",
+    "path": "/tap/active_policy",
+    "operation": "Get active policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "14. TAP",
+    "method": "GET",
+    "path": "/tap/draft",
+    "operation": "Get draft policy",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/tap/draft (tap.routes.js)"
+  },
+  {
+    "category": "14. TAP",
+    "method": "PUT",
+    "path": "/tap/draft",
+    "operation": "Update draft policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "14. TAP",
+    "method": "POST",
+    "path": "/tap/draft",
+    "operation": "Create/publish draft policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "14. TAP",
+    "method": "POST",
+    "path": "/tap/publish",
+    "operation": "Publish transaction authorization policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "15. AML Policy",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/set_customer_ref_id",
+    "operation": "Set vault customer reference ID for AML integrations",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "15. AML Policy",
+    "method": "POST",
+    "path": "/vault/accounts/{vaultAccountId}/{assetId}/addresses/{addressId}/set_customer_ref_id",
+    "operation": "Set address customer reference ID for AML integrations",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "15. AML Policy",
+    "method": "GET",
+    "path": "/screening/aml/policy_configuration",
+    "operation": "Get AML policy configuration",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "15. AML Policy",
+    "method": "PUT",
+    "path": "/screening/aml/policy_configuration",
+    "operation": "Update AML policy configuration",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "15. AML Policy",
+    "method": "GET",
+    "path": "/screening/aml/screening_policy",
+    "operation": "Get AML screening policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "15. AML Policy",
+    "method": "GET",
+    "path": "/screening/aml/post_screening_policy",
+    "operation": "Get AML post-screening policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "15. AML Policy",
+    "method": "PUT",
+    "path": "/screening/configurations",
+    "operation": "Update screening configuration",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "POST",
+    "path": "/screening/travel_rule/transaction/validate",
+    "operation": "Validate a Travel Rule transaction",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "POST",
+    "path": "/screening/travel_rule/transaction/validate/full",
+    "operation": "Validate Travel Rule transaction with full validation",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "GET",
+    "path": "/screening/travel_rule/vasp/{did}",
+    "operation": "Get VASP by DID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "GET",
+    "path": "/screening/travel_rule/vasp",
+    "operation": "List VASPs",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "PUT",
+    "path": "/screening/travel_rule/vasp/update",
+    "operation": "Update VASP",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "GET",
+    "path": "/screening/travel_rule/post_screening_policy",
+    "operation": "Get Travel Rule post-screening policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "GET",
+    "path": "/screening/travel_rule/screening_policy",
+    "operation": "Get Travel Rule screening policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "GET",
+    "path": "/screening/travel_rule/policy_configuration",
+    "operation": "Get Travel Rule policy configuration",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "PUT",
+    "path": "/screening/travel_rule/policy_configuration",
+    "operation": "Update Travel Rule policy configuration",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "GET",
+    "path": "/screening/travel_rule/vault/{vaultAccountId}/vasp",
+    "operation": "Get VASP assigned to a vault",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "16. Travel Rule",
+    "method": "POST",
+    "path": "/screening/travel_rule/vault/{vaultAccountId}/vasp",
+    "operation": "Assign VASP to a vault",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "17. Audit Log",
+    "method": "GET",
+    "path": "/audits",
+    "operation": "Get audit records",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /audits (console.routes.js)"
+  },
+  {
+    "category": "17. Audit Log",
+    "method": "GET",
+    "path": "/management/audit_logs",
+    "operation": "Get management audit logs",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "18. Network Connections",
+    "method": "GET",
+    "path": "/network_connections",
+    "operation": "List network connections",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "18. Network Connections",
+    "method": "POST",
+    "path": "/network_connections",
+    "operation": "Create a network connection",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "18. Network Connections",
+    "method": "PATCH",
+    "path": "/network_connections/{connectionId}/set_routing_policy",
+    "operation": "Set routing policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "18. Network Connections",
+    "method": "GET",
+    "path": "/network_connections/{connectionId}/is_third_party_routing/{assetType}",
+    "operation": "Check third-party routing for an asset type",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "18. Network Connections",
+    "method": "GET",
+    "path": "/network_connections/{connectionId}",
+    "operation": "Get a network connection",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "18. Network Connections",
+    "method": "DELETE",
+    "path": "/network_connections/{connectionId}",
+    "operation": "Delete a network connection",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "GET",
+    "path": "/network_ids",
+    "operation": "List Network IDs",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "POST",
+    "path": "/network_ids",
+    "operation": "Create a Network ID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "GET",
+    "path": "/network_ids/routing_policy_asset_groups",
+    "operation": "Get routing-policy asset groups",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "GET",
+    "path": "/network_ids/{networkId}",
+    "operation": "Get a Network ID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "DELETE",
+    "path": "/network_ids/{networkId}",
+    "operation": "Delete a Network ID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "PATCH",
+    "path": "/network_ids/{networkId}/set_routing_policy",
+    "operation": "Set Network ID routing policy",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "PATCH",
+    "path": "/network_ids/{networkId}/set_discoverability",
+    "operation": "Set discoverability",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "19. Network IDs",
+    "method": "PATCH",
+    "path": "/network_ids/{networkId}/set_name",
+    "operation": "Set Network ID name",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "POST",
+    "path": "/smart-transfers",
+    "operation": "Create a Smart Transfer",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "GET",
+    "path": "/smart-transfers",
+    "operation": "List/search Smart Transfers",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "GET",
+    "path": "/smart-transfers/{ticketId}",
+    "operation": "Get a Smart Transfer",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/expires-in",
+    "operation": "Set Smart Transfer expiration",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/external-id",
+    "operation": "Set Smart Transfer external ID",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/submit",
+    "operation": "Submit a Smart Transfer",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/fulfill",
+    "operation": "Fulfill a Smart Transfer",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/cancel",
+    "operation": "Cancel a Smart Transfer",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "POST",
+    "path": "/smart-transfers/{ticketId}/terms",
+    "operation": "Create a Smart Transfer term",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "GET",
+    "path": "/smart-transfers/{ticketId}/terms/{termId}",
+    "operation": "Get a Smart Transfer term",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/terms/{termId}",
+    "operation": "Update a Smart Transfer term",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "DELETE",
+    "path": "/smart-transfers/{ticketId}/terms/{termId}",
+    "operation": "Delete a Smart Transfer term",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/terms/{termId}/fund",
+    "operation": "Fund a Smart Transfer term",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "PUT",
+    "path": "/smart-transfers/{ticketId}/terms/{termId}/manually-fund",
+    "operation": "Manually fund a Smart Transfer term",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "POST",
+    "path": "/smart-transfers/settings/user-groups",
+    "operation": "Create/update Smart Transfer user-group settings",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "20. Smart Transfers",
+    "method": "GET",
+    "path": "/smart-transfers/settings/user-groups",
+    "operation": "Get Smart Transfer user-group settings",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "26. Supported Assets",
+    "method": "GET",
+    "path": "/supported_assets",
+    "operation": "Get supported assets",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/supported_assets (misc.routes.js)"
+  },
+  {
+    "category": "26. Supported Assets",
+    "method": "POST",
+    "path": "/assets",
+    "operation": "Register a new asset",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "POST /vaults/:vaultId/assets (console.routes.js)"
+  },
+  {
+    "category": "27. Payouts",
+    "method": "POST",
+    "path": "/payments/payout",
+    "operation": "Create a payout",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "27. Payouts",
+    "method": "POST",
+    "path": "/payments/payout/{payoutId}/actions/execute",
+    "operation": "Execute a payout",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "27. Payouts",
+    "method": "GET",
+    "path": "/payments/payout/{payoutId}",
+    "operation": "Get payout",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "28. Exchange Accounts",
+    "method": "GET",
+    "path": "/exchange_accounts/paged",
+    "operation": "List exchange accounts (paginated)",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "28. Exchange Accounts",
+    "method": "GET",
+    "path": "/exchange_accounts/{exchangeAccountId}",
+    "operation": "Get exchange account",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "28. Exchange Accounts",
+    "method": "POST",
+    "path": "/exchange_accounts/{exchangeAccountId}/internal_transfer",
+    "operation": "Transfer within an exchange account",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "28. Exchange Accounts",
+    "method": "POST",
+    "path": "/exchange_accounts/{exchangeAccountId}/convert",
+    "operation": "Convert an exchange asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "28. Exchange Accounts",
+    "method": "GET",
+    "path": "/exchange_accounts/{exchangeAccountId}/{assetId}",
+    "operation": "Get exchange account asset",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "29. FIAT Accounts",
+    "method": "GET",
+    "path": "/fiat_accounts",
+    "operation": "List fiat accounts",
+    "status": "IMPLEMENTED",
+    "cofferMatch": "GET /v1/fiat_accounts (misc.routes.js)"
+  },
+  {
+    "category": "29. FIAT Accounts",
+    "method": "GET",
+    "path": "/fiat_accounts/{accountId}",
+    "operation": "Get FIAT account",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "29. FIAT Accounts",
+    "method": "POST",
+    "path": "/fiat_accounts/{accountId}/redeem_to_linked_dda",
+    "operation": "Redeem to linked DDA",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "29. FIAT Accounts",
+    "method": "POST",
+    "path": "/fiat_accounts/{accountId}/deposit_from_linked_dda",
+    "operation": "Deposit from linked DDA",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "30. Off Exchange",
+    "method": "POST",
+    "path": "/off_exchange/add",
+    "operation": "Add an off-exchange relationship",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "30. Off Exchange",
+    "method": "POST",
+    "path": "/off_exchange/remove",
+    "operation": "Remove an off-exchange relationship",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "30. Off Exchange",
+    "method": "POST",
+    "path": "/off_exchange/settlements/trader",
+    "operation": "Create/manage trader settlement",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "30. Off Exchange",
+    "method": "GET",
+    "path": "/off_exchange/settlements/transactions",
+    "operation": "Get off-exchange settlement transactions",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "30. Off Exchange",
+    "method": "GET",
+    "path": "/off_exchange/collateral_accounts/{mainExchangeAccountId}",
+    "operation": "Get collateral accounts",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "GET",
+    "path": "/staking/chains",
+    "operation": "List staking chains",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "GET",
+    "path": "/staking/chains/{chainDescriptor}/chainInfo",
+    "operation": "Get staking chain information",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "POST",
+    "path": "/staking/chains/{chainDescriptor}/{actionId}",
+    "operation": "Execute staking chain action",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "GET",
+    "path": "/staking/positions",
+    "operation": "List staking positions",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "GET",
+    "path": "/staking/positions/summary",
+    "operation": "Get staking position summary",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "GET",
+    "path": "/staking/positions/summary/vaults",
+    "operation": "Get staking position summary by vaults",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "GET",
+    "path": "/staking/positions/{id}",
+    "operation": "Get staking position",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "GET",
+    "path": "/staking/providers",
+    "operation": "List staking providers",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "31. Staking",
+    "method": "POST",
+    "path": "/staking/providers/{providerId}/approveTermsOfService",
+    "operation": "Approve provider terms of service",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "32. Dapp Connections",
+    "method": "GET",
+    "path": "/connections",
+    "operation": "List dapp connections",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "32. Dapp Connections",
+    "method": "POST",
+    "path": "/connections/wc",
+    "operation": "Create a WalletConnect dapp connection",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "32. Dapp Connections",
+    "method": "DELETE",
+    "path": "/connections/wc/{id}",
+    "operation": "Delete a WalletConnect dapp connection",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "33. Webhooks",
+    "method": "POST",
+    "path": "/webhooks/resend",
+    "operation": "Resend webhooks",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "33. Webhooks",
+    "method": "POST",
+    "path": "/webhooks/resend/{txId}",
+    "operation": "Resend transaction webhooks",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "34. Cosigners",
+    "method": "GET",
+    "path": "/cosigners",
+    "operation": "List cosigners",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "34. Cosigners",
+    "method": "GET",
+    "path": "/cosigners/{cosignerId}",
+    "operation": "Get a cosigner",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "34. Cosigners",
+    "method": "PATCH",
+    "path": "/cosigners/{cosignerId}",
+    "operation": "Update a cosigner",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "34. Cosigners",
+    "method": "GET",
+    "path": "/cosigners/{cosignerId}/api_keys",
+    "operation": "List cosigner API keys",
+    "status": "MISSING",
+    "cofferMatch": null
+  },
+  {
+    "category": "34. Cosigners",
+    "method": "GET",
+    "path": "/cosigners/{cosignerId}/api_keys/{apiKeyId}",
+    "operation": "Get a cosigner API key",
+    "status": "MISSING",
+    "cofferMatch": null
+  }
+]

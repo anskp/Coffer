@@ -128,10 +128,11 @@ export class TapPolicyEngine {
     // Record approval vote
     await prisma.transactionApproval.create({
       data: {
-        transactionIntentId: transactionId,
+        intentId: transactionId,
         userId,
-        action, // APPROVE or REJECT
-        notes: reason || null,
+        decision: action === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+        digestBound: tx.signingDigest || '0x' + '00'.repeat(32),
+        comment: reason || null,
       },
     });
 
@@ -148,7 +149,7 @@ export class TapPolicyEngine {
 
     // Check if quorum count reached
     const approvals = await prisma.transactionApproval.findMany({
-      where: { transactionIntentId: transactionId, action: 'APPROVE' },
+      where: { intentId: transactionId, decision: 'APPROVED' },
     });
 
     const requiredApprovers = 2; // Institutional quorum
@@ -157,16 +158,17 @@ export class TapPolicyEngine {
       const chainKey = tx.chainKey;
       const signingAlgorithm = chainKey.startsWith('SOL') ? 'EDDSA_ED25519' : 'ECDSA_SECP256K1';
       const cofferKeyId = tx.sourceWallet?.keyReferenceId || 'key-ref-default';
-      const mpciumKeyId = tx.sourceWallet?.keyReference?.clusterId || cofferKeyId;
+      const mpciumKeyId = tx.sourceWallet?.keyReference?.mpcKeyId || tx.sourceWallet?.keyReference?.clusterId || cofferKeyId;
 
       const grant = await grantValidator.createGrant({
         cofferKeyId,
         mpciumKeyId,
+        tenantId: tx.tenantId,
         chainKey,
         signingDigest: tx.signingDigest || '0x' + '00'.repeat(32),
         signingAlgorithm,
         approvalReference: `quorum-met-${transactionId}`,
-        policyVersion: 1,
+        policyVersion: tx.policyVersionId || 1,
       });
 
       await prisma.transactionIntent.update({

@@ -1,0 +1,1522 @@
+[
+  {
+    "file": "allowlist.routes.js",
+    "method": "GET",
+    "path": "/whitelist_addresses"
+  },
+  {
+    "file": "allowlist.routes.js",
+    "method": "GET",
+    "path": "/v1/whitelist_addresses"
+  },
+  {
+    "file": "allowlist.routes.js",
+    "method": "POST",
+    "path": "/whitelist_addresses"
+  },
+  {
+    "file": "allowlist.routes.js",
+    "method": "POST",
+    "path": "/v1/whitelist_addresses"
+  },
+  {
+    "file": "allowlist.routes.js",
+    "method": "POST",
+    "path": "/whitelist_addresses/:id/approve"
+  },
+  {
+    "file": "allowlist.routes.js",
+    "method": "POST",
+    "path": "/v1/whitelist_addresses/:id/approve"
+  },
+  {
+    "file": "allowlist.routes.js",
+    "method": "DELETE",
+    "path": "/whitelist_addresses/:id"
+  },
+  {
+    "file": "allowlist.routes.js",
+    "method": "DELETE",
+    "path": "/v1/whitelist_addresses/:id"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "GET",
+    "path": "/api_principals"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "GET",
+    "path": "/v1/api_principals"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/api_principals"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/v1/api_principals"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "GET",
+    "path": "/api_principals/:id"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "GET",
+    "path": "/v1/api_principals/:id"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/api_principals/:id/rotate"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/v1/api_principals/:id/rotate"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/api_principals/:id/revoke"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/v1/api_principals/:id/revoke"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "GET",
+    "path": "/api_principals/:id/ip_allowlist"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "GET",
+    "path": "/v1/api_principals/:id/ip_allowlist"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/api_principals/:id/ip_allowlist"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "POST",
+    "path": "/v1/api_principals/:id/ip_allowlist"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "DELETE",
+    "path": "/api_principals/:id/ip_allowlist/:ipId"
+  },
+  {
+    "file": "apiPrincipals.routes.js",
+    "method": "DELETE",
+    "path": "/v1/api_principals/:id/ip_allowlist/:ipId"
+  },
+  {
+    "file": "approvals.routes.js",
+    "method": "GET",
+    "path": "/approvals/pending"
+  },
+  {
+    "file": "approvals.routes.js",
+    "method": "GET",
+    "path": "/v1/approvals/pending"
+  },
+  {
+    "file": "approvals.routes.js",
+    "method": "POST",
+    "path": "/approvals/:id/decision"
+  },
+  {
+    "file": "approvals.routes.js",
+    "method": "POST",
+    "path": "/v1/approvals/:id/decision"
+  },
+  {
+    "file": "approvals.routes.js",
+    "method": "POST",
+    "path": "/approvals/:id/cancel"
+  },
+  {
+    "file": "approvals.routes.js",
+    "method": "POST",
+    "path": "/v1/approvals/:id/cancel"
+  },
+  {
+    "file": "audit.routes.js",
+    "method": "GET",
+    "path": "/audit_logs"
+  },
+  {
+    "file": "audit.routes.js",
+    "method": "GET",
+    "path": "/v1/audit_logs"
+  },
+  {
+    "file": "audit.routes.js",
+    "method": "GET",
+    "path": "/audit_logs/verify_chain"
+  },
+  {
+    "file": "audit.routes.js",
+    "method": "GET",
+    "path": "/v1/audit_logs/verify_chain"
+  },
+  {
+    "file": "audit.routes.js",
+    "method": "GET",
+    "path": "/audit_logs/:id"
+  },
+  {
+    "file": "audit.routes.js",
+    "method": "GET",
+    "path": "/v1/audit_logs/:id"
+  },
+  {
+    "file": "auth.routes.js",
+    "method": "POST",
+    "path": "/register"
+  },
+  {
+    "file": "auth.routes.js",
+    "method": "POST",
+    "path": "/login"
+  },
+  {
+    "file": "auth.routes.js",
+    "method": "POST",
+    "path": "/refresh"
+  },
+  {
+    "file": "auth.routes.js",
+    "method": "POST",
+    "path": "/logout"
+  },
+  {
+    "file": "auth.routes.js",
+    "method": "GET",
+    "path": "/me"
+  },
+  {
+    "file": "compatibility.routes.js",
+    "method": "GET",
+    "path": "/compatibility/matrix"
+  },
+  {
+    "file": "compatibility.routes.js",
+    "method": "GET",
+    "path": "/v1/compatibility/matrix"
+  },
+  {
+    "file": "compatibility.routes.js",
+    "method": "POST",
+    "path": "/compatibility/seed"
+  },
+  {
+    "file": "compatibility.routes.js",
+    "method": "POST",
+    "path": "/v1/compatibility/seed"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/dashboard"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/assets"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/vaults"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "POST",
+    "path": "/vaults"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "POST",
+    "path": "/vaults/:vaultId/assets"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/transfers"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "POST",
+    "path": "/transfers"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/approvals"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "POST",
+    "path": "/approvals/:id/action"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/mpc-cluster"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "POST",
+    "path": "/mpc-cluster/dkg"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/audits"
+  },
+  {
+    "file": "console.routes.js",
+    "method": "GET",
+    "path": "/settings"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/deposits"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/v1/deposits"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/deposits/:depositId"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/v1/deposits/:depositId"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/wallets/:walletId/deposits"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/v1/wallets/:walletId/deposits"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/wallets/:walletId/balances"
+  },
+  {
+    "file": "deposits.routes.js",
+    "method": "GET",
+    "path": "/v1/wallets/:walletId/balances"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/developer/scopes"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/v1/developer/scopes"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/developer/applications"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/v1/developer/applications"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "POST",
+    "path": "/developer/applications"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "POST",
+    "path": "/v1/developer/applications"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/developer/applications/:id"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/v1/developer/applications/:id"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "POST",
+    "path": "/developer/applications/:id/keys"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "POST",
+    "path": "/v1/developer/applications/:id/keys"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "DELETE",
+    "path": "/developer/applications/:id/keys/:keyId"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "DELETE",
+    "path": "/v1/developer/applications/:id/keys/:keyId"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/developer/applications/:id/metrics"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "GET",
+    "path": "/v1/developer/applications/:id/metrics"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "POST",
+    "path": "/developer/webhooks/test-dispatch"
+  },
+  {
+    "file": "developer.routes.js",
+    "method": "POST",
+    "path": "/v1/developer/webhooks/test-dispatch"
+  },
+  {
+    "file": "emergency.routes.js",
+    "method": "GET",
+    "path": "/emergency/status"
+  },
+  {
+    "file": "emergency.routes.js",
+    "method": "GET",
+    "path": "/v1/emergency/status"
+  },
+  {
+    "file": "emergency.routes.js",
+    "method": "POST",
+    "path": "/emergency/pause"
+  },
+  {
+    "file": "emergency.routes.js",
+    "method": "POST",
+    "path": "/v1/emergency/pause"
+  },
+  {
+    "file": "emergency.routes.js",
+    "method": "POST",
+    "path": "/emergency/unpause"
+  },
+  {
+    "file": "emergency.routes.js",
+    "method": "POST",
+    "path": "/v1/emergency/unpause"
+  },
+  {
+    "file": "fees.routes.js",
+    "method": "GET",
+    "path": "/estimate_network_fee"
+  },
+  {
+    "file": "fees.routes.js",
+    "method": "GET",
+    "path": "/v1/estimate_network_fee"
+  },
+  {
+    "file": "fees.routes.js",
+    "method": "POST",
+    "path": "/transactions/estimate_fee"
+  },
+  {
+    "file": "fees.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/estimate_fee"
+  },
+  {
+    "file": "gasStation.routes.js",
+    "method": "GET",
+    "path": "/gas_station"
+  },
+  {
+    "file": "gasStation.routes.js",
+    "method": "GET",
+    "path": "/v1/gas_station"
+  },
+  {
+    "file": "gasStation.routes.js",
+    "method": "GET",
+    "path": "/gas_station/configuration"
+  },
+  {
+    "file": "gasStation.routes.js",
+    "method": "GET",
+    "path": "/v1/gas_station/configuration"
+  },
+  {
+    "file": "gasStation.routes.js",
+    "method": "PUT",
+    "path": "/gas_station/configuration"
+  },
+  {
+    "file": "gasStation.routes.js",
+    "method": "PUT",
+    "path": "/v1/gas_station/configuration"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "GET",
+    "path": "/groups"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "GET",
+    "path": "/v1/groups"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "POST",
+    "path": "/groups"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "POST",
+    "path": "/v1/groups"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "GET",
+    "path": "/groups/:id"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "GET",
+    "path": "/v1/groups/:id"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "PATCH",
+    "path": "/groups/:id"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "PATCH",
+    "path": "/v1/groups/:id"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "DELETE",
+    "path": "/groups/:id"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "DELETE",
+    "path": "/v1/groups/:id"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "POST",
+    "path": "/groups/:id/members"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "POST",
+    "path": "/v1/groups/:id/members"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "DELETE",
+    "path": "/groups/:id/members/:userId"
+  },
+  {
+    "file": "groups.routes.js",
+    "method": "DELETE",
+    "path": "/v1/groups/:id/members/:userId"
+  },
+  {
+    "file": "health.routes.js",
+    "method": "GET",
+    "path": "/"
+  },
+  {
+    "file": "health.routes.js",
+    "method": "GET",
+    "path": "/live"
+  },
+  {
+    "file": "health.routes.js",
+    "method": "GET",
+    "path": "/ready"
+  },
+  {
+    "file": "health.routes.js",
+    "method": "GET",
+    "path": "/health"
+  },
+  {
+    "file": "health.routes.js",
+    "method": "GET",
+    "path": "/system/health"
+  },
+  {
+    "file": "health.routes.js",
+    "method": "GET",
+    "path": "/v1/system/health"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/indexer/networks"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/v1/indexer/networks"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/indexer/:networkCode/checkpoint"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/v1/indexer/:networkCode/checkpoint"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/indexer/addresses"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/v1/indexer/addresses"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "POST",
+    "path": "/indexer/addresses/sync"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "POST",
+    "path": "/v1/indexer/addresses/sync"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/indexer/consumer/status"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/v1/indexer/consumer/status"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/indexer/:networkCode/reconciliation"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "GET",
+    "path": "/v1/indexer/:networkCode/reconciliation"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "POST",
+    "path": "/indexer/:networkCode/rescan"
+  },
+  {
+    "file": "indexer.routes.js",
+    "method": "POST",
+    "path": "/v1/indexer/:networkCode/rescan"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/supported_assets"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/v1/supported_assets"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/workspaces"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/v1/workspaces"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/audit_logs"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/v1/audit_logs"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/exchange_accounts"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/v1/exchange_accounts"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/fiat_accounts"
+  },
+  {
+    "file": "misc.routes.js",
+    "method": "GET",
+    "path": "/v1/fiat_accounts"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/mpc/cluster"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/v1/mpc/cluster"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/mpc/participants"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/v1/mpc/participants"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/mpc/keys"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/v1/mpc/keys"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "POST",
+    "path": "/mpc/keys/:id/retire"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "POST",
+    "path": "/v1/mpc/keys/:id/retire"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "POST",
+    "path": "/mpc/keys/:id/disable"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "POST",
+    "path": "/v1/mpc/keys/:id/disable"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/mpc/operations"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/v1/mpc/operations"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/mpc/capabilities"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/v1/mpc/capabilities"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/mpc/capabilities/report"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "GET",
+    "path": "/v1/mpc/capabilities/report"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "POST",
+    "path": "/mpc/capabilities/seed"
+  },
+  {
+    "file": "mpc.routes.js",
+    "method": "POST",
+    "path": "/v1/mpc/capabilities/seed"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/networks"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/v1/networks"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/networks/:networkId"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/v1/networks/:networkId"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/networks/:networkId/health"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/v1/networks/:networkId/health"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/networks/:networkId/assets"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/v1/networks/:networkId/assets"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/assets/:assetId"
+  },
+  {
+    "file": "networks.routes.js",
+    "method": "GET",
+    "path": "/v1/assets/:assetId"
+  },
+  {
+    "file": "index.js",
+    "method": "GET",
+    "path": "/openapi.json"
+  },
+  {
+    "file": "index.js",
+    "method": "GET",
+    "path": "/docs"
+  },
+  {
+    "file": "roles.routes.js",
+    "method": "GET",
+    "path": "/roles"
+  },
+  {
+    "file": "roles.routes.js",
+    "method": "GET",
+    "path": "/v1/roles"
+  },
+  {
+    "file": "roles.routes.js",
+    "method": "GET",
+    "path": "/permissions"
+  },
+  {
+    "file": "roles.routes.js",
+    "method": "GET",
+    "path": "/v1/permissions"
+  },
+  {
+    "file": "signer.routes.js",
+    "method": "GET",
+    "path": "/health"
+  },
+  {
+    "file": "signer.routes.js",
+    "method": "POST",
+    "path": "/keys"
+  },
+  {
+    "file": "signer.routes.js",
+    "method": "POST",
+    "path": "/signing-requests"
+  },
+  {
+    "file": "signer.routes.js",
+    "method": "GET",
+    "path": "/operations/:operationId"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/tap/active"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/v1/tap/active"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/tap/rules"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/v1/tap/rules"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "POST",
+    "path": "/tap/rules"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "POST",
+    "path": "/v1/tap/rules"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/tap/history"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/v1/tap/history"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "POST",
+    "path": "/tap/rollback"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "POST",
+    "path": "/v1/tap/rollback"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/tap/draft"
+  },
+  {
+    "file": "tap.routes.js",
+    "method": "GET",
+    "path": "/v1/tap/draft"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "GET",
+    "path": "/transactions"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "GET",
+    "path": "/v1/transactions"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "GET",
+    "path": "/transactions/:txId"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "GET",
+    "path": "/v1/transactions/:txId"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/cancel"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/cancel"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/approve"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/approve"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/reject"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/reject"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/drop"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/drop"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/freeze"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/freeze"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/unfreeze"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/unfreeze"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/validate_address"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/validate_address"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/preflight"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/preflight"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/fee-quote"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/fee-quote"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/transactions/:txId/submit"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "POST",
+    "path": "/v1/transactions/:txId/submit"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "GET",
+    "path": "/transactions/:txId/history"
+  },
+  {
+    "file": "transactions.routes.js",
+    "method": "GET",
+    "path": "/v1/transactions/:txId/history"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "GET",
+    "path": "/users/crm"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "GET",
+    "path": "/v1/users/crm"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "GET",
+    "path": "/users"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "GET",
+    "path": "/v1/users"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "POST",
+    "path": "/users"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "POST",
+    "path": "/v1/users"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "GET",
+    "path": "/users/:userId"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "GET",
+    "path": "/v1/users/:userId"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "PATCH",
+    "path": "/users/:userId"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "PATCH",
+    "path": "/v1/users/:userId"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "POST",
+    "path": "/users/:userId/deactivate"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "POST",
+    "path": "/v1/users/:userId/deactivate"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "POST",
+    "path": "/users/:userId/reactivate"
+  },
+  {
+    "file": "users.routes.js",
+    "method": "POST",
+    "path": "/v1/users/:userId/reactivate"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/vault/accounts"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/v1/vault/accounts"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/vault/accounts"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/v1/vault/accounts"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/vault/accounts/:vaultId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/v1/vault/accounts/:vaultId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "PUT",
+    "path": "/vault/accounts/:vaultId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "PUT",
+    "path": "/v1/vault/accounts/:vaultId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/vault/accounts/:vaultId/hide"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/v1/vault/accounts/:vaultId/hide"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/vault/accounts/:vaultId/unhide"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/v1/vault/accounts/:vaultId/unhide"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/vault/accounts/:vaultId/set_auto_fuel"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/v1/vault/accounts/:vaultId/set_auto_fuel"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/vault/accounts/:vaultId/max_spendable_amount"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/v1/vault/accounts/:vaultId/max_spendable_amount"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/vault/accounts/:vaultId/:assetId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/v1/vault/accounts/:vaultId/:assetId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/vault/accounts/:vaultId/wallets"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/v1/vault/accounts/:vaultId/wallets"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/vault/accounts/:vaultId/:assetId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/v1/vault/accounts/:vaultId/:assetId"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/vault/accounts/:vaultId/:assetId/addresses"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/v1/vault/accounts/:vaultId/:assetId/addresses"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/vault/accounts/:vaultId/:assetId/addresses"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "POST",
+    "path": "/v1/vault/accounts/:vaultId/:assetId/addresses"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/vault/assets"
+  },
+  {
+    "file": "vaults.routes.js",
+    "method": "GET",
+    "path": "/v1/vault/assets"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/external_wallets"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/v1/external_wallets"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/external_wallets"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/v1/external_wallets"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/external_wallets/:walletId"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/v1/external_wallets/:walletId"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "DELETE",
+    "path": "/external_wallets/:walletId"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "DELETE",
+    "path": "/v1/external_wallets/:walletId"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/internal_wallets"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/v1/internal_wallets"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/contracts"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/v1/contracts"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/wallets/:id/multichain"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/v1/wallets/:id/multichain"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/wallets/:id/key-associations"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/v1/wallets/:id/key-associations"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/wallets/:id/derive-address"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/v1/wallets/:id/derive-address"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/wallets/:id/utxos"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "GET",
+    "path": "/v1/wallets/:id/utxos"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/wallets/:id/utxos"
+  },
+  {
+    "file": "wallets.routes.js",
+    "method": "POST",
+    "path": "/v1/wallets/:id/utxos"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "GET",
+    "path": "/webhooks"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "GET",
+    "path": "/v1/webhooks"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "POST",
+    "path": "/webhooks"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "POST",
+    "path": "/v1/webhooks"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "GET",
+    "path": "/webhooks/deliveries"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "GET",
+    "path": "/v1/webhooks/deliveries"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "POST",
+    "path": "/webhooks/process"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "POST",
+    "path": "/v1/webhooks/process"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "DELETE",
+    "path": "/webhooks/:webhookId"
+  },
+  {
+    "file": "webhooks.routes.js",
+    "method": "DELETE",
+    "path": "/v1/webhooks/:webhookId"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "GET",
+    "path": "/workspaces"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "GET",
+    "path": "/v1/workspaces"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "GET",
+    "path": "/workspaces/:id"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "GET",
+    "path": "/v1/workspaces/:id"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "PATCH",
+    "path": "/workspaces/:id"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "PATCH",
+    "path": "/v1/workspaces/:id"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "GET",
+    "path": "/workspaces/:id/settings"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "GET",
+    "path": "/v1/workspaces/:id/settings"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "PATCH",
+    "path": "/workspaces/:id/settings"
+  },
+  {
+    "file": "workspaces.routes.js",
+    "method": "PATCH",
+    "path": "/v1/workspaces/:id/settings"
+  }
+]

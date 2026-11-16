@@ -1,0 +1,211 @@
+{
+  "tags": [
+    {
+      "name": "MPC Cluster & Keys",
+      "description": "Threshold MPC Cluster telemetry, node participants, and non-secret key lifecycle endpoints"
+    }
+  ],
+  "paths": {
+    "/v1/mpc/cluster": {
+      "get": {
+        "tags": ["MPC Cluster & Keys"],
+        "summary": "Get MPC cluster telemetry and quorum status",
+        "description": "Returns cluster state, healthy nodes count, quorum threshold, and provider readiness",
+        "responses": {
+          "200": {
+            "description": "MPC cluster status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MpcClusterInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/participants": {
+      "get": {
+        "tags": ["MPC Cluster & Keys"],
+        "summary": "List MPC participant nodes",
+        "description": "Lists all participant nodes in the threshold cluster and their reachability status",
+        "responses": {
+          "200": {
+            "description": "List of participant nodes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MpcParticipantNode"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/keys": {
+      "get": {
+        "tags": ["MPC Cluster & Keys"],
+        "summary": "List MPC key references",
+        "description": "Returns active non-secret key references, curves, and linked wallet counts",
+        "responses": {
+          "200": {
+            "description": "List of key references",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MpcKeyReferenceInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/keys/{id}/retire": {
+      "post": {
+        "tags": ["MPC Cluster & Keys"],
+        "summary": "Retire an MPC key reference",
+        "description": "Permanently disables an MPC key from future transaction signing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Key retired successfully"
+          }
+        }
+      }
+    },
+    "/v1/mpc/operations": {
+      "get": {
+        "tags": ["MPC Cluster & Keys"],
+        "summary": "List MPC operations audit history",
+        "description": "Returns immutable logs of DKG and signing operations without sensitive shares",
+        "responses": {
+          "200": {
+            "description": "List of operations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "keyReferenceId": { "type": "string" },
+                      "type": { "type": "string" },
+                      "status": { "type": "string" },
+                      "startedAt": { "type": "string" },
+                      "completedAt": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/capabilities": {
+      "get": {
+        "tags": ["MPC Cluster & Keys"],
+        "summary": "Get MPC cryptographic capability matrix",
+        "description": "Returns verified, in-test, and disabled cryptographic capabilities across SECP256K1 and ED25519 curves.",
+        "responses": {
+          "200": {
+            "description": "Cryptographic capability matrix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mpciumVersion": { "type": "string" },
+                    "capabilities": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mpc/capabilities/report": {
+      "get": {
+        "tags": ["MPC Cluster & Keys"],
+        "summary": "Detailed capability verification report",
+        "description": "Returns full report including pinned commit SHA and verification timestamps.",
+        "responses": {
+          "200": {
+            "description": "Full verification report",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MpcClusterInfo": {
+        "type": "object",
+        "properties": {
+          "clusterId": { "type": "string" },
+          "name": { "type": "string" },
+          "provider": { "type": "string" },
+          "status": { "type": "string", "enum": ["ONLINE", "DEGRADED", "OFFLINE"] },
+          "nodesCount": { "type": "integer" },
+          "threshold": { "type": "integer" },
+          "quorum": { "type": "string" },
+          "timestamp": { "type": "string" }
+        }
+      },
+      "MpcParticipantNode": {
+        "type": "object",
+        "properties": {
+          "nodeId": { "type": "string" },
+          "endpoint": { "type": "string" },
+          "status": { "type": "string" },
+          "lastSeenAt": { "type": "string" }
+        }
+      },
+      "MpcKeyReferenceInfo": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "mpcKeyId": { "type": "string" },
+          "publicKey": { "type": "string" },
+          "curve": { "type": "string" },
+          "threshold": { "type": "integer" },
+          "totalShares": { "type": "integer" },
+          "status": { "type": "string" },
+          "createdAt": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+

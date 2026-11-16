@@ -9,6 +9,7 @@ import { mpciumClient } from '../mpcium/mpciumClient.js';
 import { evmAdapter } from '../chain-adapters/evmAdapter.js';
 import { bitcoinAdapter } from '../chain-adapters/bitcoinAdapter.js';
 import { solanaAdapter } from '../chain-adapters/solanaAdapter.js';
+import { toAtomicUnits } from '../utils/units.js';
 
 export class TxStateMachine {
   constructor() {
@@ -73,14 +74,20 @@ export class TxStateMachine {
         });
       }
 
-      const chainKey = tx.chainKey;
-      const isEvm = chainKey.startsWith('ETH') || chainKey.startsWith('POLYGON') || chainKey.startsWith('BASE') || chainKey.startsWith('ARBITRUM');
-      const isBtc = chainKey.startsWith('BTC');
-      const isSol = chainKey.startsWith('SOL');
+      const chainKey = (tx.chainKey || '').toLowerCase();
+      const isEvm =
+        chainKey.includes('eth') ||
+        chainKey.includes('sepolia') ||
+        chainKey.includes('polygon') ||
+        chainKey.includes('bnb') ||
+        chainKey.includes('base') ||
+        chainKey.includes('arbitrum');
+      const isBtc = chainKey.includes('btc') || chainKey.includes('bitcoin');
+      const isSol = chainKey.includes('sol');
 
       const algorithm = isSol ? 'EDDSA_ED25519' : 'ECDSA_SECP256K1';
       const keyRef = sourceWallet?.keyReference;
-      const mpciumKeyId = keyRef?.clusterId || keyRef?.id || 'key-default';
+      const mpciumKeyId = keyRef?.mpcKeyId || keyRef?.clusterId || keyRef?.id || 'key-default';
 
       // 1. Threshold Signing via MPCIUM
       const signatureResult = await mpciumClient.sign({
@@ -147,7 +154,7 @@ export class TxStateMachine {
       if (isEvm) {
         const txObject = tx.rawPayload ? JSON.parse(tx.rawPayload) : {
           to: tx.destinationAddress,
-          value: BigInt(tx.amount),
+          value: toAtomicUnits(tx.amount, tx.assetId, tx.chainKey),
           nonce: 0,
           gas: 21000n,
           type: 'eip1559',
@@ -207,6 +214,48 @@ export class TxStateMachine {
     }
   }
 
+  async fetchEvmReceipt(txHash) {
+    if (!txHash) return null;
+    const rpcUrls = [
+      'https://ethereum-sepolia-rpc.publicnode.com',
+      'https://1rpc.io/sepolia',
+      'https://gateway.tenderly.co/public/sepolia',
+    ];
+
+    for (const url of rpcUrls) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'eth_getTransactionReceipt',
+            params: [txHash],
+          }),
+          signal: controller.signal,
+        }).finally(() => clearTimeout(timer));
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          continue;
+        }
+
+        if (data && data.result) {
+          return data.result;
+        }
+      } catch {
+        // Fallback to next RPC
+      }
+    }
+    return null;
+  }
+
   async processSubmittedTransactions() {
     const submittedTxs = await prisma.transactionIntent.findMany({
       where: { status: 'SUBMITTED' },
@@ -214,32 +263,82 @@ export class TxStateMachine {
     });
 
     for (const tx of submittedTxs) {
-      const currentConfs = (tx.confirmations || 0) + 1;
-      const isCompleted = currentConfs >= 3;
+      if (!tx.txHash) continue;
 
-      await prisma.transactionIntent.update({
-        where: { id: tx.id },
-        data: {
-          confirmations: currentConfs,
-          status: isCompleted ? 'COMPLETED' : 'SUBMITTED',
-          subStatus: isCompleted ? 'CONFIRMED' : 'PENDING_CHAIN_CONFIRMATIONS',
-        },
-      });
+      const chainKey = String(tx.chainKey || '').toLowerCase();
+      const isEvm = chainKey.includes('eth') || chainKey.includes('sepolia') || chainKey.includes('polygon') || chainKey.includes('base') || chainKey.includes('arbitrum');
 
-      if (isCompleted) {
-        await prisma.outboxEvent.create({
+      if (isEvm) {
+        const receipt = await this.fetchEvmReceipt(tx.txHash);
+        if (receipt) {
+          if (receipt.status === '0x1') {
+            const blockNum = parseInt(receipt.blockNumber, 16);
+            const currentConfs = Math.max(1, (tx.confirmations || 0) + 1);
+
+            await prisma.transactionIntent.update({
+              where: { id: tx.id },
+              data: {
+                confirmations: currentConfs,
+                status: 'COMPLETED',
+                subStatus: 'CONFIRMED',
+                blockNumber: blockNum,
+              },
+            });
+
+            await prisma.outboxEvent.create({
+              data: {
+                tenantId: tx.tenantId,
+                eventType: 'TRANSACTION_COMPLETED',
+                payload: {
+                  txId: tx.id,
+                  status: 'COMPLETED',
+                  txHash: tx.txHash,
+                  blockNumber: blockNum,
+                  confirmations: currentConfs,
+                },
+                published: false,
+              },
+            });
+          } else if (receipt.status === '0x0') {
+            await prisma.transactionIntent.update({
+              where: { id: tx.id },
+              data: {
+                status: 'FAILED',
+                subStatus: 'ON_CHAIN_REVERTED',
+                failureReason: 'Transaction reverted by the EVM on-chain',
+              },
+            });
+          }
+        }
+        // If receipt is null, transaction is still pending in mempool. Leave as SUBMITTED.
+      } else {
+        const currentConfs = (tx.confirmations || 0) + 1;
+        const isCompleted = currentConfs >= 3;
+
+        await prisma.transactionIntent.update({
+          where: { id: tx.id },
           data: {
-            tenantId: tx.tenantId,
-            eventType: 'TRANSACTION_COMPLETED',
-            payload: {
-              txId: tx.id,
-              status: 'COMPLETED',
-              txHash: tx.txHash,
-              confirmations: currentConfs,
-            },
-            status: 'PENDING',
+            confirmations: currentConfs,
+            status: isCompleted ? 'COMPLETED' : 'SUBMITTED',
+            subStatus: isCompleted ? 'CONFIRMED' : 'PENDING_CHAIN_CONFIRMATIONS',
           },
         });
+
+        if (isCompleted) {
+          await prisma.outboxEvent.create({
+            data: {
+              tenantId: tx.tenantId,
+              eventType: 'TRANSACTION_COMPLETED',
+              payload: {
+                txId: tx.id,
+                status: 'COMPLETED',
+                txHash: tx.txHash,
+                confirmations: currentConfs,
+              },
+              published: false,
+            },
+          });
+        }
       }
     }
   }

@@ -1,0 +1,116 @@
+{
+  "tags": [
+    {
+      "name": "Groups",
+      "description": "Operator organization groups, team assignments, and quorum participant structures"
+    }
+  ],
+  "paths": {
+    "/v1/groups": {
+      "get": {
+        "tags": ["Groups"],
+        "summary": "List operator groups",
+        "responses": {
+          "200": { "description": "Array of groups" }
+        }
+      },
+      "post": {
+        "tags": ["Groups"],
+        "summary": "Create new operator group",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "description": { "type": "string" },
+                  "role": { "type": "string" },
+                  "workspaceId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Group created" }
+        }
+      }
+    },
+    "/v1/groups/{id}": {
+      "get": {
+        "tags": ["Groups"],
+        "summary": "Retrieve group with member roster",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Group and members" }
+        }
+      },
+      "patch": {
+        "tags": ["Groups"],
+        "summary": "Update group metadata or role",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Group updated" }
+        }
+      },
+      "delete": {
+        "tags": ["Groups"],
+        "summary": "Delete operator group",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Group deleted" }
+        }
+      }
+    },
+    "/v1/groups/{id}/members": {
+      "post": {
+        "tags": ["Groups"],
+        "summary": "Add user to group",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["userId"],
+                "properties": {
+                  "userId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Member added" }
+        }
+      }
+    },
+    "/v1/groups/{id}/members/{userId}": {
+      "delete": {
+        "tags": ["Groups"],
+        "summary": "Remove user from group",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Member removed" }
+        }
+      }
+    }
+  }
+}
+

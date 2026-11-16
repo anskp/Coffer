@@ -10,13 +10,16 @@ import { tapPolicyEngine } from '../../policy/tapPolicyEngine.js';
 import { evmAdapter } from '../../chain-adapters/evmAdapter.js';
 import { bitcoinAdapter } from '../../chain-adapters/bitcoinAdapter.js';
 import { solanaAdapter } from '../../chain-adapters/solanaAdapter.js';
+import { transactionService } from '../../services/transactions/transactionService.js';
+import { requireScope } from '../../middleware/developerAuth.js';
+import { toAtomicUnits } from '../../utils/units.js';
 
 export const transactionsRouter = express.Router();
 
 /**
  * GET /v1/transactions
  */
-transactionsRouter.get(['/transactions', '/v1/transactions'], async (req, res, next) => {
+transactionsRouter.get(['/transactions', '/v1/transactions'], requireScope('transfers:read'), async (req, res, next) => {
   try {
     const tenantId = req.tenantId;
     const { status, assetId, limit = 50, before, after } = req.query;
@@ -46,7 +49,7 @@ transactionsRouter.get(['/transactions', '/v1/transactions'], async (req, res, n
  * POST /v1/transactions
  * Submit a transaction intent
  */
-transactionsRouter.post(['/transactions', '/v1/transactions'], async (req, res, next) => {
+transactionsRouter.post(['/transactions', '/v1/transactions'], requireScope('transfers:create'), async (req, res, next) => {
   try {
     const tenantId = req.tenantId;
     const {
@@ -61,9 +64,34 @@ transactionsRouter.post(['/transactions', '/v1/transactions'], async (req, res, 
       extraParameters,
     } = req.body;
 
-    if (!assetId || !source?.id || !destination?.address || !amount) {
+    let resolvedDestAddress = destination?.address || destination?.oneTimeAddress?.address;
+    let destinationType = destination?.type || 'ONE_TIME_ADDRESS';
+    let destinationName = destination?.name || null;
+
+    if (!resolvedDestAddress && (destination?.type === 'VAULT_ACCOUNT' || destination?.id)) {
+      const destVault = await prisma.vaultAccount.findFirst({
+        where: {
+          id: destination.id,
+          ...(tenantId && { tenantId }),
+        },
+        include: {
+          wallets: {
+            where: { assetId },
+            include: { addresses: true },
+          },
+        },
+      });
+
+      if (destVault?.wallets?.[0]?.addresses?.[0]?.address) {
+        resolvedDestAddress = destVault.wallets[0].addresses[0].address;
+        destinationType = 'VAULT_ACCOUNT';
+        destinationName = destVault.name;
+      }
+    }
+
+    if (!assetId || !source?.id || !resolvedDestAddress || !amount) {
       return res.status(400).json({
-        message: 'Missing required parameters: assetId, source.id, destination.address, amount',
+        message: 'Missing required parameters: assetId, source.id, destination (address or vault ID), amount',
         code: 40001,
       });
     }
@@ -92,25 +120,27 @@ transactionsRouter.post(['/transactions', '/v1/transactions'], async (req, res, 
     const isSol = chainKey.startsWith('SOL');
 
     // 2. Build transaction & compute canonical signing digest
+    const amountAtomic = toAtomicUnits(amount, assetId, chainKey);
     let buildResult;
     if (isEvm) {
       buildResult = await evmAdapter.buildTransaction({
         chainKey,
         sourceAddress,
-        destinationAddress: destination.address,
-        amountWei: amount,
+        destinationAddress: resolvedDestAddress,
+        amountWei: amountAtomic,
+        assetId,
       });
     } else if (isBtc) {
       buildResult = await bitcoinAdapter.buildTransaction({
         sourceAddress,
-        destinationAddress: destination.address,
-        amountSatoshis: amount,
+        destinationAddress: resolvedDestAddress,
+        amountSatoshis: amountAtomic,
       });
     } else {
       buildResult = await solanaAdapter.buildTransaction({
         sourceAddress,
-        destinationAddress: destination.address,
-        lamports: amount,
+        destinationAddress: resolvedDestAddress,
+        lamports: amountAtomic,
       });
     }
 
@@ -123,10 +153,10 @@ transactionsRouter.post(['/transactions', '/v1/transactions'], async (req, res, 
       assetId,
       chainKey,
       amount,
-      destinationAddress: destination.address,
+      destinationAddress: resolvedDestAddress,
       signingDigest,
       cofferKeyId: sourceWallet.keyReferenceId,
-      mpciumKeyId: sourceWallet.keyReference?.clusterId || sourceWallet.keyReferenceId,
+      mpciumKeyId: sourceWallet.keyReference?.mpcKeyId || sourceWallet.keyReference?.clusterId || sourceWallet.keyReferenceId,
     });
 
     const isPendingApproval = policyResult.action === 'REQUIRE_APPROVAL';
@@ -143,10 +173,10 @@ transactionsRouter.post(['/transactions', '/v1/transactions'], async (req, res, 
         externalTxId: externalTxId || null,
         assetId,
         chainKey,
-        destinationType: destination.type || 'ONE_TIME_ADDRESS',
-        destinationAddress: destination.address,
+        destinationType,
+        destinationAddress: resolvedDestAddress,
         destinationTag: destination.tag || null,
-        destinationName: destination.name || null,
+        destinationName,
         amount: String(amount),
         feeLimit: fee ? String(fee) : '0.00035',
         priority: feeLevel,
@@ -244,6 +274,49 @@ transactionsRouter.post(['/transactions/:txId/cancel', '/v1/transactions/:txId/c
 });
 
 /**
+ * POST /v1/transactions/:txId/approve
+ */
+transactionsRouter.post(['/transactions/:txId/approve', '/v1/transactions/:txId/approve'], requireScope('transfers:approve'), async (req, res, next) => {
+  try {
+    const { txId } = req.params;
+    const approverUserId = req.userId || req.user?.id || req.principal?.id || 'admin-user';
+    const comment = req.body?.comment || 'Approved via API';
+
+    const result = await transactionService.approveTransaction(txId, approverUserId, comment);
+    res.json({
+      success: true,
+      transactionId: txId,
+      status: result.status,
+      quorumMet: result.quorumMet,
+      result,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /v1/transactions/:txId/reject
+ */
+transactionsRouter.post(['/transactions/:txId/reject', '/v1/transactions/:txId/reject'], requireScope('transfers:approve'), async (req, res, next) => {
+  try {
+    const { txId } = req.params;
+    const approverUserId = req.userId || req.user?.id || req.principal?.id || 'admin-user';
+    const comment = req.body?.comment || req.body?.reason || 'Rejected via API';
+
+    const result = await transactionService.rejectTransaction(txId, approverUserId, comment);
+    res.json({
+      success: true,
+      transactionId: txId,
+      status: 'REJECTED',
+      result,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * POST /v1/transactions/:txId/drop
  */
 transactionsRouter.post(['/transactions/:txId/drop', '/v1/transactions/:txId/drop'], async (req, res, next) => {
@@ -317,3 +390,67 @@ transactionsRouter.post(['/transactions/validate_address', '/v1/transactions/val
     next(err);
   }
 });
+
+/**
+ * POST /v1/transactions/:txId/preflight
+ * Part 3: Execute preflight checks before signing
+ */
+transactionsRouter.post(['/transactions/:txId/preflight', '/v1/transactions/:txId/preflight'], async (req, res, next) => {
+  try {
+    const { txId } = req.params;
+    const { transactionService } = await import('../../services/transactions/transactionService.js');
+    const result = await transactionService.runPreflight(txId);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.name || 'PreflightError', message: err.message });
+  }
+});
+
+/**
+ * POST /v1/transactions/:txId/fee-quote
+ * Part 3: Generate live fee quote and max spendable calculation
+ */
+transactionsRouter.post(['/transactions/:txId/fee-quote', '/v1/transactions/:txId/fee-quote'], async (req, res, next) => {
+  try {
+    const { txId } = req.params;
+    const { txType = 2 } = req.body;
+    const { transactionService } = await import('../../services/transactions/transactionService.js');
+    const quote = await transactionService.getFeeQuote(txId, Number(txType));
+    res.json(quote);
+  } catch (err) {
+    res.status(400).json({ error: err.name || 'FeeQuoteError', message: err.message });
+  }
+});
+
+/**
+ * POST /v1/transactions/:txId/submit
+ * Part 3: Authorize signing via Signer Gateway and broadcast to EVM network
+ */
+transactionsRouter.post(['/transactions/:txId/submit', '/v1/transactions/:txId/submit'], async (req, res, next) => {
+  try {
+    const { txId } = req.params;
+    const { transactionService } = await import('../../services/transactions/transactionService.js');
+    const result = await transactionService.submitTransaction(txId);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.name || 'SubmitError', message: err.message });
+  }
+});
+
+/**
+ * GET /v1/transactions/:txId/history
+ * Part 3: Retrieve immutable state transition history and cryptographic evidence
+ */
+transactionsRouter.get(['/transactions/:txId/history', '/v1/transactions/:txId/history'], async (req, res, next) => {
+  try {
+    const { txId } = req.params;
+    const transitions = await prisma.transactionStateTransition.findMany({
+      where: { intentId: txId },
+      orderBy: { transitionedAt: 'asc' },
+    });
+    res.json({ intentId: txId, transitions });
+  } catch (err) {
+    next(err);
+  }
+});
+

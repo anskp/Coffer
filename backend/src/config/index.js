@@ -5,15 +5,16 @@
 
 import crypto from 'node:crypto';
 
-// Generate default ephemeral keys for Policy Engine if not configured in environment
-let policyPrivateKey = process.env.POLICY_ENGINE_PRIVATE_KEY;
-let policyPublicKey = process.env.POLICY_ENGINE_PUBLIC_KEY;
+const DEFAULT_POLICY_PRIVATE_KEY = `-----BEGIN PRIVATE KEY-----
+MC4CAQAwBQYDK2VwBCIEIEdicgecWUnK3e4GiLqsVFBJpM9HB4isrWmSPk6lI7tS
+-----END PRIVATE KEY-----`;
 
-if (!policyPrivateKey || !policyPublicKey) {
-  const keyPair = crypto.generateKeyPairSync('ed25519');
-  policyPrivateKey = keyPair.privateKey.export({ type: 'pkcs8', format: 'pem' });
-  policyPublicKey = keyPair.publicKey.export({ type: 'spki', format: 'pem' });
-}
+const DEFAULT_POLICY_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAWdmEZlksTjhgiaMncAWnwt9Y/K3oxQ6iDHGkFInRiUQ=
+-----END PUBLIC KEY-----`;
+
+let policyPrivateKey = process.env.POLICY_ENGINE_PRIVATE_KEY || DEFAULT_POLICY_PRIVATE_KEY;
+let policyPublicKey = process.env.POLICY_ENGINE_PUBLIC_KEY || DEFAULT_POLICY_PUBLIC_KEY;
 
 export const config = {
   env: process.env.NODE_ENV || 'development',
@@ -22,7 +23,12 @@ export const config = {
 
   database: {
     url: process.env.DATABASE_URL || 'mysql://coffer_user:coffer_secret_pass@127.0.0.1:3308/coffer_db',
-    indexerUrl: process.env.INDEXER_DATABASE_URL || 'mysql://coffer_indexer:indexer_secret_pass@127.0.0.1:3307/coffer_indexer_db',
+  },
+
+  indexer: {
+    postgresUrl: process.env.INDEXER_POSTGRES_URL || 'postgres://postgres:postgres@127.0.0.1:5432/postgres',
+    natsUrl: process.env.NATS_URL || 'nats://127.0.0.1:4222',
+    statusUrl: process.env.INDEXER_STATUS_URL || 'http://127.0.0.1:8088/status',
   },
 
   redis: {
@@ -36,7 +42,7 @@ export const config = {
 
   signerGateway: {
     url: process.env.SIGNER_GATEWAY_URL || 'http://localhost:50051',
-    timeoutMs: parseInt(process.env.SIGNER_GATEWAY_TIMEOUT_MS || '25000', 10),
+    timeoutMs: parseInt(process.env.SIGNER_GATEWAY_TIMEOUT_MS || '1500', 10),
   },
 
   mpcium: {

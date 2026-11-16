@@ -9,10 +9,12 @@ import {
   transformVaultAccount,
   transformAssetWallet,
 } from '../../dtos/fireblocksTransformers.js';
-import { mpciumClient } from '../../mpcium/mpciumClient.js';
+import { signerGateway } from '../../services/signer/signerGateway.js';
 import { evmAdapter } from '../../chain-adapters/evmAdapter.js';
 import { bitcoinAdapter } from '../../chain-adapters/bitcoinAdapter.js';
 import { solanaAdapter } from '../../chain-adapters/solanaAdapter.js';
+import { requireScope } from '../../middleware/developerAuth.js';
+import { indexerAddressSync } from '../../services/indexer/indexerAddressSync.js';
 
 export const vaultsRouter = express.Router();
 
@@ -20,7 +22,7 @@ export const vaultsRouter = express.Router();
  * GET /v1/vault/accounts
  * List all vault accounts
  */
-vaultsRouter.get(['/vault/accounts', '/v1/vault/accounts'], async (req, res, next) => {
+vaultsRouter.get(['/vault/accounts', '/v1/vault/accounts'], requireScope('wallets:read'), async (req, res, next) => {
   try {
     const tenantId = req.tenantId;
     const { namePrefix, limit = 50 } = req.query;
@@ -51,7 +53,7 @@ vaultsRouter.get(['/vault/accounts', '/v1/vault/accounts'], async (req, res, nex
  * POST /v1/vault/accounts
  * Create a new vault account
  */
-vaultsRouter.post(['/vault/accounts', '/v1/vault/accounts'], async (req, res, next) => {
+vaultsRouter.post(['/vault/accounts', '/v1/vault/accounts'], requireScope('wallets:write'), async (req, res, next) => {
   try {
     const tenantId = req.tenantId;
     let workspaceId = req.workspaceId;
@@ -226,84 +228,121 @@ vaultsRouter.get(['/vault/accounts/:vaultId/:assetId', '/v1/vault/accounts/:vaul
 });
 
 /**
+ * Core helper to explicitly create an EOA MPC asset wallet under a vault account.
+ */
+async function createAssetWallet({ vaultId, assetId, tenantId }) {
+  const vault = await prisma.vaultAccount.findUnique({ where: { id: vaultId } });
+  if (!vault) {
+    const err = new Error(`Vault account ${vaultId} not found`);
+    err.status = 404;
+    err.code = 40401;
+    throw err;
+  }
+
+  // Check if wallet already exists
+  const existingWallet = await prisma.wallet.findFirst({
+    where: { vaultAccountId: vaultId, assetId },
+    include: { addresses: true, balances: true },
+  });
+  if (existingWallet) {
+    return transformAssetWallet(existingWallet);
+  }
+
+  // Determine curve & chain
+  const curve = assetId === 'SOL' ? 'ED25519' : 'SECP256K1';
+  let chainKey = 'ETH_SEPOLIA';
+  if (assetId === 'BTC') chainKey = 'BTC_TESTNET';
+  else if (assetId === 'SOL') chainKey = 'SOL_DEVNET';
+  else if (assetId === 'MATIC') chainKey = 'POLYGON_AMOY';
+  else if (assetId === 'BNB') chainKey = 'BNB_TESTNET';
+
+  // Call Signer Gateway for distributed key generation
+  const keyRef = await signerGateway.createKey({
+    tenantId: vault.tenantId || tenantId,
+    workspaceId: vault.workspaceId,
+    curve,
+  });
+
+  // Derive Address
+  let derivedAddress = '';
+  if (curve === 'ED25519') {
+    derivedAddress = solanaAdapter.deriveAddress(keyRef.publicKey);
+  } else if (assetId === 'BTC') {
+    derivedAddress = bitcoinAdapter.deriveAddress(keyRef.publicKey);
+  } else {
+    derivedAddress = evmAdapter.deriveAddress(keyRef.publicKey);
+  }
+
+  // Create Wallet with Address and Balance
+  const wallet = await prisma.wallet.create({
+    data: {
+      vaultAccountId: vaultId,
+      keyReferenceId: keyRef.id,
+      assetId,
+      chainKey,
+      addresses: {
+        create: {
+          address: derivedAddress,
+        },
+      },
+      balances: {
+        create: {
+          total: '0',
+          available: '0',
+          pending: '0',
+          locked: '0',
+        },
+      },
+    },
+    include: { addresses: true, balances: true },
+  });
+
+  // Automatically synchronize newly derived address into Fystack Indexer
+  indexerAddressSync.syncAddress({ address: derivedAddress, networkId: chainKey }).catch(() => {});
+
+  return transformAssetWallet(wallet);
+}
+
+/**
+ * POST /v1/vault/accounts/:vaultId/wallets
+ * Explicit EOA MPC wallet creation endpoint (COFFER Part 2 specification)
+ * Registered before generic :assetId route to prevent route collision.
+ */
+vaultsRouter.post(['/vault/accounts/:vaultId/wallets', '/v1/vault/accounts/:vaultId/wallets'], async (req, res, next) => {
+  try {
+    const { vaultId } = req.params;
+    const assetId = (req.body?.assetId || 'ETH').toUpperCase();
+    const wallet = await createAssetWallet({
+      vaultId,
+      assetId,
+      tenantId: req.tenantId,
+    });
+    res.status(201).json(wallet);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message, code: err.code });
+    }
+    next(err);
+  }
+});
+
+/**
  * POST /v1/vault/accounts/:vaultId/:assetId
- * Create an asset wallet under vault account (triggers MPC DKG if new key needed)
+ * Create an asset wallet under vault account via Fireblocks route (triggers MPC DKG)
  */
 vaultsRouter.post(['/vault/accounts/:vaultId/:assetId', '/v1/vault/accounts/:vaultId/:assetId'], async (req, res, next) => {
   try {
     const { vaultId, assetId } = req.params;
-    const vault = await prisma.vaultAccount.findUnique({ where: { id: vaultId } });
-    if (!vault) {
-      return res.status(404).json({ message: `Vault account ${vaultId} not found`, code: 40401 });
-    }
-
-    // Check if wallet already exists
-    const existingWallet = await prisma.wallet.findFirst({
-      where: { vaultAccountId: vaultId, assetId },
-      include: { addresses: true, balances: true },
+    const wallet = await createAssetWallet({
+      vaultId,
+      assetId: assetId.toUpperCase(),
+      tenantId: req.tenantId,
     });
-    if (existingWallet) {
-      return res.json(transformAssetWallet(existingWallet));
-    }
-
-    // Determine curve & chain
-    const curve = assetId === 'SOL' ? 'ED25519' : 'SECP256K1';
-    let chainKey = 'ETH_SEPOLIA';
-    if (assetId === 'BTC') chainKey = 'BTC_TESTNET';
-    else if (assetId === 'SOL') chainKey = 'SOL_DEVNET';
-    else if (assetId === 'MATIC') chainKey = 'POLYGON_AMOY';
-
-    // Call MPCIUM for DKG
-    const keygenRes = await mpciumClient.keygen(curve);
-
-    // Save key reference
-    const keyRef = await prisma.keyReference.create({
-      data: {
-        publicKey: keygenRes.publicKey,
-        curve,
-        threshold: keygenRes.threshold || 2,
-        totalShares: keygenRes.totalShares || 3,
-        clusterId: keygenRes.keyId || 'cluster-prod-01',
-        status: 'ACTIVE',
-      },
-    });
-
-    // Derive Address
-    let derivedAddress = '';
-    if (curve === 'ED25519') {
-      derivedAddress = solanaAdapter.deriveAddress(keygenRes.publicKey);
-    } else if (assetId === 'BTC') {
-      derivedAddress = bitcoinAdapter.deriveAddress(keygenRes.publicKey);
-    } else {
-      derivedAddress = evmAdapter.deriveAddress(keygenRes.publicKey);
-    }
-
-    // Create Wallet with Address and Balance
-    const wallet = await prisma.wallet.create({
-      data: {
-        vaultAccountId: vaultId,
-        keyReferenceId: keyRef.id,
-        assetId,
-        chainKey,
-        addresses: {
-          create: {
-            address: derivedAddress,
-          },
-        },
-        balances: {
-          create: {
-            total: '0',
-            available: '0',
-            pending: '0',
-            locked: '0',
-          },
-        },
-      },
-      include: { addresses: true, balances: true },
-    });
-
-    res.status(201).json(transformAssetWallet(wallet));
+    res.status(201).json(wallet);
   } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ message: err.message, code: err.code });
+    }
     next(err);
   }
 });

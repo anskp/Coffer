@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=1",
     "seed": "node prisma/seed.js",
     "openapi:generate": "node scripts/generateOpenApi.js",
     "prisma:generate": "prisma generate",
@@ -20,10 +20,11 @@
     "express": "^4.21.2",
     "helmet": "^8.0.0",
     "jose": "^5.9.6",
+    "nats": "^2.29.3",
+    "pg": "^8.23.1",
     "prisma": "^6.4.1",
     "viem": "^2.23.5",
     "zod": "^3.24.2"
   },
   "license": "Apache-2.0"
 }
-

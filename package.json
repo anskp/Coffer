@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter coffer-backend dev",
+    "dev": "pnpm run dev:all",
     "dev:backend": "pnpm --filter coffer-backend dev",
     "dev:frontend": "pnpm --filter coffer-frontend dev",
     "dev:all": "concurrently -n backend,frontend -c green,cyan \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",

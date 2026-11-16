@@ -1,0 +1,29 @@
+{
+  "tags": [
+    {
+      "name": "Roles & Permissions",
+      "description": "Role-Based Access Control catalog, system roles, and granular permission definitions"
+    }
+  ],
+  "paths": {
+    "/v1/roles": {
+      "get": {
+        "tags": ["Roles & Permissions"],
+        "summary": "List system and workspace roles with mapped permissions",
+        "responses": {
+          "200": { "description": "Array of roles with explicit permission arrays" }
+        }
+      }
+    },
+    "/v1/permissions": {
+      "get": {
+        "tags": ["Roles & Permissions"],
+        "summary": "List granular institutional permissions catalog",
+        "responses": {
+          "200": { "description": "Catalog of all permissions categorized by operational domain" }
+        }
+      }
+    }
+  }
+}
+
