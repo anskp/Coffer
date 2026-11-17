@@ -177,7 +177,7 @@ transactionsRouter.post(['/transactions', '/v1/transactions'], requireScope('tra
         destinationAddress: resolvedDestAddress,
         destinationTag: destination.tag || null,
         destinationName,
-        amount: String(amount),
+        amount: String(amountAtomic),
         feeLimit: fee ? String(fee) : '0.00035',
         priority: feeLevel,
         note: note || null,

@@ -1,209 +1,209 @@
 /**
  * @file components/Header.jsx
- * @description Exact Fireblocks-style top header with workspace selector, transfer button, and alerts.
+ * @description Top institutional header redesign matching crypto_vaults_accounts_dashboard.html.
+ * Integrates dynamic page headers, workspace switcher, notifications popover, dark pill Transfer button,
+ * and activity drawer toggle.
  */
 
 import React, { useState } from 'react';
-import { Bell, Plus, ChevronDown, PanelRight, ExternalLink, CheckCircle2, Shield, LogOut } from 'lucide-react';
+import {
+  Menu,
+  ChevronDown,
+  Bell,
+  Plus,
+  PanelRight,
+  ShieldCheck,
+  Check,
+  LogOut,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export function Header({ currentTitle = 'Settings', onTransferClick }) {
-  const { user, activeWorkspace, logout, selectedNetwork, setSelectedNetwork, supportedNetworks = [] } = useAuth();
+export function Header({
+  currentTitle = 'Accounts',
+  currentTab = 'accounts',
+  onTransferClick,
+  onToggleActivity,
+  onToggleMobileMenu,
+  pendingApprovalsCount = 0,
+}) {
+  const { user, activeWorkspace, logout } = useAuth();
   const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
-  const [showNetworkMenu, setShowNetworkMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifDismissed, setNotifDismissed] = useState(false);
 
-  const workspaceDisplayName = activeWorkspace?.name || 'Main Treasury';
-  const userDisplayName = user?.name || user?.email?.split('@')[0] || 'Operator';
-  const orgDisplayName = user?.tenant?.name || user?.organizationName || 'COFFER Custody';
-  const activeNet = supportedNetworks.find((n) => n.code === selectedNetwork) || supportedNetworks[0] || {
-    name: 'Ethereum Sepolia',
-    env: 'TESTNET',
-    code: 'ethereum-sepolia',
+  const workspaceName = activeWorkspace?.name || 'copym - anas kp';
+  const orgName = user?.organizationName || user?.tenant?.name || 'coffer - Treasury Prod';
+
+  // Dynamic subtitle based on active tab
+  const getSubtitle = () => {
+    switch (currentTab) {
+      case 'accounts':
+      case 'vaults':
+        return 'Institutional multi-party computation vaults & wallets directory';
+      case 'assets':
+        return 'Unified cross-vault custody balances, addresses & MPC transfers';
+      case 'transactions':
+      case 'transfers':
+        return 'Audit trail of external settlements and internal vault rebalances';
+      case 'whitelisted':
+        return 'Authorized destination addresses & counterparty routing rules';
+      case 'security':
+      case 'approvals':
+        return 'Transaction authorization policies & quorum threshold rules';
+      case 'developer':
+        return 'API keys, webhooks, and institutional integration endpoints';
+      case 'docs':
+        return 'Full Fireblocks-compatible REST API reference specification';
+      case 'settings':
+        return 'Tenant configuration, MPC key management, and identity controls';
+      default:
+        return 'Institutional digital asset custody platform';
+    }
   };
 
+  const badgeCount = notifDismissed ? 0 : Math.max(pendingApprovalsCount, 1);
+
   return (
-    <header className="h-14 bg-white border-b border-[#E5E7EB] px-6 flex items-center justify-between shrink-0 z-10 select-none">
-      {/* Page Title & Network Selector */}
-      <div className="flex items-center gap-4">
-        <h1 className="text-xl font-bold tracking-tight text-[#0F1E36]">
-          {currentTitle}
-        </h1>
-
-        {/* Network Selector Pill */}
-        <div className="relative">
+    <header className="sticky top-0 z-20 h-[68px] bg-white/95 backdrop-blur-xs border-b border-[#EFEFEF] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4 select-none shrink-0">
+      {/* Left: Mobile Menu + Dynamic Page Title & Subtitle */}
+      <div className="flex items-center gap-3 min-w-0">
+        {onToggleMobileMenu && (
           <button
-            onClick={() => {
-              setShowNetworkMenu(!showNetworkMenu);
-              setShowWorkspaceMenu(false);
-              setShowNotifications(false);
-            }}
-            className="flex items-center gap-2 px-2.5 py-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-xs font-semibold text-[#0F1E36] transition-colors cursor-pointer"
+            onClick={onToggleMobileMenu}
+            className="lg:hidden p-2 -ml-2 rounded-xl text-[#4B5563] hover:bg-[#F4F5F7] cursor-pointer shrink-0"
+            aria-label="Open Menu"
           >
-            <div className={`w-2 h-2 rounded-full ${activeNet.env === 'MAINNET' ? 'bg-amber-500' : 'bg-emerald-500'}`} />
-            <span>{activeNet.name}</span>
-            <span
-              className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase tracking-wider ${
-                activeNet.env === 'MAINNET' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
-              }`}
-            >
-              {activeNet.env}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
+            <Menu className="w-5 h-5" />
           </button>
-
-          {showNetworkMenu && (
-            <div
-              onMouseLeave={() => setShowNetworkMenu(false)}
-              className="absolute left-0 top-9 w-64 bg-white border border-[#E2E8F0] rounded-xl shadow-xl p-2 z-30 text-xs animate-in fade-in zoom-in-95 duration-100"
-            >
-              <div className="text-[10px] text-[#94A3B8] font-bold uppercase tracking-wider px-2 py-1">
-                EVM Networks (Part 3)
-              </div>
-              {supportedNetworks.map((net) => (
-                <button
-                  key={net.code}
-                  onClick={() => {
-                    setSelectedNetwork(net.code);
-                    setShowNetworkMenu(false);
-                  }}
-                  className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-colors cursor-pointer ${
-                    selectedNetwork === net.code
-                      ? 'bg-[#F1F5F9] font-bold text-[#0F1E36]'
-                      : 'hover:bg-[#F8FAFC] text-[#475569]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <div
-                      className={`w-2 h-2 rounded-full ${
-                        net.env === 'MAINNET' ? 'bg-amber-500' : 'bg-emerald-500'
-                      }`}
-                    />
-                    <div>
-                      <div className="font-semibold text-[#0F1E36]">{net.name}</div>
-                      <div className="text-[10px] text-[#94A3B8]">Chain ID: {net.chainId}</div>
-                    </div>
-                  </div>
-                  <span
-                    className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
-                      net.env === 'MAINNET' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
-                    }`}
-                  >
-                    {net.env}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+        )}
+        <div className="min-w-0">
+          <h1 className="text-[18px] sm:text-[19px] font-bold tracking-tight text-[#111827] leading-tight truncate">
+            {currentTitle}
+          </h1>
+          <p className="hidden sm:block text-[11.5px] text-[#6B7280] mt-0.5 truncate">
+            {getSubtitle()}
+          </p>
         </div>
       </div>
 
-      {/* Right Controls */}
-      <div className="flex items-center gap-5">
-        {/* Workspace Dropdown */}
+      {/* Right: Workspace Selector, Notification Bell, Transfer +, Panel Toggle */}
+      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+        {/* Workspace Selector Dropdown */}
         <div className="relative">
-          <div
+          <button
             onClick={() => {
               setShowWorkspaceMenu(!showWorkspaceMenu);
               setShowNotifications(false);
             }}
-            className="flex flex-col items-end cursor-pointer group select-none"
+            className="text-right group cursor-pointer focus:outline-hidden"
           >
-            <span className="text-[10px] text-[#94A3B8] font-medium leading-tight">Workspace</span>
-            <div className="flex items-center gap-1 text-xs font-semibold text-[#0F1E36] group-hover:text-blue-600 transition-colors">
-              <span>{workspaceDisplayName} - {userDisplayName}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
+            <div className="text-[10.5px] font-medium text-[#9CA3AF] leading-tight">Workspace</div>
+            <div className="flex items-center justify-end gap-1.5 text-[13px] font-semibold text-[#111827] mt-0.5">
+              <span className="truncate max-w-[140px] sm:max-w-[200px]">{workspaceName}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#111827] transition shrink-0" />
             </div>
-          </div>
+          </button>
 
-          {/* Workspace Dropdown Menu */}
           {showWorkspaceMenu && (
             <div
               onMouseLeave={() => setShowWorkspaceMenu(false)}
-              className="absolute right-0 top-11 w-64 bg-white border border-[#E2E8F0] rounded-xl shadow-xl p-3 z-30 text-xs animate-in fade-in zoom-in-95 duration-100"
+              className="absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-xl border border-[#EFEFEF] py-2 z-30 animate-row"
             >
-              <div className="border-b border-[#F1F5F9] pb-2 mb-2">
-                <div className="text-[10px] text-[#94A3B8] font-semibold uppercase tracking-wider">Current Organization</div>
-                <div className="font-bold text-[#0F1E36] text-sm">{orgDisplayName}</div>
-                <div className="text-[11px] text-[#64748B] font-mono mt-0.5">Workspace: {workspaceDisplayName}</div>
+              <div className="px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                Switch Workspace
               </div>
-
-              <div className="space-y-1">
-                <div className="flex items-center justify-between p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="font-semibold text-[#0F1E36]">{workspaceDisplayName}</span>
-                  </div>
-                  <span className="text-[10px] text-emerald-600 font-bold">Active</span>
-                </div>
+              <div className="w-full px-3.5 py-2 text-left text-[13px] font-semibold text-[#111827] bg-[#F4F5F7] flex items-center justify-between">
+                <span className="truncate">{workspaceName}</span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
               </div>
-
-              <div className="pt-2 mt-2 border-t border-[#F1F5F9]">
+              <div className="w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#4B5563] hover:bg-[#F4F5F7] flex items-center justify-between transition cursor-pointer">
+                <span className="truncate">{orgName}</span>
+              </div>
+              <div className="pt-2 mt-1 border-t border-[#EFEFEF]">
                 <button
                   onClick={logout}
-                  className="w-full flex items-center gap-2 p-2 rounded-lg text-red-600 hover:bg-red-50 font-semibold transition-colors"
+                  className="w-full px-3.5 py-2 text-left text-[12px] font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2 transition cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Log Out of Console</span>
+                  <span>Log Out</span>
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Notifications Bell with Badge */}
+        {/* Notification Bell with Badge */}
         <div className="relative">
           <button
             onClick={() => {
               setShowNotifications(!showNotifications);
               setShowWorkspaceMenu(false);
             }}
-            className="relative cursor-pointer text-[#64748B] hover:text-[#0F1E36] transition-colors p-1"
+            className="relative p-2 rounded-full text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer"
+            aria-label="Notifications"
           >
-            <Bell className="w-4 h-4" />
-            <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#EF4444] text-white text-[9px] font-bold flex items-center justify-center">
-              1
-            </span>
+            <Bell className="w-[19px] h-[19px] stroke-[1.8]" />
+            {badgeCount > 0 && (
+              <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center leading-none">
+                {badgeCount}
+              </span>
+            )}
           </button>
 
-          {/* Notifications Dropdown */}
           {showNotifications && (
             <div
               onMouseLeave={() => setShowNotifications(false)}
-              className="absolute right-0 top-10 w-80 bg-white border border-[#E2E8F0] rounded-xl shadow-xl p-4 z-30 text-xs animate-in fade-in zoom-in-95 duration-100"
+              className="absolute right-0 mt-2.5 w-80 bg-white rounded-2xl shadow-xl border border-[#EFEFEF] p-4 z-30 animate-row"
             >
-              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 mb-3">
-                <h4 className="font-bold text-[#0F1E36]">System Notifications</h4>
-                <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">1 New</span>
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#EFEFEF]">
+                <span className="text-[13px] font-bold text-[#111827]">Pending MPC Approvals</span>
+                <button
+                  onClick={() => {
+                    setNotifDismissed(true);
+                    setShowNotifications(false);
+                  }}
+                  className="text-[11.5px] font-medium text-[#3B82F6] hover:underline cursor-pointer"
+                >
+                  Dismiss
+                </button>
               </div>
-              <div className="space-y-2.5">
-                <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#0F1E36] text-[11px]">MPCIUM Cluster Online</span>
-                    <span className="text-[10px] text-[#94A3B8]">Just now</span>
-                  </div>
-                  <p className="text-[11px] text-[#64748B]">
-                    3-of-3 MPC threshold signing nodes verified and healthy for SECP256K1 and ED25519.
+              <div className="pt-3 flex items-start gap-3">
+                <span className="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0" />
+                <div>
+                  <p className="text-[12.5px] font-semibold text-[#111827]">
+                    Pending MPC Transfer Approval
                   </p>
+                  <p className="text-[11.5px] text-[#6B7280] mt-0.5 leading-relaxed">
+                    Outbound settlement awaiting final threshold signature quorum.
+                  </p>
+                  <span className="text-[10.5px] text-[#9CA3AF] mt-1 block">
+                    Active • Quorum 2-of-3
+                  </span>
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* Navy Transfer Action Button (Matching Image 1) */}
+        {/* Primary Dark Pill Button: Transfer + */}
         <button
           onClick={onTransferClick}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F1E36] hover:bg-[#1E293B] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0B132B] hover:bg-[#1E293B] text-white text-[12.5px] sm:text-[13px] font-semibold shadow-xs transition cursor-pointer"
         >
           <span>Transfer</span>
-          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
         </button>
 
-        {/* Right Panel Toggle Icon */}
-        <button className="text-[#94A3B8] hover:text-[#64748B] transition-colors p-1" title="Side Panel">
-          <PanelRight className="w-4 h-4" />
-        </button>
+        {/* Right Panel Toggle Icon Button (Activity Drawer) */}
+        {onToggleActivity && (
+          <button
+            onClick={onToggleActivity}
+            className="p-2 rounded-xl text-[#6B7280] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer"
+            title="Toggle Live Ledger Feed"
+          >
+            <PanelRight className="w-[19px] h-[19px] stroke-[1.75]" />
+          </button>
+        )}
       </div>
     </header>
   );

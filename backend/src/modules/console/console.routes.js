@@ -687,6 +687,7 @@ consoleRouter.post('/transfers', async (req, res, next) => {
         sourceAddress,
         destinationAddress: resolvedDestAddress,
         amountWei: amountAtomic,
+        assetId,
       });
     } else if (isBtc) {
       buildResult = await bitcoinAdapter.buildTransaction({
@@ -735,7 +736,7 @@ consoleRouter.post('/transfers', async (req, res, next) => {
         destinationAddress: resolvedDestAddress,
         destinationType,
         destinationName,
-        amount: String(amount),
+        amount: String(amountAtomic),
         rawPayload: buildResult?.txObject
           ? JSON.stringify(buildResult.txObject, (k, v) => (typeof v === 'bigint' ? v.toString() : v))
           : null,

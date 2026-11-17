@@ -24,6 +24,7 @@ import { solanaAdapter } from '../../chain-adapters/solanaAdapter.js';
 import { tronAdapter } from '../../chain-adapters/tronAdapter.js';
 import { utxoService } from '../bitcoin/utxoService.js';
 import { IncompatibleKeyCurveError } from '../wallets/multiChainWalletService.js';
+import { toAtomicUnits } from '../../utils/units.js';
 import {
   InvalidAddressError,
   InsufficientFundsError,
@@ -223,9 +224,10 @@ export class TransactionService {
 
     const validTo = validateDestinationForNetwork(destinationAddress, network);
 
-    // 3. Validate amount (Integer base units only)
-    if (!amount || typeof amount !== 'string' || !/^\d+$/.test(amount) || BigInt(amount) <= 0n) {
-      throw new NetworkError('INVALID_AMOUNT', 'Transfer amount must be a positive integer in base units');
+    // 3. Validate amount (Integer base units or decimal strings)
+    const atomicAmount = toAtomicUnits(amount, network.nativeAssetSymbol || 'ETH', network.networkCode);
+    if (!atomicAmount || BigInt(atomicAmount) <= 0n) {
+      throw new NetworkError('INVALID_AMOUNT', 'Transfer amount must be a positive number');
     }
 
     // 4. Idempotency Check
@@ -392,7 +394,8 @@ export class TransactionService {
       };
     }
 
-    const requiredAmount = BigInt(intent.amount);
+    const safeRequired = toAtomicUnits(intent.amount || '0', intent.assetId || 'ETH', network.networkCode);
+    const requiredAmount = BigInt(safeRequired);
     const availableAmount = BigInt(spendable.spendableWei);
 
     if (requiredAmount > availableAmount) {

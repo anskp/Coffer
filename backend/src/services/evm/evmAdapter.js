@@ -335,7 +335,13 @@ export class EvmAdapter {
     const validFrom = this.validateAddress(sourceAddress);
     const validTo = this.validateAddress(destinationAddress);
     const chainId = Number(network.chainId);
-    const amountBigInt = BigInt(amountAtomic || 0);
+    let amountBigInt;
+    try {
+      const str = String(amountAtomic || '0').trim();
+      amountBigInt = str.includes('.') ? parseEther(str) : BigInt(str);
+    } catch {
+      amountBigInt = 0n;
+    }
 
     const data = encodeFunctionData({
       abi: ERC20_TRANSFER_ABI,
@@ -538,7 +544,7 @@ export class EvmAdapter {
     const safeTxObject = {
       ...txObject,
       to: this.validateAddress(txObject.to),
-      value: BigInt(txObject.value || 0),
+      value: toWeiSafe(txObject.value || 0),
       nonce: Number(txObject.nonce || 0),
       gas: BigInt(txObject.gas || (hasCalldata ? 65000n : 21000n)),
       maxFeePerGas: BigInt(txObject.maxFeePerGas || 30000000000n),

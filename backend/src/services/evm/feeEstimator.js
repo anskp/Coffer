@@ -12,6 +12,7 @@ import { prisma } from '../../db.js';
 import { rpcClient } from '../network/rpcClient.js';
 import { FeeCeilingExceededError } from '../network/errors.js';
 import { parseEther } from 'viem';
+import { toAtomicUnits } from '../../utils/units.js';
 
 export class FeeEstimator {
   /**
@@ -139,9 +140,12 @@ export class FeeEstimator {
         });
 
         for (const intent of pendingIntents) {
-          const amt = BigInt(intent.amount || '0');
-          const fee = BigInt(intent.feeLimit || '630000000000000'); // ~0.00063 ETH fallback fee
-          pendingSpendWei += amt + fee;
+          try {
+            const rawAtomic = toAtomicUnits(intent.amount || '0', intent.assetId || 'ETH', network.networkCode);
+            const amt = BigInt(rawAtomic);
+            const fee = BigInt(intent.feeLimit || '630000000000000'); // ~0.00063 ETH fallback fee
+            pendingSpendWei += amt + fee;
+          } catch {}
         }
       } catch {
         pendingSpendWei = 0n;

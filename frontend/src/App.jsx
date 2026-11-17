@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { TransferModal } from './components/TransferModal';
+import { ActivityDrawer } from './components/ActivityDrawer';
 import { Login } from './pages/Login';
 
 import { Dashboard } from './pages/Dashboard';
@@ -30,9 +31,11 @@ import { fetchDashboard } from './services/api';
 
 function MainConsole() {
   const { isAuthenticated, loading } = useAuth();
-  const [currentTab, setCurrentTab] = useState('settings'); // Default to Settings matching user reference screenshot
+  const [currentTab, setCurrentTab] = useState('accounts'); // Default to Accounts
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [showTransferModal, setShowTransferModal] = useState(false);
+  const [showActivityDrawer, setShowActivityDrawer] = useState(false);
   const [pendingApprovalsCount, setPendingApprovalsCount] = useState(0);
 
   const checkBadgeCount = async () => {
@@ -57,7 +60,7 @@ function MainConsole() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#F8FAFC] text-[#64748B] font-mono text-xs">
+      <div className="h-screen w-screen flex items-center justify-center bg-white text-[#6B7280] font-mono text-xs">
         Initializing Sovereign Custody Session...
       </div>
     );
@@ -69,8 +72,6 @@ function MainConsole() {
 
   const getPageTitle = (tab) => {
     switch (tab) {
-      case 'settings':
-        return 'Settings';
       case 'accounts':
       case 'vaults':
         return 'Accounts';
@@ -95,20 +96,19 @@ function MainConsole() {
         return 'Developer center';
       case 'docs':
         return 'API Documentation';
+      case 'settings':
       case 'users':
         return 'Settings';
       default:
-        return 'Settings';
+        return 'Accounts';
     }
   };
 
   const renderContent = () => {
     switch (currentTab) {
-      case 'settings':
-        return <Settings />;
       case 'accounts':
       case 'vaults':
-        return <Vaults />;
+        return <Vaults onTransferClick={() => setShowTransferModal(true)} />;
       case 'assets':
         return (
           <AssetsView
@@ -116,12 +116,14 @@ function MainConsole() {
             onNavigateToVaults={() => setCurrentTab('accounts')}
           />
         );
+      case 'settings':
+        return <Settings />;
       case 'nfts':
         return (
           <div className="p-8 max-w-7xl mx-auto space-y-4">
-            <h2 className="text-base font-bold text-[#0F1E36]">NFT Collections</h2>
-            <div className="border border-[#E5E7EB] rounded-lg p-12 text-center bg-white">
-              <p className="text-xs text-[#64748B]">
+            <h2 className="text-base font-bold text-[#111827]">NFT Collections</h2>
+            <div className="border border-[#E5E7EB] rounded-2xl p-12 text-center bg-white">
+              <p className="text-xs text-[#6B7280]">
                 Institutional NFT custody vault portfolio. No tokens currently held in cold storage.
               </p>
             </div>
@@ -140,9 +142,9 @@ function MainConsole() {
       case 'apps':
         return (
           <div className="p-8 max-w-7xl mx-auto space-y-4">
-            <h2 className="text-base font-bold text-[#0F1E36]">Financial Applications</h2>
-            <div className="border border-[#E5E7EB] rounded-lg p-12 text-center bg-white">
-              <p className="text-xs text-[#64748B]">
+            <h2 className="text-base font-bold text-[#111827]">Financial Applications</h2>
+            <div className="border border-[#E5E7EB] rounded-2xl p-12 text-center bg-white">
+              <p className="text-xs text-[#6B7280]">
                 Institutional DeFi integrations, liquidity hubs, and staking connectors.
               </p>
             </div>
@@ -167,25 +169,31 @@ function MainConsole() {
       case 'health':
         return <SystemHealth />;
       default:
-        return <Settings />;
+        return <Vaults onTransferClick={() => setShowTransferModal(true)} />;
     }
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen w-screen overflow-hidden bg-white">
       <Sidebar
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
         isCollapsed={isSidebarCollapsed}
         setIsCollapsed={setIsSidebarCollapsed}
+        mobileOpen={mobileSidebarOpen}
+        setMobileOpen={setMobileSidebarOpen}
         pendingApprovalsCount={pendingApprovalsCount}
       />
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
         <Header
           currentTitle={getPageTitle(currentTab)}
+          currentTab={currentTab}
           onTransferClick={() => setShowTransferModal(true)}
+          onToggleActivity={() => setShowActivityDrawer(!showActivityDrawer)}
+          onToggleMobileMenu={() => setMobileSidebarOpen(!mobileSidebarOpen)}
+          pendingApprovalsCount={pendingApprovalsCount}
         />
-        <main className="flex-1 overflow-y-auto bg-[#F8FAFC]">
+        <main className="flex-1 overflow-y-auto bg-white">
           {renderContent()}
         </main>
       </div>
@@ -195,6 +203,15 @@ function MainConsole() {
         onClose={() => setShowTransferModal(false)}
         onTransferSuccess={() => {
           checkBadgeCount();
+        }}
+      />
+
+      <ActivityDrawer
+        isOpen={showActivityDrawer}
+        onClose={() => setShowActivityDrawer(false)}
+        onTransferClick={() => {
+          setShowActivityDrawer(false);
+          setShowTransferModal(true);
         }}
       />
     </div>

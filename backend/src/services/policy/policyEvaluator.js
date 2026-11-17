@@ -14,6 +14,7 @@
 import { prisma } from '../../db.js';
 import { emergencyControlService } from './emergencyControlService.js';
 import { allowlistService } from './allowlistService.js';
+import { toAtomicUnits } from '../../utils/units.js';
 
 export const POLICY_DECISION = {
   ALLOW: 'ALLOW',
@@ -40,7 +41,7 @@ export class PolicyEvaluator {
     const tenantId = intent.tenantId;
     const networkId = intent.networkId;
     const networkCode = intent.chainKey || intent.network?.networkCode || 'ethereum-sepolia';
-    const amountWei = BigInt(intent.amount || '0');
+    const amountWei = BigInt(toAtomicUnits(intent.amount || '0', intent.assetId || 'ETH', networkCode));
     const destinationAddress = intent.destinationAddress;
     const walletId = intent.sourceWalletId;
 
@@ -254,7 +255,12 @@ export class PolicyEvaluator {
         });
 
         for (const it of recentIntents) {
-          currentSpent24h += BigInt(it.amount || '0');
+          try {
+            const rawAtomic = toAtomicUnits(it.amount || '0', intent.assetId || 'ETH', networkCode);
+            currentSpent24h += BigInt(rawAtomic);
+          } catch {
+            // skip invalid intent amount
+          }
         }
       }
 

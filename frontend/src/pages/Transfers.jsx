@@ -22,38 +22,9 @@ import {
   Check,
 } from 'lucide-react';
 import { fetchTransfers, fetchVaults, createTransfer, syncBalances } from '../services/api';
+import { formatBalance } from '../utils/formatters';
 
-function formatAmount(amountStr, assetId = '') {
-  if (!amountStr || amountStr === '0') return '0.00';
-  try {
-    const raw = BigInt(amountStr);
-    if (raw === 0n) return '0.00';
-    const sym = (assetId || '').toUpperCase();
-    if (sym.includes('ETH') || sym.includes('BNB') || sym.includes('POL') || sym.includes('MATIC')) {
-      const whole = raw / 1000000000000000000n;
-      const frac = (raw % 1000000000000000000n).toString().padStart(18, '0').slice(0, 4);
-      return `${whole}.${frac}`;
-    }
-    if (sym.includes('BTC')) {
-      const whole = raw / 100000000n;
-      const frac = (raw % 100000000n).toString().padStart(8, '0').slice(0, 4);
-      return `${whole}.${frac}`;
-    }
-    if (sym.includes('SOL')) {
-      const whole = raw / 1000000000n;
-      const frac = (raw % 1000000000n).toString().padStart(9, '0').slice(0, 4);
-      return `${whole}.${frac}`;
-    }
-    if (sym.includes('TRX')) {
-      const whole = raw / 1000000n;
-      const frac = (raw % 1000000n).toString().padStart(6, '0').slice(0, 4);
-      return `${whole}.${frac}`;
-    }
-    return amountStr;
-  } catch {
-    return amountStr;
-  }
-}
+const formatAmount = formatBalance;
 
 export function Transfers() {
   const [transfers, setTransfers] = useState([]);
