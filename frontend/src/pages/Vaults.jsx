@@ -369,11 +369,10 @@ export function Vaults({ onTransferClick }) {
                       <table className="w-full text-left border-collapse text-[12.5px] min-w-[700px]">
                         <thead>
                           <tr className="border-b border-[#EFEFEF] text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
-                            <th className="py-2.5 px-4">Asset</th>
-                            <th className="py-2.5 px-3">Network / Chain</th>
+                            <th className="py-2.5 px-4">Blockchain Network / Wallet</th>
                             <th className="py-2.5 px-3">Custody Deposit Address</th>
-                            <th className="py-2.5 px-3 text-right">Available Balance</th>
-                            <th className="py-2.5 px-3 text-right">Total Balance</th>
+                            <th className="py-2.5 px-3 text-right">Chain Token / Balance</th>
+                            <th className="py-2.5 px-3 text-right">Available</th>
                             <th className="py-2.5 px-3 text-center">Status</th>
                             <th className="py-2.5 pr-4 text-right">Action</th>
                           </tr>
@@ -383,23 +382,26 @@ export function Vaults({ onTransferClick }) {
                             const addr = wallet.addresses?.[0]?.address || 'Pending Derivation';
                             const isCopied = copiedAddress === addr;
 
+                            // Resolve clean network name from chainKey
+                            const chainDisplay = wallet.chainKey
+                              ? wallet.chainKey.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+                              : 'Ethereum Sepolia';
+
                             return (
                               <tr key={wallet.id} className="hover:bg-[#F9FAFB] transition-colors">
-                                {/* Asset */}
+                                {/* Network / Chain */}
                                 <td className="py-3 px-4 font-semibold text-[#111827]">
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-6 h-6 rounded-lg bg-[#0B132B] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                                  <div className="flex items-center gap-2.5">
+                                    <div className="w-6 h-6 rounded-lg bg-[#2563EB] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                                       {wallet.assetId?.slice(0, 3)}
                                     </div>
-                                    <span className="font-bold">{wallet.assetId}</span>
+                                    <div>
+                                      <div className="font-bold text-[#111827]">{chainDisplay}</div>
+                                      <div className="text-[10px] text-[#9CA3AF] font-normal uppercase tracking-wider">
+                                        {wallet.assetId} Network Wallet
+                                      </div>
+                                    </div>
                                   </div>
-                                </td>
-
-                                {/* Chain */}
-                                <td className="py-3 px-3">
-                                  <span className="font-mono text-[11px] text-[#4B5563] bg-[#F4F5F7] px-2 py-0.5 rounded-md">
-                                    {wallet.chainKey || 'EVM'}
-                                  </span>
                                 </td>
 
                                 {/* Address */}
@@ -424,15 +426,15 @@ export function Vaults({ onTransferClick }) {
                                   </div>
                                 </td>
 
-                                {/* Available Balance */}
+                                {/* Total Token Balance */}
                                 <td className="py-3 px-3 text-right font-mono font-bold text-[#111827]">
-                                  {formatBalance(wallet.balances?.available, wallet.assetId)}{' '}
-                                  <span className="font-normal text-[#9CA3AF]">{wallet.assetId}</span>
+                                  {formatBalance(wallet.balances?.total, wallet.assetId)}{' '}
+                                  <span className="font-semibold text-blue-600">{wallet.assetId}</span>
                                 </td>
 
-                                {/* Total Balance */}
+                                {/* Available Balance */}
                                 <td className="py-3 px-3 text-right font-mono text-[#6B7280]">
-                                  {formatBalance(wallet.balances?.total, wallet.assetId)}{' '}
+                                  {formatBalance(wallet.balances?.available, wallet.assetId)}{' '}
                                   <span className="font-normal text-[#9CA3AF]">{wallet.assetId}</span>
                                 </td>
 
@@ -448,7 +450,7 @@ export function Vaults({ onTransferClick }) {
                                 <td className="py-3 pr-4 text-right">
                                   <button
                                     onClick={() => onTransferClick && onTransferClick(wallet)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#111827] bg-[#F4F5F7] hover:bg-[#EAECEF] transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11.5px] font-semibold text-[#1D4ED8] bg-blue-50 hover:bg-blue-100 transition cursor-pointer"
                                   >
                                     <span>Transfer</span>
                                     <ArrowUpRight className="w-3 h-3" />

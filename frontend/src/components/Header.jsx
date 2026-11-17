@@ -1,8 +1,7 @@
 /**
  * @file components/Header.jsx
- * @description Top institutional header redesign matching crypto_vaults_accounts_dashboard.html.
- * Integrates dynamic page headers, workspace switcher, notifications popover, dark pill Transfer button,
- * and activity drawer toggle.
+ * @description Top institutional header styled with the signature electric blue theme
+ * matching the 3D vault safe aesthetic.
  */
 
 import React, { useState } from 'react';
@@ -64,23 +63,23 @@ export function Header({
   const badgeCount = notifDismissed ? 0 : Math.max(pendingApprovalsCount, 1);
 
   return (
-    <header className="sticky top-0 z-20 h-[68px] bg-white/95 backdrop-blur-xs border-b border-[#EFEFEF] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4 select-none shrink-0">
+    <header className="sticky top-0 z-20 h-[68px] bg-[#2563EB] text-white border-b border-blue-400/20 px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4 select-none shrink-0 shadow-xs">
       {/* Left: Mobile Menu + Dynamic Page Title & Subtitle */}
       <div className="flex items-center gap-3 min-w-0">
         {onToggleMobileMenu && (
           <button
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 -ml-2 rounded-xl text-[#4B5563] hover:bg-[#F4F5F7] cursor-pointer shrink-0"
+            className="lg:hidden p-2 -ml-2 rounded-xl text-white hover:bg-blue-600/50 transition cursor-pointer shrink-0"
             aria-label="Open Menu"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
         <div className="min-w-0">
-          <h1 className="text-[18px] sm:text-[19px] font-bold tracking-tight text-[#111827] leading-tight truncate">
+          <h1 className="text-[18px] sm:text-[19px] font-bold tracking-tight text-white leading-tight truncate">
             {currentTitle}
           </h1>
-          <p className="hidden sm:block text-[11.5px] text-[#6B7280] mt-0.5 truncate">
+          <p className="hidden sm:block text-[11.5px] text-blue-100 mt-0.5 truncate">
             {getSubtitle()}
           </p>
         </div>
@@ -97,17 +96,17 @@ export function Header({
             }}
             className="text-right group cursor-pointer focus:outline-hidden"
           >
-            <div className="text-[10.5px] font-medium text-[#9CA3AF] leading-tight">Workspace</div>
-            <div className="flex items-center justify-end gap-1.5 text-[13px] font-semibold text-[#111827] mt-0.5">
+            <div className="text-[10.5px] font-medium text-blue-200 leading-tight">Workspace</div>
+            <div className="flex items-center justify-end gap-1.5 text-[13px] font-semibold text-white mt-0.5">
               <span className="truncate max-w-[140px] sm:max-w-[200px]">{workspaceName}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#111827] transition shrink-0" />
+              <ChevronDown className="w-3.5 h-3.5 text-blue-200 group-hover:text-white transition shrink-0" />
             </div>
           </button>
 
           {showWorkspaceMenu && (
             <div
               onMouseLeave={() => setShowWorkspaceMenu(false)}
-              className="absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-xl border border-[#EFEFEF] py-2 z-30 animate-row"
+              className="absolute right-0 mt-2.5 w-64 bg-white text-[#111827] rounded-2xl shadow-xl border border-[#EFEFEF] py-2 z-30 animate-row"
             >
               <div className="px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
                 Switch Workspace
@@ -139,12 +138,12 @@ export function Header({
               setShowNotifications(!showNotifications);
               setShowWorkspaceMenu(false);
             }}
-            className="relative p-2 rounded-full text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer"
+            className="relative p-2 rounded-full text-blue-100 hover:text-white hover:bg-blue-600/40 transition cursor-pointer"
             aria-label="Notifications"
           >
             <Bell className="w-[19px] h-[19px] stroke-[1.8]" />
             {badgeCount > 0 && (
-              <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center leading-none">
+              <span className="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">
                 {badgeCount}
               </span>
             )}
@@ -153,7 +152,7 @@ export function Header({
           {showNotifications && (
             <div
               onMouseLeave={() => setShowNotifications(false)}
-              className="absolute right-0 mt-2.5 w-80 bg-white rounded-2xl shadow-xl border border-[#EFEFEF] p-4 z-30 animate-row"
+              className="absolute right-0 mt-2.5 w-80 bg-white text-[#111827] rounded-2xl shadow-xl border border-[#EFEFEF] p-4 z-30 animate-row"
             >
               <div className="flex items-center justify-between pb-2.5 border-b border-[#EFEFEF]">
                 <span className="text-[13px] font-bold text-[#111827]">Pending MPC Approvals</span>
@@ -162,7 +161,7 @@ export function Header({
                     setNotifDismissed(true);
                     setShowNotifications(false);
                   }}
-                  className="text-[11.5px] font-medium text-[#3B82F6] hover:underline cursor-pointer"
+                  className="text-[11.5px] font-medium text-[#2563EB] hover:underline cursor-pointer"
                 >
                   Dismiss
                 </button>
@@ -185,20 +184,20 @@ export function Header({
           )}
         </div>
 
-        {/* Primary Dark Pill Button: Transfer + */}
+        {/* Crisp White Pill Button: Transfer + */}
         <button
           onClick={onTransferClick}
-          className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0B132B] hover:bg-[#1E293B] text-white text-[12.5px] sm:text-[13px] font-semibold shadow-xs transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white hover:bg-blue-50 text-[#1D4ED8] text-[12.5px] sm:text-[13px] font-bold shadow-md transition cursor-pointer"
         >
           <span>Transfer</span>
-          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
         </button>
 
         {/* Right Panel Toggle Icon Button (Activity Drawer) */}
         {onToggleActivity && (
           <button
             onClick={onToggleActivity}
-            className="p-2 rounded-xl text-[#6B7280] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer"
+            className="p-2 rounded-xl text-blue-100 hover:text-white hover:bg-blue-600/40 transition cursor-pointer"
             title="Toggle Live Ledger Feed"
           >
             <PanelRight className="w-[19px] h-[19px] stroke-[1.75]" />
