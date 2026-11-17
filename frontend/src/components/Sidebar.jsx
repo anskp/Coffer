@@ -61,13 +61,13 @@ export function Sidebar({ currentTab, setCurrentTab, isCollapsed, setIsCollapsed
       >
         <div className="flex flex-col h-full overflow-hidden">
           {/* Brand Header */}
-          <div className="h-[68px] px-5 flex items-center justify-between border-b border-[#EFEFEF] shrink-0">
+          <div className="h-[68px] px-5 flex items-center justify-between bg-[#2563EB] border-b border-blue-400/20 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center shrink-0">
-                <img src="/logo.png" alt="Coffer Logo" className="w-8 h-8 object-contain" />
+              <div className="w-8 h-8 rounded-xl bg-white/15 p-1 overflow-hidden flex items-center justify-center shrink-0 shadow-2xs">
+                <img src="/logo.png" alt="Coffer Logo" className="w-full h-full object-contain" />
               </div>
               {!isCollapsed && (
-                <span className="text-[18px] font-extrabold tracking-tight text-[#111827]">coffer</span>
+                <span className="text-[18px] font-extrabold tracking-tight text-white">coffer</span>
               )}
             </div>
 
@@ -75,7 +75,7 @@ export function Sidebar({ currentTab, setCurrentTab, isCollapsed, setIsCollapsed
             {setMobileOpen && (
               <button
                 onClick={() => setMobileOpen(false)}
-                className="lg:hidden p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F4F5F7] cursor-pointer"
+                className="lg:hidden p-1.5 rounded-lg text-white hover:bg-blue-600/50 transition cursor-pointer"
                 aria-label="Close Sidebar"
               >
                 <X className="w-4 h-4" />
