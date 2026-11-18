@@ -16,7 +16,8 @@ export function ActivityDrawer({ isOpen, onClose, onTransferClick }) {
     try {
       setLoading(true);
       const res = await fetchTransfers();
-      setTransfers(Array.isArray(res) ? res.slice(0, 15) : []);
+      const list = Array.isArray(res) ? res : (res?.items || []);
+      setTransfers(list.slice(0, 15));
     } catch (err) {
       console.warn('Failed to load activity transfers:', err);
     } finally {

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whitelisted Addresses — Institutional Custody</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D1D5DB; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#111827] font-sans antialiased selection:bg-[#111827] selection:text-white">
+
+  <!-- STANDALONE WHITELISTED ADDRESSES WORKSPACE (NO SIDEBAR, NO TOP HEADER) -->
+  <main class="max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10">
+
+    <!-- 1. TOP WORKSPACE SCOPE BANNER & ACTION BAR -->
+    <section class="pb-5 border-b border-[#EFEFEF] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- Global Scope Pill -->
+      <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#F4F5F7] self-start">
+        <span class="relative flex h-2 w-2 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="text-[12.5px] font-semibold text-[#111827]">Global Workspace Whitelist</span>
+        <span class="text-[#9CA3AF]">•</span>
+        <span class="text-[12.5px] font-medium text-[#6B7280]">Applies to all vaults</span>
+      </div>
+
+      <!-- Search Input, Network Filter & Primary CTA -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 sm:flex-initial">
+          <svg class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            id="whitelistSearchInput"
+            oninput="renderDirectory()"
+            placeholder="Search title, network, address, memo, API key..."
+            class="w-full sm:w-72 pl-9 pr-3.5 py-2 text-[12.5px] bg-[#F4F5F7] rounded-full text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15 transition"
+          />
+        </div>
+
+        <div class="relative">
+          <select id="networkFilter" onchange="renderDirectory()" class="appearance-none bg-[#F4F5F7] hover:bg-[#EAECEF] text-[#111827] text-[12.5px] font-medium pl-3.5 pr-8 py-2 rounded-full cursor-pointer focus:outline-none transition">
+            <option value="ALL">All Networks</option>
+            <option value="Ethereum">Ethereum</option>
+            <option value="Solana">Solana</option>
+            <option value="Polygon">Polygon</option>
+            <option value="Bitcoin">Bitcoin</option>
+            <option value="Base">Base</option>
+            <option value="Arbitrum">Arbitrum</option>
+            <option value="Avalanche">Avalanche</option>
+            <option value="XRP Ledger">XRP Ledger</option>
+            <option value="Tron">Tron</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-[#6B7280] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </div>
+
+        <button type="button" onclick="openWhitelistModal(null)" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-[13px] font-semibold transition cursor-pointer shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Whitelist Address</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ENTITY FILTER TABS WITH LIVE COUNTS -->
+    <section class="pt-5 pb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="setEntityTab('ALL')" data-tab="ALL" class="entity-tab px-4 py-1.5 rounded-full text-[13px] font-semibold bg-[#111827] text-white transition cursor-pointer inline-flex items-center gap-2">
+          <span>All Wallets</span>
+          <span id="count-ALL" class="px-1.5 py-0.5 rounded-full bg-white/15 text-[11px] font-mono leading-none">6</span>
+        </button>
+        <button type="button" onclick="setEntityTab('External Wallet')" data-tab="External Wallet" class="entity-tab px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer inline-flex items-center gap-2">
+          <span>External Wallets</span>
+          <span id="count-External Wallet" class="px-1.5 py-0.5 rounded-full bg-black/5 text-[11px] font-mono leading-none">3</span>
+        </button>
+        <button type="button" onclick="setEntityTab('Internal Wallet')" data-tab="Internal Wallet" class="entity-tab px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer inline-flex items-center gap-2">
+          <span>Internal Wallets</span>
+          <span id="count-Internal Wallet" class="px-1.5 py-0.5 rounded-full bg-black/5 text-[11px] font-mono leading-none">1</span>
+        </button>
+        <button type="button" onclick="setEntityTab('Contract')" data-tab="Contract" class="entity-tab px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer inline-flex items-center gap-2">
+          <span>Contracts</span>
+          <span id="count-Contract" class="px-1.5 py-0.5 rounded-full bg-black/5 text-[11px] font-mono leading-none">2</span>
+        </button>
+        <button type="button" onclick="setEntityTab('API')" data-tab="API" class="entity-tab px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer inline-flex items-center gap-2">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5" />
+            <line x1="12" y1="19" x2="20" y2="19" />
+          </svg>
+          <span>API Created</span>
+          <span id="count-API" class="px-1.5 py-0.5 rounded-full bg-black/5 text-[11px] font-mono leading-none">2</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-[12px] font-medium text-[#6B7280]">
+        <button type="button" onclick="toggleAllContainers(true)" class="hover:text-[#111827] transition cursor-pointer">Expand all</button>
+        <span class="text-[#D1D5DB]">•</span>
+        <button type="button" onclick="toggleAllContainers(false)" class="hover:text-[#111827] transition cursor-pointer">Collapse all</button>
+      </div>
+    </section>
+
+    <!-- 3. COLLAPSIBLE WALLET CONTAINERS DIRECTORY -->
+    <section id="walletsDirectory" class="border-t border-[#EFEFEF] divide-y divide-[#EFEFEF]">
+      <!-- Populated synchronously via safe DOM builders -->
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- CENTERED POPUP MODAL 1: WHITELIST ADDRESS / ADD NETWORK               -->
+  <!-- ===================================================================== -->
+  <div id="whitelistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-xs" onclick="closeWhitelistModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-[#EFEFEF] animate-fade-in" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-[#EFEFEF]">
+        <div>
+          <h2 id="whitelistModalTitle" class="text-[18px] font-bold tracking-tight text-[#111827]">Whitelist Address</h2>
+          <p id="whitelistModalSubtitle" class="text-[12.5px] text-[#6B7280] mt-0.5">Applies globally across all workspace vaults on the selected network</p>
+        </div>
+        <button type="button" onclick="closeWhitelistModal()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form id="whitelistForm" onsubmit="handleSaveWhitelist(event)" class="mt-4 space-y-4">
+        <!-- Locked Container Banner (when adding a network to an existing container) -->
+        <div id="existingContainerLockBanner" class="hidden p-3.5 rounded-2xl bg-[#F4F5F7] border border-[#EFEFEF] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="lockedContainerIconPreview" class="w-9 h-9 rounded-full bg-white border border-[#EFEFEF] flex items-center justify-center shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-[10.5px] font-semibold uppercase tracking-wider text-[#6B7280]">Adding Network To Container</div>
+              <div id="lockedContainerNameDisplay" class="text-[14px] font-bold text-[#111827] truncate">Coinbase Prime Settlement</div>
+            </div>
+          </div>
+          <span id="lockedContainerTypeDisplay" class="px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-[#111827] border border-[#EFEFEF] shrink-0">External Wallet</span>
+        </div>
+
+        <!-- Creation Source Toggle: Console UI vs REST API -->
+        <div id="creationSourceFieldGroup">
+          <label class="block text-[12px] font-semibold text-[#111827] mb-1.5">Creation Source</label>
+          <div class="grid grid-cols-2 p-1 rounded-full bg-[#F4F5F7]">
+            <button type="button" onclick="setFormCreationSource('UI')" data-source="UI" class="source-pill py-1.5 rounded-full text-[12px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer">Console UI</button>
+            <button type="button" onclick="setFormCreationSource('API')" data-source="API" class="source-pill py-1.5 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer">REST API</button>
+          </div>
+          <div id="apiKeyInputWrap" class="hidden mt-2.5">
+            <label for="formApiKeyInput" class="block text-[11.5px] font-medium text-[#6B7280] mb-1">API Key / Service Account</label>
+            <input
+              type="text"
+              id="formApiKeyInput"
+              value="prod-treasury-bot"
+              placeholder="e.g., prod-treasury-bot"
+              class="w-full px-3.5 py-2 text-[12.5px] font-mono bg-[#F4F5F7] rounded-xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+            />
+          </div>
+        </div>
+
+        <!-- Wallet Type Selector -->
+        <div id="walletTypeFieldGroup">
+          <label class="block text-[12px] font-semibold text-[#111827] mb-1.5">Wallet Type</label>
+          <div class="grid grid-cols-3 p-1 rounded-full bg-[#F4F5F7]">
+            <button type="button" onclick="setFormWalletType('External Wallet')" data-wtype="External Wallet" class="wtype-pill py-1.5 rounded-full text-[12px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer">External Wallet</button>
+            <button type="button" onclick="setFormWalletType('Internal Wallet')" data-wtype="Internal Wallet" class="wtype-pill py-1.5 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer">Internal Wallet</button>
+            <button type="button" onclick="setFormWalletType('Contract')" data-wtype="Contract" class="wtype-pill py-1.5 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer">Contract</button>
+          </div>
+        </div>
+
+        <!-- Container Icon Picker + Wallet Title -->
+        <div id="walletTitleFieldGroup" class="space-y-3.5">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-[12px] font-semibold text-[#111827]">Container Icon</label>
+              <span id="selectedIconLabel" class="text-[11.5px] font-medium text-[#6B7280]">Outbound Arrow</span>
+            </div>
+            <div id="containerIconPickerGrid" class="flex flex-wrap items-center gap-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div>
+            <label for="formWalletTitleInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">
+              Wallet Title <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="formWalletTitleInput"
+              placeholder="e.g., Coinbase Prime Settlement or Corporate Cold Ledger"
+              class="w-full px-4 py-2.5 text-[13px] bg-[#F4F5F7] rounded-2xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+            />
+          </div>
+        </div>
+
+        <!-- Network Selection -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="formNetworkSelect" class="block text-[12px] font-semibold text-[#111827]">
+              Network <span class="text-rose-500">*</span>
+            </label>
+            <span id="formNetworkSupportHint" class="text-[11px] font-medium text-[#6B7280]">Covers ETH &amp; all ERC-20 tokens</span>
+          </div>
+          <div class="relative">
+            <select id="formNetworkSelect" onchange="updateNetworkHint()" class="w-full appearance-none px-4 py-2.5 text-[13px] font-medium bg-[#F4F5F7] rounded-2xl text-[#111827] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#111827]/15">
+              <option value="Ethereum">Ethereum</option>
+              <option value="Solana">Solana</option>
+              <option value="Polygon">Polygon</option>
+              <option value="Bitcoin">Bitcoin</option>
+              <option value="Base">Base</option>
+              <option value="Arbitrum">Arbitrum</option>
+              <option value="Avalanche">Avalanche</option>
+              <option value="XRP Ledger">XRP Ledger</option>
+              <option value="Tron">Tron</option>
+            </select>
+            <svg class="w-4 h-4 text-[#6B7280] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Destination Address -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="formAddressInput" class="block text-[12px] font-semibold text-[#111827]">
+              Destination Address <span class="text-rose-500">*</span>
+            </label>
+            <button type="button" onclick="fillSampleAddressForNetwork()" class="text-[11.5px] font-semibold text-[#111827] hover:underline cursor-pointer">
+              Fill Sample Address
+            </button>
+          </div>
+          <input
+            type="text"
+            id="formAddressInput"
+            placeholder="Paste public blockchain address"
+            class="w-full px-4 py-2.5 text-[13px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+          />
+        </div>
+
+        <!-- Optional Tag / Memo -->
+        <div>
+          <label for="formMemoInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">
+            Tag / Memo <span class="text-[#9CA3AF] font-normal">(Optional)</span>
+          </label>
+          <input
+            type="text"
+            id="formMemoInput"
+            placeholder="Destination tag or memo (if required by counterparty)"
+            class="w-full px-4 py-2.5 text-[13px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+          />
+        </div>
+
+        <!-- Collapsible Travel Rule & Counterparty Metadata -->
+        <div id="travelRuleSection" class="pt-1 border-t border-[#EFEFEF]">
+          <button type="button" onclick="toggleTravelRuleFields()" class="w-full py-2 flex items-center justify-between text-left text-[12px] font-semibold text-[#4B5563] hover:text-[#111827] transition cursor-pointer">
+            <span>Travel Rule &amp; Counterparty Metadata (Optional)</span>
+            <svg id="travelRuleChevron" class="w-4 h-4 text-[#6B7280] transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div id="travelRuleFields" class="hidden pt-2 space-y-3">
+            <div>
+              <label for="formBeneficiaryInput" class="block text-[11.5px] font-medium text-[#6B7280] mb-1">Beneficiary Name</label>
+              <input type="text" id="formBeneficiaryInput" placeholder="e.g., Coinbase Custody Trust Company, LLC" class="w-full px-3.5 py-2 text-[12.5px] bg-[#F4F5F7] rounded-xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="formVaspInput" class="block text-[11.5px] font-medium text-[#6B7280] mb-1">VASP / Exchange Name</label>
+                <input type="text" id="formVaspInput" placeholder="e.g., Coinbase Prime" class="w-full px-3.5 py-2 text-[12.5px] bg-[#F4F5F7] rounded-xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15" />
+              </div>
+              <div>
+                <label for="formCountryInput" class="block text-[11.5px] font-medium text-[#6B7280] mb-1">Jurisdiction</label>
+                <input type="text" id="formCountryInput" placeholder="e.g., United States" class="w-full px-3.5 py-2 text-[12.5px] bg-[#F4F5F7] rounded-xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-4 border-t border-[#EFEFEF] flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeWhitelistModal()" class="px-4 py-2 rounded-full text-[13px] font-medium text-[#6B7280] hover:bg-[#F4F5F7] transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-white bg-[#111827] hover:bg-[#1F2937] transition cursor-pointer">
+            Save to Whitelist
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CENTERED POPUP MODAL 2: WHITELISTED ADDRESS DETAILS                   -->
+  <!-- ===================================================================== -->
+  <div id="detailsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-xs" onclick="closeDetailsModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-[#EFEFEF] animate-fade-in" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-[#EFEFEF]">
+        <div class="flex items-start gap-3.5 min-w-0">
+          <span id="detailHeaderIconBox" class="w-10 h-10 rounded-full bg-[#F4F5F7] flex items-center justify-center shrink-0 mt-0.5"></span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="detailWalletTypePill" class="px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[11px] font-semibold text-[#111827]">External Wallet</span>
+              <span id="detailNetworkPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[11px] font-semibold text-[#111827]">
+                <span id="detailNetworkDot" class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+                <span id="detailNetworkPillText">Ethereum</span>
+              </span>
+              <span id="detailSourceBadge" class="px-2.5 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[11px] font-semibold text-[#374151]">Console UI</span>
+            </div>
+            <h3 id="detailContainerTitle" class="text-[19px] font-bold tracking-tight text-[#111827] mt-2 truncate">Coinbase Prime Settlement</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeDetailsModal()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="mt-5 space-y-5">
+        <!-- Address Box + Deterministic Visual Identicon -->
+        <div class="p-4 rounded-2xl bg-[#F9FAFB] border border-[#EFEFEF] flex items-start justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">Destination Address</span>
+              <button type="button" id="detailCopyAddressBtn" class="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#111827] hover:underline cursor-pointer">
+                <span>Copy Address</span>
+              </button>
+            </div>
+            <div id="detailFullAddress" class="font-mono text-[12.5px] text-[#111827] break-all select-all leading-relaxed"></div>
+            <div id="detailAssetCoverage" class="text-[11.5px] text-[#6B7280] mt-2">All ERC-20 &amp; Native ETH</div>
+          </div>
+
+          <!-- Deterministic SVG Identicon / QR-Style Fingerprint -->
+          <div class="shrink-0 text-center">
+            <div id="detailIdenticonBox" class="w-16 h-16 rounded-xl bg-white border border-[#EFEFEF] p-1.5 flex items-center justify-center"></div>
+            <div class="text-[9.5px] font-mono uppercase tracking-wider text-[#9CA3AF] mt-1">Fingerprint</div>
+          </div>
+        </div>
+
+        <!-- Tag / Memo Box -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">Tag / Memo</span>
+            <button type="button" id="detailCopyMemoBtn" class="hidden text-[11.5px] font-semibold text-[#111827] hover:underline cursor-pointer">Copy Tag/Memo</button>
+          </div>
+          <div id="detailMemoValue" class="px-3.5 py-2.5 rounded-2xl bg-[#F4F5F7] font-mono text-[12.5px] text-[#111827]">No tag required</div>
+        </div>
+
+        <!-- Workspace Scope Section -->
+        <div class="p-3.5 rounded-2xl bg-[#F9FAFB] border border-[#EFEFEF] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <div>
+              <div class="text-[12.5px] font-semibold text-[#111827]">Active across all workspace vaults</div>
+              <div class="text-[11.5px] text-[#6B7280]">All Vaults Eligible • No per-vault approval required</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold shrink-0">Global</span>
+        </div>
+
+        <!-- Travel Rule & Provenance Metadata -->
+        <div class="pt-1 border-t border-[#EFEFEF] space-y-2.5 text-[12.5px]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">Counterparty &amp; Audit Metadata</div>
+          <div class="flex items-center justify-between gap-4 py-1 border-b border-[#EFEFEF]">
+            <span class="text-[#6B7280]">Beneficiary Name</span>
+            <span id="detailBeneficiary" class="font-medium text-[#111827] text-right">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-1 border-b border-[#EFEFEF]">
+            <span class="text-[#6B7280]">VASP / Exchange</span>
+            <span id="detailVasp" class="font-medium text-[#111827] text-right">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-1 border-b border-[#EFEFEF]">
+            <span class="text-[#6B7280]">Jurisdiction</span>
+            <span id="detailCountry" class="font-medium text-[#111827] text-right">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-1 border-b border-[#EFEFEF]">
+            <span class="text-[#6B7280]">Creation Source</span>
+            <span id="detailCreationSourceFull" class="font-mono text-[12px] font-semibold text-[#111827] text-right">Console UI</span>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-1">
+            <span class="text-[#6B7280]">Added Date</span>
+            <span id="detailAddedDate" class="font-mono text-[12px] text-[#111827]">12 Nov 2026</span>
+          </div>
+        </div>
+
+        <!-- Inline Two-Step Remove Confirmation Banner -->
+        <div id="inlineRemoveConfirmBox" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3">
+          <div class="text-[12px] text-rose-900 font-medium">
+            Remove this network address from the global workspace whitelist?
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="hideInlineRemoveConfirm()" class="px-3 py-1 rounded-full bg-white text-[#374151] text-[11.5px] font-semibold border border-rose-200 cursor-pointer">Cancel</button>
+            <button type="button" onclick="confirmRemoveDetailAddress()" class="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11.5px] font-semibold cursor-pointer">Confirm Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="mt-6 pt-4 border-t border-[#EFEFEF] flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" id="detailAddAnotherNetBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-[12.5px] font-semibold transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Add Another Network</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="showInlineRemoveConfirm()" class="px-3.5 py-2 rounded-full bg-[#F4F5F7] hover:bg-rose-50 text-[#4B5563] hover:text-rose-600 text-[12.5px] font-semibold transition cursor-pointer">
+            Remove Address
+          </button>
+          <button type="button" onclick="closeDetailsModal()" class="px-3.5 py-2 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#111827] text-[12.5px] font-semibold transition cursor-pointer">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (ZERO LITERAL ANGLE BRACKETS IN SCRIPT BLOCK)      -->
+  <!-- ===================================================================== -->
+  <script>
+    const NETWORK_META = {
+      'Ethereum':   { dot: 'bg-indigo-600',  short: 'All ERC-20 & ETH',        hint: 'Covers ETH & all ERC-20 tokens on Ethereum' },
+      'Solana':     { dot: 'bg-emerald-500', short: 'All SPL & SOL',           hint: 'Covers SOL & all SPL tokens on Solana' },
+      'Polygon':    { dot: 'bg-purple-600',  short: 'All ERC-20 & POL',        hint: 'Covers POL & all ERC-20 tokens on Polygon' },
+      'Bitcoin':    { dot: 'bg-amber-500',   short: 'Native BTC',              hint: 'Covers native BTC transfers on Bitcoin mainnet' },
+      'Base':       { dot: 'bg-blue-600',    short: 'All ERC-20 & ETH (Base)', hint: 'Covers ETH & all ERC-20 tokens on Base L2' },
+      'Arbitrum':   { dot: 'bg-sky-600',     short: 'All ERC-20 & ETH (Arb)',  hint: 'Covers ETH & all ERC-20 tokens on Arbitrum One' },
+      'Avalanche':  { dot: 'bg-rose-600',    short: 'All ARC-20 & AVAX',       hint: 'Covers AVAX & all ARC-20 tokens on Avalanche C-Chain' },
+      'XRP Ledger': { dot: 'bg-slate-700',   short: 'Native XRP & Issued',     hint: 'Covers XRP transfers (check destination tag)' },
+      'Tron':       { dot: 'bg-red-600',     short: 'All TRC-20 & TRX',        hint: 'Covers TRX & all TRC-20 tokens on Tron' }
+    };
+
+    const SAMPLE_ADDRESSES = {
+      'Ethereum':   '0x8894E0a0c962CB723c1976a4421c95949bE2D4E3',
+      'Solana':     '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d',
+      'Polygon':    '0xbDA5747bFD65F08deb54cb465eB87D40e51B197E',
+      'Bitcoin':    'bc1q9vza2e8x573nczrlzms0wvx3gsqjx7vavgkx0l',
+      'Base':       '0x2546BcD3c84621e976D8185a91A922aE77ECEc30',
+      'Arbitrum':   '0x5E325eDA8064b456f4781070C0738d849c824258',
+      'Avalanche':  '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+      'XRP Ledger': 'rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh',
+      'Tron':       'TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL'
+    };
+
+    const CONTAINER_ICONS = [
+      { id: 'external',  label: 'Outbound Arrow' },
+      { id: 'shield',    label: 'Vault Shield' },
+      { id: 'code',      label: 'Code Brackets' },
+      { id: 'building',  label: 'Institution Building' },
+      { id: 'globe',     label: 'Global Exchange' },
+      { id: 'key',       label: 'Hardware Key' },
+      { id: 'api',       label: 'API Webhook' }
+    ];
+
+    let walletContainers = [
+      {
+        id: 'wlt-1',
+        title: 'Coinbase Prime Settlement',
+        type: 'External Wallet',
+        icon: 'external',
+        createdVia: 'UI',
+        apiKeyId: '',
+        beneficiary: 'Coinbase Custody Trust Company, LLC',
+        vasp: 'Coinbase Prime',
+        country: 'United States',
+        expanded: true,
+        networks: [
+          { id: 'net-101', network: 'Ethereum', address: '0x7a2F9184C3b2904182D04E8c19F34b8821c991E4', memo: '', addedDate: '12 Nov 2026' },
+          { id: 'net-102', network: 'Solana',   address: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', memo: '8849201', addedDate: '10 Nov 2026' },
+          { id: 'net-103', network: 'Bitcoin',  address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh', memo: '', addedDate: '08 Nov 2026' }
+        ]
+      },
+      {
+        id: 'wlt-2',
+        title: 'Circle Mint Treasury',
+        type: 'External Wallet',
+        icon: 'building',
+        createdVia: 'UI',
+        apiKeyId: '',
+        beneficiary: 'Circle Internet Financial, LLC',
+        vasp: 'Circle Mint',
+        country: 'United States',
+        expanded: true,
+        networks: [
+          { id: 'net-201', network: 'Ethereum', address: '0x94aB8E2c1F349D0192b84aE51092C8193b4F31fC', memo: 'CIR-90412', addedDate: '05 Nov 2026' },
+          { id: 'net-202', network: 'Base',     address: '0x94aB8E2c1F349D0192b84aE51092C8193b4F31fC', memo: '', addedDate: '05 Nov 2026' }
+        ]
+      },
+      {
+        id: 'wlt-3',
+        title: 'Corporate Cold Ledger',
+        type: 'Internal Wallet',
+        icon: 'shield',
+        createdVia: 'UI',
+        apiKeyId: '',
+        beneficiary: 'Coffer Institutional Holdings Ltd.',
+        vasp: 'Self-Custody Cold Vault',
+        country: 'Switzerland',
+        expanded: true,
+        networks: [
+          { id: 'net-301', network: 'Bitcoin',  address: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq', memo: '', addedDate: '01 Oct 2026' },
+          { id: 'net-302', network: 'Ethereum', address: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC', memo: '', addedDate: '01 Oct 2026' }
+        ]
+      },
+      {
+        id: 'wlt-4',
+        title: 'Uniswap V3 Router',
+        type: 'Contract',
+        icon: 'code',
+        createdVia: 'UI',
+        apiKeyId: '',
+        beneficiary: 'Uniswap Protocol Governance',
+        vasp: 'Decentralized Protocol',
+        country: 'Global / On-Chain',
+        expanded: true,
+        networks: [
+          { id: 'net-401', network: 'Ethereum', address: '0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD', memo: '', addedDate: '18 Oct 2026' },
+          { id: 'net-402', network: 'Arbitrum', address: '0x5E325eDA8064b456f4781070C0738d849c824258', memo: '', addedDate: '19 Oct 2026' },
+          { id: 'net-403', network: 'Polygon',  address: '0xec7BE89e9d109e7e3Fec59c222CF297125FEFda2', memo: '', addedDate: '19 Oct 2026' }
+        ]
+      },
+      {
+        id: 'wlt-5',
+        title: 'Automated Liquidity Sweep API',
+        type: 'External Wallet',
+        icon: 'globe',
+        createdVia: 'API',
+        apiKeyId: 'prod-treasury-bot',
+        beneficiary: 'Coffer Liquidity Routing Engine',
+        vasp: 'Anchorage Digital',
+        country: 'Singapore',
+        expanded: true,
+        networks: [
+          { id: 'net-501', network: 'Polygon', address: '0x2546BcD3c84621e976D8185a91A922aE77ECEc30', memo: 'MM-ALPHA-01', addedDate: '15 Nov 2026' },
+          { id: 'net-502', network: 'Solana',  address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', memo: '', addedDate: '15 Nov 2026' }
+        ]
+      },
+      {
+        id: 'wlt-6',
+        title: 'Coffer Settlement Webhook Engine',
+        type: 'Contract',
+        icon: 'api',
+        createdVia: 'API',
+        apiKeyId: 'settlement-sync-v2',
+        beneficiary: 'Institutional Clearing Bridge',
+        vasp: 'Automated Smart Settlement',
+        country: 'Global / On-Chain',
+        expanded: false,
+        networks: [
+          { id: 'net-601', network: 'Base', address: '0x8894E0a0c962CB723c1976a4421c95949bE2D4E3', memo: '', addedDate: '16 Nov 2026' }
+        ]
+      }
+    ];
+
+    let activeTab = 'ALL';
+    let targetExistingContainerId = null;
+    let formWalletType = 'External Wallet';
+    let formSelectedIcon = 'external';
+    let formCreationSource = 'UI';
+    let activeDetailWalletId = null;
+    let activeDetailNetworkId = null;
+
+    // --- Pure DOM Helpers ---
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function truncateAddr(addr) {
+      if (!addr || 14 >= addr.length) return addr || '';
+      return addr.slice(0, 8) + '...' + addr.slice(-6);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = el('div', 'pointer-events-auto flex items-center gap-2.5 bg-[#111827] text-white px-4 py-2.5 rounded-full shadow-lg text-[12.5px] font-medium animate-fade-in');
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(svgNS, 'svg');
+      icon.setAttribute('class', 'w-4 h-4 text-[#10B981] shrink-0');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('fill', 'none');
+      icon.setAttribute('stroke', 'currentColor');
+      icon.setAttribute('stroke-width', '2.2');
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', 'M20 6 9 17l-5-5');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      icon.appendChild(path);
+
+      toast.appendChild(icon);
+      toast.appendChild(el('span', '', message));
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function copyToClipboard(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label + ': ' + truncateAddr(text));
+      } catch (e) {
+        showToast('Unable to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function createCopyIconSvg() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('class', 'w-3.5 h-3.5 text-[#9CA3AF]');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      const rect = document.createElementNS(svgNS, 'rect');
+      rect.setAttribute('x', '9');
+      rect.setAttribute('y', '9');
+      rect.setAttribute('width', '13');
+      rect.setAttribute('height', '13');
+      rect.setAttribute('rx', '2');
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1');
+      svg.appendChild(rect);
+      svg.appendChild(path);
+      return svg;
+    }
+
+    // --- SVG Icon Library for Containers ---
+    function createContainerGlyphSvg(iconKey, className) {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('class', className || 'w-4 h-4');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+
+      const addEl = (tag, attrs) => {
+        const node = document.createElementNS(svgNS, tag);
+        Object.keys(attrs).forEach(k => node.setAttribute(k, attrs[k]));
+        svg.appendChild(node);
+      };
+
+      switch (iconKey) {
+        case 'shield':
+          addEl('path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' });
+          break;
+        case 'code':
+          addEl('polyline', { points: '16 18 22 12 16 6' });
+          addEl('polyline', { points: '8 6 2 12 8 18' });
+          break;
+        case 'building':
+          addEl('rect', { x: '4', y: '2', width: '16', height: '20', rx: '2' });
+          addEl('path', { d: 'M9 22v-4h6v4' });
+          addEl('line', { x1: '8', y1: '6', x2: '8.01', y2: '6' });
+          addEl('line', { x1: '16', y1: '6', x2: '16.01', y2: '6' });
+          addEl('line', { x1: '12', y1: '6', x2: '12.01', y2: '6' });
+          addEl('line', { x1: '8', y1: '10', x2: '8.01', y2: '10' });
+          addEl('line', { x1: '16', y1: '10', x2: '16.01', y2: '10' });
+          addEl('line', { x1: '12', y1: '10', x2: '12.01', y2: '10' });
+          break;
+        case 'globe':
+          addEl('circle', { cx: '12', cy: '12', r: '10' });
+          addEl('line', { x1: '2', y1: '12', x2: '22', y2: '12' });
+          addEl('path', { d: 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z' });
+          break;
+        case 'key':
+          addEl('circle', { cx: '7.5', cy: '15.5', r: '5.5' });
+          addEl('path', { d: 'm21 2-9.6 9.6' });
+          addEl('path', { d: 'm15.5 7.5 3 3L22 7l-3-3' });
+          break;
+        case 'api':
+          addEl('polyline', { points: '4 17 10 11 4 5' });
+          addEl('line', { x1: '12', y1: '19', x2: '20', y2: '19' });
+          break;
+        default:
+          addEl('path', { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' });
+          addEl('polyline', { points: '15 3 21 3 21 9' });
+          addEl('line', { x1: '10', y1: '14', x2: '21', y2: '3' });
+          break;
+      }
+      return svg;
+    }
+
+    function createContainerIconBadge(wallet, sizeClass) {
+      const isApi = wallet.createdVia === 'API';
+      const wrap = el('span', 'relative ' + (sizeClass || 'w-9 h-9') + ' rounded-full bg-[#F4F5F7] text-[#374151] flex items-center justify-center shrink-0');
+      wrap.appendChild(createContainerGlyphSvg(wallet.icon || 'external', 'w-4 h-4'));
+
+      if (isApi) {
+        const apiCorner = el('span', 'absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#111827] text-white border border-white flex items-center justify-center');
+        apiCorner.title = 'Created via REST API (' + (wallet.apiKeyId || 'API') + ')';
+        apiCorner.appendChild(createContainerGlyphSvg('api', 'w-2.5 h-2.5'));
+        wrap.appendChild(apiCorner);
+      }
+      return wrap;
+    }
+
+    // --- Deterministic SVG Visual Address Identicon ---
+    function createAddressIdenticonSvg(address) {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 50 50');
+      svg.setAttribute('class', 'w-full h-full');
+
+      let hash = 0;
+      const str = address || 'coffer';
+      for (let i = 0; str.length > i; i++) {
+        hash = ((hash * 31) + str.charCodeAt(i)) | 0;
+      }
+
+      const palette = ['#111827', '#374151', '#6B7280', '#10B981', '#4F46E5'];
+      const fg = palette[Math.abs(hash) % palette.length];
+
+      for (let row = 0; 5 > row; row++) {
+        for (let col = 0; 3 > col; col++) {
+          const bit = (Math.abs(hash + row * 7 + col * 13) % 2) === 0;
+          if (bit) {
+            const leftRect = document.createElementNS(svgNS, 'rect');
+            leftRect.setAttribute('x', String(col * 10));
+            leftRect.setAttribute('y', String(row * 10));
+            leftRect.setAttribute('width', '9');
+            leftRect.setAttribute('height', '9');
+            leftRect.setAttribute('rx', '2');
+            leftRect.setAttribute('fill', fg);
+            svg.appendChild(leftRect);
+
+            if (2 > col) {
+              const rightRect = document.createElementNS(svgNS, 'rect');
+              rightRect.setAttribute('x', String((4 - col) * 10));
+              rightRect.setAttribute('y', String(row * 10));
+              rightRect.setAttribute('width', '9');
+              rightRect.setAttribute('height', '9');
+              rightRect.setAttribute('rx', '2');
+              rightRect.setAttribute('fill', fg);
+              svg.appendChild(rightRect);
+            }
+          }
+        }
+      }
+      return svg;
+    }
+
+    // --- Tab Counts & Filtering ---
+    function updateTabCounts() {
+      document.getElementById('count-ALL').textContent = String(walletContainers.length);
+      ['External Wallet', 'Internal Wallet', 'Contract'].forEach(type => {
+        const count = walletContainers.filter(w => w.type === type).length;
+        const badge = document.getElementById('count-' + type);
+        if (badge) badge.textContent = String(count);
+      });
+      const apiBadge = document.getElementById('count-API');
+      if (apiBadge) {
+        apiBadge.textContent = String(walletContainers.filter(w => w.createdVia === 'API').length);
+      }
+    }
+
+    function setEntityTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.entity-tab').forEach(btn => {
+        const isSelected = btn.getAttribute('data-tab') === tab;
+        btn.className = isSelected
+          ? 'entity-tab px-4 py-1.5 rounded-full text-[13px] font-semibold bg-[#111827] text-white transition cursor-pointer inline-flex items-center gap-2'
+          : 'entity-tab px-4 py-1.5 rounded-full text-[13px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer inline-flex items-center gap-2';
+
+        const countSpan = btn.querySelector('span[id^="count-"]');
+        if (countSpan) {
+          countSpan.className = isSelected
+            ? 'px-1.5 py-0.5 rounded-full bg-white/15 text-[11px] font-mono leading-none'
+            : 'px-1.5 py-0.5 rounded-full bg-black/5 text-[11px] font-mono leading-none';
+        }
+      });
+      renderDirectory();
+    }
+
+    function toggleContainerExpand(walletId) {
+      const wallet = walletContainers.find(w => w.id === walletId);
+      if (!wallet) return;
+      wallet.expanded = !wallet.expanded;
+      renderDirectory();
+    }
+
+    function toggleAllContainers(expandState) {
+      walletContainers.forEach(w => { w.expanded = expandState; });
+      renderDirectory();
+    }
+
+    // --- Render Main Collapsible Wallet Containers Directory ---
+    function renderDirectory() {
+      updateTabCounts();
+
+      const query = (document.getElementById('whitelistSearchInput').value || '').trim().toLowerCase();
+      const netFilter = document.getElementById('networkFilter').value || 'ALL';
+      const directory = document.getElementById('walletsDirectory');
+      directory.replaceChildren();
+
+      const tabContainers = walletContainers.filter(w => {
+        if (activeTab === 'ALL') return true;
+        if (activeTab === 'API') return w.createdVia === 'API';
+        return w.type === activeTab;
+      });
+
+      let visibleContainers = 0;
+
+      tabContainers.forEach(wallet => {
+        const containerTextMatch = !query ||
+          wallet.title.toLowerCase().includes(query) ||
+          wallet.type.toLowerCase().includes(query) ||
+          (wallet.createdVia === 'API' && ('api'.includes(query) || (wallet.apiKeyId && wallet.apiKeyId.toLowerCase().includes(query)))) ||
+          (wallet.beneficiary && wallet.beneficiary.toLowerCase().includes(query)) ||
+          (wallet.vasp && wallet.vasp.toLowerCase().includes(query));
+
+        const matchingNetworks = wallet.networks.filter(n => {
+          const netOk = netFilter === 'ALL' || n.network === netFilter;
+          const textOk = containerTextMatch ||
+            n.network.toLowerCase().includes(query) ||
+            n.address.toLowerCase().includes(query) ||
+            (n.memo && n.memo.toLowerCase().includes(query));
+          return netOk && textOk;
+        });
+
+        if (matchingNetworks.length === 0) return;
+
+        visibleContainers++;
+        const sectionBlock = el('div', 'py-5 animate-fade-in');
+
+        // Container Header Row
+        const headerRow = el('div', 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none');
+        headerRow.addEventListener('click', () => toggleContainerExpand(wallet.id));
+
+        const leftCluster = el('div', 'flex items-center gap-3 flex-wrap');
+
+        // Expand/Collapse Chevron
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const chev = document.createElementNS(svgNS, 'svg');
+        chev.setAttribute('class', 'w-4 h-4 text-[#6B7280] transition-transform duration-150 shrink-0 ' + (wallet.expanded ? 'rotate-90' : ''));
+        chev.setAttribute('viewBox', '0 0 24 24');
+        chev.setAttribute('fill', 'none');
+        chev.setAttribute('stroke', 'currentColor');
+        chev.setAttribute('stroke-width', '2.2');
+        const cPath = document.createElementNS(svgNS, 'path');
+        cPath.setAttribute('d', 'm9 18 6-6-6-6');
+        cPath.setAttribute('stroke-linecap', 'round');
+        cPath.setAttribute('stroke-linejoin', 'round');
+        chev.appendChild(cPath);
+        leftCluster.appendChild(chev);
+
+        // 36x36 Circular Icon Badge (with API corner badge if API created)
+        leftCluster.appendChild(createContainerIconBadge(wallet, 'w-9 h-9'));
+
+        // Title + Badges
+        const titleStack = el('div', 'flex flex-col');
+        const titleTopLine = el('div', 'flex items-center gap-2 flex-wrap');
+        titleTopLine.appendChild(el('h3', 'text-[15.5px] font-bold text-[#111827]', wallet.title));
+        titleTopLine.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[11.5px] font-semibold text-[#374151]', wallet.type));
+
+        if (wallet.createdVia === 'API') {
+          const apiPill = el('span', 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#111827] text-white font-mono text-[11px] font-semibold');
+          apiPill.appendChild(createContainerGlyphSvg('api', 'w-3 h-3'));
+          apiPill.appendChild(el('span', '', 'REST API'));
+          titleTopLine.appendChild(apiPill);
+        }
+
+        const netCountStr = matchingNetworks.length + ' Network' + (matchingNetworks.length === 1 ? '' : 's');
+        titleTopLine.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[11px] font-semibold text-[#111827]', netCountStr));
+        titleStack.appendChild(titleTopLine);
+
+        if (wallet.createdVia === 'API' && wallet.apiKeyId) {
+          titleStack.appendChild(el('div', 'mt-0.5 font-mono text-[11px] text-[#6B7280]', 'Service Key: ' + wallet.apiKeyId));
+        }
+
+        leftCluster.appendChild(titleStack);
+        headerRow.appendChild(leftCluster);
+
+        // Right Action: "+ Add Network" inline button
+        const rightCluster = el('div', 'flex items-center gap-2 pl-7 sm:pl-0');
+        rightCluster.addEventListener('click', e => e.stopPropagation());
+
+        const addNetBtn = el('button', 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F5F7] hover:bg-[#111827] text-[#111827] hover:text-white text-[12px] font-semibold transition cursor-pointer');
+        const plusSvg = document.createElementNS(svgNS, 'svg');
+        plusSvg.setAttribute('class', 'w-3.5 h-3.5');
+        plusSvg.setAttribute('viewBox', '0 0 24 24');
+        plusSvg.setAttribute('fill', 'none');
+        plusSvg.setAttribute('stroke', 'currentColor');
+        plusSvg.setAttribute('stroke-width', '2.3');
+        const l1 = document.createElementNS(svgNS, 'line');
+        l1.setAttribute('x1', '12'); l1.setAttribute('y1', '5'); l1.setAttribute('x2', '12'); l1.setAttribute('y2', '19');
+        const l2 = document.createElementNS(svgNS, 'line');
+        l2.setAttribute('x1', '5'); l2.setAttribute('y1', '12'); l2.setAttribute('x2', '19'); l2.setAttribute('y2', '12');
+        plusSvg.appendChild(l1);
+        plusSvg.appendChild(l2);
+        addNetBtn.appendChild(plusSvg);
+        addNetBtn.appendChild(el('span', '', 'Add Network'));
+        addNetBtn.addEventListener('click', () => openWhitelistModal(wallet.id));
+        rightCluster.appendChild(addNetBtn);
+
+        headerRow.appendChild(rightCluster);
+        sectionBlock.appendChild(headerRow);
+
+        // Nested Network Rows (when expanded)
+        if (wallet.expanded) {
+          const nestedWrap = el('div', 'mt-3.5 pl-4 sm:pl-7 border-l border-[#EFEFEF] ml-2 divide-y divide-[#EFEFEF]');
+
+          matchingNetworks.forEach(netItem => {
+            const meta = NETWORK_META[netItem.network] || { dot: 'bg-[#111827]', short: 'All Network Assets' };
+            const row = el('div', 'py-3 px-3 rounded-xl hover:bg-[#F9FAFB] transition flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer');
+            row.addEventListener('click', () => openDetailsModal(wallet.id, netItem.id));
+
+            // Network Badge + Supported Asset Note
+            const netCol = el('div', 'flex items-center gap-3 min-w-[230px]');
+            const netBadge = el('span', 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4F5F7] text-[12.5px] font-semibold text-[#111827]');
+            netBadge.appendChild(el('span', 'w-2 h-2 rounded-full ' + meta.dot));
+            netBadge.appendChild(el('span', '', netItem.network));
+            netCol.appendChild(netBadge);
+            netCol.appendChild(el('span', 'text-[12px] text-[#6B7280]', meta.short));
+            row.appendChild(netCol);
+
+            // Truncated Monospace Destination Address + Copy Button
+            const addrCol = el('div', 'flex items-center gap-2 flex-1');
+            addrCol.addEventListener('click', e => e.stopPropagation());
+            const addrPill = el('button', 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4F5F7] hover:bg-[#EAECEF] font-mono text-[12px] text-[#111827] transition cursor-pointer');
+            addrPill.title = netItem.address;
+            addrPill.appendChild(el('span', '', truncateAddr(netItem.address)));
+            addrPill.appendChild(createCopyIconSvg());
+            addrPill.addEventListener('click', () => copyToClipboard(netItem.address, netItem.network + ' address copied'));
+            addrCol.appendChild(addrPill);
+            row.appendChild(addrCol);
+
+            // Tag / Memo Pill + Inspect Hint
+            const rightMeta = el('div', 'flex items-center justify-between md:justify-end gap-3');
+            if (netItem.memo) {
+              rightMeta.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[11px] font-semibold text-[#111827]', 'Memo: ' + netItem.memo));
+            } else {
+              rightMeta.appendChild(el('span', 'text-[11.5px] text-[#9CA3AF]', 'No tag required'));
+            }
+            rightMeta.appendChild(el('span', 'text-[12px] font-semibold text-[#6B7280] hover:text-[#111827]', 'Details'));
+            row.appendChild(rightMeta);
+
+            nestedWrap.appendChild(row);
+          });
+
+          sectionBlock.appendChild(nestedWrap);
+        }
+
+        directory.appendChild(sectionBlock);
+      });
+
+      if (visibleContainers === 0) {
+        const empty = el('div', 'py-16 text-center');
+        empty.appendChild(el('p', 'text-[14.5px] font-semibold text-[#111827]', 'No whitelisted addresses match your filters'));
+        empty.appendChild(el('p', 'text-[12.5px] text-[#6B7280] mt-1', 'Try clearing your search query or switching tabs.'));
+        directory.appendChild(empty);
+      }
+    }
+
+    // --- Modal 1: Whitelist Address / Add Network ---
+    function renderContainerIconPicker() {
+      const grid = document.getElementById('containerIconPickerGrid');
+      if (!grid) return;
+      grid.replaceChildren();
+
+      CONTAINER_ICONS.forEach(item => {
+        const isSelected = formSelectedIcon === item.id;
+        const btn = el('button', isSelected
+          ? 'w-9 h-9 rounded-full bg-[#111827] text-white ring-2 ring-[#111827] ring-offset-2 flex items-center justify-center transition cursor-pointer'
+          : 'w-9 h-9 rounded-full bg-[#F4F5F7] text-[#374151] hover:bg-[#E5E7EB] flex items-center justify-center transition cursor-pointer'
+        );
+        btn.type = 'button';
+        btn.title = item.label;
+        btn.appendChild(createContainerGlyphSvg(item.id, 'w-4 h-4'));
+        btn.addEventListener('click', () => {
+          formSelectedIcon = item.id;
+          document.getElementById('selectedIconLabel').textContent = item.label;
+          renderContainerIconPicker();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function setFormCreationSource(source) {
+      formCreationSource = source;
+      document.querySelectorAll('.source-pill').forEach(btn => {
+        const active = btn.getAttribute('data-source') === source;
+        btn.className = active
+          ? 'source-pill py-1.5 rounded-full text-[12px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer'
+          : 'source-pill py-1.5 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+      });
+      const apiWrap = document.getElementById('apiKeyInputWrap');
+      if (source === 'API') {
+        apiWrap.classList.remove('hidden');
+        formSelectedIcon = 'api';
+        document.getElementById('selectedIconLabel').textContent = 'API Webhook';
+        renderContainerIconPicker();
+      } else {
+        apiWrap.classList.add('hidden');
+      }
+    }
+
+    function setFormWalletType(wType) {
+      formWalletType = wType;
+      document.querySelectorAll('.wtype-pill').forEach(btn => {
+        const active = btn.getAttribute('data-wtype') === wType;
+        btn.className = active
+          ? 'wtype-pill py-1.5 rounded-full text-[12px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer'
+          : 'wtype-pill py-1.5 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+      });
+      if (formCreationSource !== 'API') {
+        formSelectedIcon = wType === 'Internal Wallet' ? 'shield' : (wType === 'Contract' ? 'code' : 'external');
+        const found = CONTAINER_ICONS.find(i => i.id === formSelectedIcon);
+        document.getElementById('selectedIconLabel').textContent = found ? found.label : 'Outbound Arrow';
+        renderContainerIconPicker();
+      }
+    }
+
+    function updateNetworkHint() {
+      const net = document.getElementById('formNetworkSelect').value;
+      const meta = NETWORK_META[net];
+      document.getElementById('formNetworkSupportHint').textContent = meta ? meta.hint : '';
+    }
+
+    function fillSampleAddressForNetwork() {
+      const net = document.getElementById('formNetworkSelect').value;
+      document.getElementById('formAddressInput').value = SAMPLE_ADDRESSES[net] || SAMPLE_ADDRESSES['Ethereum'];
+    }
+
+    function toggleTravelRuleFields() {
+      const fields = document.getElementById('travelRuleFields');
+      const chev = document.getElementById('travelRuleChevron');
+      const isHidden = fields.classList.contains('hidden');
+      if (isHidden) {
+        fields.classList.remove('hidden');
+        chev.classList.add('rotate-180');
+      } else {
+        fields.classList.add('hidden');
+        chev.classList.remove('rotate-180');
+      }
+    }
+
+    function openWhitelistModal(existingContainerId) {
+      targetExistingContainerId = existingContainerId || null;
+
+      const lockBanner = document.getElementById('existingContainerLockBanner');
+      const sourceGroup = document.getElementById('creationSourceFieldGroup');
+      const typeGroup = document.getElementById('walletTypeFieldGroup');
+      const titleGroup = document.getElementById('walletTitleFieldGroup');
+      const travelSection = document.getElementById('travelRuleSection');
+      const modalTitle = document.getElementById('whitelistModalTitle');
+      const modalSub = document.getElementById('whitelistModalSubtitle');
+
+      document.getElementById('formAddressInput').value = '';
+      document.getElementById('formMemoInput').value = '';
+      document.getElementById('formBeneficiaryInput').value = '';
+      document.getElementById('formVaspInput').value = '';
+      document.getElementById('formCountryInput').value = '';
+      document.getElementById('travelRuleFields').classList.add('hidden');
+      document.getElementById('travelRuleChevron').classList.remove('rotate-180');
+
+      if (targetExistingContainerId) {
+        const container = walletContainers.find(w => w.id === targetExistingContainerId);
+        if (!container) return;
+
+        modalTitle.textContent = 'Add Network Address';
+        modalSub.textContent = 'Bind an additional blockchain network address to this container';
+        document.getElementById('lockedContainerNameDisplay').textContent = container.title;
+        document.getElementById('lockedContainerTypeDisplay').textContent = container.type;
+        const iconPreview = document.getElementById('lockedContainerIconPreview');
+        iconPreview.replaceChildren();
+        iconPreview.appendChild(createContainerGlyphSvg(container.icon || 'external', 'w-4 h-4 text-[#374151]'));
+
+        lockBanner.classList.remove('hidden');
+        sourceGroup.classList.add('hidden');
+        typeGroup.classList.add('hidden');
+        titleGroup.classList.add('hidden');
+        travelSection.classList.add('hidden');
+
+        const usedNets = new Set(container.networks.map(n => n.network));
+        const availableNet = Object.keys(NETWORK_META).find(n => !usedNets.has(n)) || 'Ethereum';
+        document.getElementById('formNetworkSelect').value = availableNet;
+      } else {
+        modalTitle.textContent = 'Whitelist Address';
+        modalSub.textContent = 'Applies globally across all workspace vaults on the selected network';
+        document.getElementById('formWalletTitleInput').value = '';
+
+        lockBanner.classList.add('hidden');
+        sourceGroup.classList.remove('hidden');
+        typeGroup.classList.remove('hidden');
+        titleGroup.classList.remove('hidden');
+        travelSection.classList.remove('hidden');
+
+        const defaultType = (activeTab === 'ALL' || activeTab === 'API') ? 'External Wallet' : activeTab;
+        setFormCreationSource(activeTab === 'API' ? 'API' : 'UI');
+        setFormWalletType(defaultType);
+        document.getElementById('formNetworkSelect').value = 'Ethereum';
+      }
+
+      updateNetworkHint();
+      const modal = document.getElementById('whitelistModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWhitelistModal() {
+      const modal = document.getElementById('whitelistModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveWhitelist(e) {
+      e.preventDefault();
+      const network = document.getElementById('formNetworkSelect').value;
+      const address = (document.getElementById('formAddressInput').value || '').trim();
+      const memo = (document.getElementById('formMemoInput').value || '').trim();
+
+      if (!address) {
+        showToast('Please enter a valid destination address');
+        return;
+      }
+
+      const newNetworkEntry = {
+        id: 'net-' + Date.now(),
+        network,
+        address,
+        memo,
+        addedDate: '17 Nov 2026'
+      };
+
+      if (targetExistingContainerId) {
+        const container = walletContainers.find(w => w.id === targetExistingContainerId);
+        if (!container) return;
+        container.networks.push(newNetworkEntry);
+        container.expanded = true;
+        closeWhitelistModal();
+        renderDirectory();
+        showToast('Added ' + network + ' address to ' + container.title);
+      } else {
+        const title = (document.getElementById('formWalletTitleInput').value || '').trim();
+        if (!title) {
+          showToast('Please enter a Wallet Title');
+          return;
+        }
+        const beneficiary = (document.getElementById('formBeneficiaryInput').value || '').trim();
+        const vasp = (document.getElementById('formVaspInput').value || '').trim();
+        const country = (document.getElementById('formCountryInput').value || '').trim();
+
+        const newContainer = {
+          id: 'wlt-' + Date.now(),
+          title,
+          type: formWalletType,
+          icon: formSelectedIcon,
+          createdVia: formCreationSource,
+          apiKeyId: formCreationSource === 'API' ? ((document.getElementById('formApiKeyInput').value || '').trim() || 'prod-treasury-bot') : '',
+          beneficiary,
+          vasp,
+          country,
+          expanded: true,
+          networks: [newNetworkEntry]
+        };
+
+        walletContainers.unshift(newContainer);
+        closeWhitelistModal();
+        renderDirectory();
+        showToast('Whitelisted "' + title + '" (' + network + ') across all vaults');
+      }
+    }
+
+    // --- Modal 2: Whitelisted Address Details ---
+    function hideInlineRemoveConfirm() {
+      document.getElementById('inlineRemoveConfirmBox').classList.add('hidden');
+    }
+
+    function showInlineRemoveConfirm() {
+      document.getElementById('inlineRemoveConfirmBox').classList.remove('hidden');
+    }
+
+    function confirmRemoveDetailAddress() {
+      const wIdx = walletContainers.findIndex(w => w.id === activeDetailWalletId);
+      if (wIdx === -1) return;
+      const wallet = walletContainers[wIdx];
+      const nIdx = wallet.networks.findIndex(n => n.id === activeDetailNetworkId);
+      if (nIdx === -1) return;
+
+      const removedNetName = wallet.networks[nIdx].network;
+      wallet.networks.splice(nIdx, 1);
+
+      if (wallet.networks.length === 0) {
+        walletContainers.splice(wIdx, 1);
+      }
+
+      closeDetailsModal();
+      renderDirectory();
+      showToast('Removed ' + removedNetName + ' address from ' + wallet.title);
+    }
+
+    function openDetailsModal(walletId, networkId) {
+      const wallet = walletContainers.find(w => w.id === walletId);
+      if (!wallet || wallet.networks.length === 0) return;
+
+      const netEntry = wallet.networks.find(n => n.id === networkId) || wallet.networks[0];
+      activeDetailWalletId = wallet.id;
+      activeDetailNetworkId = netEntry.id;
+
+      hideInlineRemoveConfirm();
+
+      const headerIconBox = document.getElementById('detailHeaderIconBox');
+      headerIconBox.replaceChildren();
+      headerIconBox.appendChild(createContainerGlyphSvg(wallet.icon || 'external', 'w-5 h-5 text-[#374151]'));
+
+      document.getElementById('detailWalletTypePill').textContent = wallet.type;
+      const meta = NETWORK_META[netEntry.network] || { dot: 'bg-[#111827]', short: 'All Network Assets' };
+      document.getElementById('detailNetworkDot').className = 'w-1.5 h-1.5 rounded-full ' + meta.dot;
+      document.getElementById('detailNetworkPillText').textContent = netEntry.network;
+
+      const sourceBadge = document.getElementById('detailSourceBadge');
+      if (wallet.createdVia === 'API') {
+        sourceBadge.textContent = 'REST API • ' + (wallet.apiKeyId || 'prod-api');
+        sourceBadge.className = 'px-2.5 py-0.5 rounded-full bg-[#111827] text-white font-mono text-[11px] font-semibold';
+        document.getElementById('detailCreationSourceFull').textContent = 'REST API (' + (wallet.apiKeyId || 'prod-api') + ')';
+      } else {
+        sourceBadge.textContent = 'Console UI';
+        sourceBadge.className = 'px-2.5 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[11px] font-semibold text-[#374151]';
+        document.getElementById('detailCreationSourceFull').textContent = 'Console UI (Manual)';
+      }
+
+      document.getElementById('detailContainerTitle').textContent = wallet.title;
+      document.getElementById('detailFullAddress').textContent = netEntry.address;
+      document.getElementById('detailAssetCoverage').textContent = meta.short;
+
+      const identiconBox = document.getElementById('detailIdenticonBox');
+      identiconBox.replaceChildren();
+      identiconBox.appendChild(createAddressIdenticonSvg(netEntry.address));
+
+      document.getElementById('detailCopyAddressBtn').onclick = () => copyToClipboard(netEntry.address, netEntry.network + ' address copied');
+
+      const memoEl = document.getElementById('detailMemoValue');
+      const copyMemoBtn = document.getElementById('detailCopyMemoBtn');
+      if (netEntry.memo) {
+        memoEl.textContent = netEntry.memo;
+        memoEl.className = 'px-3.5 py-2.5 rounded-2xl bg-[#F4F5F7] font-mono text-[12.5px] font-semibold text-[#111827]';
+        copyMemoBtn.classList.remove('hidden');
+        copyMemoBtn.onclick = () => copyToClipboard(netEntry.memo, 'Memo copied');
+      } else {
+        memoEl.textContent = 'No tag required';
+        memoEl.className = 'px-3.5 py-2.5 rounded-2xl bg-[#F4F5F7] font-mono text-[12px] text-[#9CA3AF]';
+        copyMemoBtn.classList.add('hidden');
+      }
+
+      document.getElementById('detailBeneficiary').textContent = wallet.beneficiary || '—';
+      document.getElementById('detailVasp').textContent = wallet.vasp || '—';
+      document.getElementById('detailCountry').textContent = wallet.country || '—';
+      document.getElementById('detailAddedDate').textContent = netEntry.addedDate || '17 Nov 2026';
+
+      document.getElementById('detailAddAnotherNetBtn').onclick = () => {
+        closeDetailsModal();
+        openWhitelistModal(wallet.id);
+      };
+
+      const modal = document.getElementById('detailsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailsModal() {
+      const modal = document.getElementById('detailsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeWhitelistModal();
+        closeDetailsModal();
+      }
+    });
+
+    // Synchronous initial render
+    renderDirectory();
+  </script>
+</body>
+</html>

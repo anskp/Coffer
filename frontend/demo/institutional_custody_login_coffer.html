@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Coffer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#07090E',
+            ink: '#0B0E14',
+            inkMuted: '#646A75',
+            borderHairline: '#EFEFEF',
+            pillBg: '#F4F5F7',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      margin: 0;
+      background-color: #FFFFFF;
+      color: #0B0E14;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .obsidian-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: center center;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full bg-white text-[#0B0E14] overflow-x-hidden">
+
+  <div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- =================================================================== -->
+    <!-- LEFT PANEL: ULTRA-MINIMALIST #FFFFFF SIGN-IN FORM                   -->
+    <!-- =================================================================== -->
+    <section class="lg:col-span-6 xl:col-span-6 flex flex-col justify-between px-6 sm:px-12 lg:px-16 xl:px-20 py-8 sm:py-10 bg-white">
+
+      <!-- Top Brand Lockup (Standalone SVG Logo, No Wrapper Box) -->
+      <header class="flex items-center">
+        <a href="#top" class="inline-flex items-center gap-3 group focus:outline-none">
+          <svg class="w-8 h-8 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Top-Left Periwinkle-Violet Petal (#7378ED) -->
+            <path d="M 36 82 L 82 36 C 88 30 94 34 94 42 C 94 72 72 94 42 94 C 34 94 30 88 36 82 Z" fill="#7378ED" />
+            <!-- Top-Right Magenta Petal (#DF5CEB) -->
+            <path d="M 118 36 L 164 82 C 170 88 166 94 158 94 C 128 94 106 72 106 42 C 106 34 112 30 118 36 Z" fill="#DF5CEB" />
+            <!-- Bottom-Left Warm Yellow Petal (#F4DC3B) -->
+            <path d="M 82 164 L 36 118 C 30 112 34 106 42 106 C 72 106 94 128 94 158 C 94 166 88 170 82 164 Z" fill="#F4DC3B" />
+            <!-- Bottom-Right Mint Green Petal (#5FE496) -->
+            <path d="M 164 118 L 118 164 C 112 170 106 166 106 158 C 106 128 128 106 158 106 C 166 106 170 112 164 118 Z" fill="#5FE496" />
+            <!-- Central Core -->
+            <circle cx="100" cy="100" r="22" fill="#0B0E14" />
+            <!-- 4 Cardinal Outer Dots -->
+            <circle cx="100" cy="24" r="9" fill="#0B0E14" />
+            <circle cx="176" cy="100" r="9" fill="#0B0E14" />
+            <circle cx="100" cy="176" r="9" fill="#0B0E14" />
+            <circle cx="24" cy="100" r="9" fill="#0B0E14" />
+          </svg>
+          <span class="text-[21px] font-bold tracking-[-0.03em] text-[#0B0E14]">coffer</span>
+        </a>
+      </header>
+
+      <!-- Centered Minimal Form Container -->
+      <div class="w-full max-w-[380px] mx-auto my-12">
+
+        <!-- STEP 1: EMAIL & PASSWORD SIGN IN -->
+        <div id="signInView">
+          <div class="mb-8">
+            <h1 class="text-[28px] font-semibold tracking-[-0.025em] text-[#0B0E14]">Welcome back</h1>
+            <p class="text-[14px] text-[#646A75] mt-1.5">
+              Sign in to your custody workspace.
+            </p>
+          </div>
+
+          <!-- Inline Error Feedback -->
+          <div id="formErrorBanner" class="hidden mb-5 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[12.5px] flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="formErrorText">Please enter a valid email and password.</span>
+          </div>
+
+          <form id="loginForm" class="space-y-4" novalidate>
+            <!-- Email -->
+            <div>
+              <label for="emailInput" class="block text-[13px] font-medium text-[#0B0E14] mb-1.5">Email</label>
+              <input
+                id="emailInput"
+                type="email"
+                autocomplete="email"
+                placeholder="name@company.com"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EFEFEF] focus:border-[#0B0E14] text-[14px] text-[#0B0E14] placeholder-[#9CA3AF] outline-none transition-colors"
+              />
+            </div>
+
+            <!-- Password -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="passwordInput" class="block text-[13px] font-medium text-[#0B0E14]">Password</label>
+                <button
+                  id="forgotPasswordBtn"
+                  type="button"
+                  class="text-[12.5px] font-medium text-[#646A75] hover:text-[#0B0E14] transition-colors cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div class="relative">
+                <input
+                  id="passwordInput"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  required
+                  class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-white border border-[#EFEFEF] focus:border-[#0B0E14] text-[14px] text-[#0B0E14] placeholder-[#9CA3AF] outline-none transition-colors"
+                />
+                <button
+                  id="togglePasswordBtn"
+                  type="button"
+                  aria-label="Toggle password visibility"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#646A75] hover:text-[#0B0E14] hover:bg-[#F4F5F7] transition-colors cursor-pointer"
+                >
+                  <svg id="eyeOpenSvg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg id="eyeOffSvg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary Sign In CTA -->
+            <div class="pt-2">
+              <button
+                id="signInSubmitBtn"
+                type="submit"
+                class="w-full py-2.5 px-4 rounded-full bg-[#0B0E14] hover:bg-[#1E232E] text-white text-[14px] font-medium transition-colors cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span id="signInBtnLabel">Sign In</span>
+                <svg id="signInSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+
+          <!-- Need Access Prompt -->
+          <div class="mt-7 pt-6 border-t border-[#EFEFEF] text-center">
+            <p class="text-[13px] text-[#646A75]">
+              Need access?
+              <button
+                id="requestAccessBtn"
+                type="button"
+                class="ml-1 font-semibold text-[#0B0E14] hover:underline underline-offset-4 cursor-pointer"
+              >
+                Request workspace access
+              </button>
+            </p>
+          </div>
+        </div>
+
+        <!-- STEP 2: CLEAN SIGNED-IN HANDOFF STATE -->
+        <div id="signedInView" class="hidden">
+          <div class="p-6 rounded-2xl bg-white border border-[#EFEFEF] space-y-5">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <div>
+                <h2 class="text-[18px] font-semibold text-[#0B0E14]">Signed in to Coffer</h2>
+                <p id="signedInEmailText" class="text-[12.5px] text-[#646A75] mt-0.5">name@company.com</p>
+              </div>
+            </div>
+
+            <p class="text-[13px] text-[#646A75] leading-relaxed">
+              Your credentials have been verified. Your custody workspace is ready.
+            </p>
+
+            <div class="flex items-center gap-2.5 pt-1">
+              <button
+                id="openWorkspaceBtn"
+                type="button"
+                class="flex-1 py-2.5 px-4 rounded-full bg-[#0B0E14] hover:bg-[#1E232E] text-white text-[13px] font-medium transition-colors cursor-pointer"
+              >
+                Open Workspace
+              </button>
+              <button
+                id="signOutBtn"
+                type="button"
+                class="py-2.5 px-4 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#0B0E14] text-[13px] font-medium transition-colors cursor-pointer"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Minimal Bottom Footer -->
+      <footer class="flex items-center justify-between text-[12px] text-[#646A75]">
+        <span>© 2026 Coffer Inc.</span>
+        <div class="flex items-center gap-4">
+          <a href="#privacy" onclick="event.preventDefault()" class="hover:text-[#0B0E14] transition-colors">Privacy</a>
+          <a href="#terms" onclick="event.preventDefault()" class="hover:text-[#0B0E14] transition-colors">Terms</a>
+        </div>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT PANEL: PURE OBSIDIAN #07090E ATMOSPHERIC BRAND CANVAS         -->
+    <!-- =================================================================== -->
+    <aside class="hidden lg:flex lg:col-span-6 xl:col-span-6 bg-[#07090E] text-white relative overflow-hidden flex-col items-center justify-center p-14">
+
+      <!-- Subtle 40px Architectural Grid Pattern with Radial Vignette Fade -->
+      <div
+        class="pointer-events-none absolute inset-0 obsidian-grid-bg"
+        style="-webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 88%); mask-image: radial-gradient(circle at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 55%, transparent 88%);"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Subtle Ambient Glow Behind Logo -->
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+        <div class="w-[340px] h-[340px] rounded-full bg-[#7378ED]/12 blur-[110px] -translate-x-10 -translate-y-10"></div>
+        <div class="w-[340px] h-[340px] rounded-full bg-[#DF5CEB]/10 blur-[110px] translate-x-10 -translate-y-10"></div>
+        <div class="w-[340px] h-[340px] rounded-full bg-[#5FE496]/10 blur-[110px] translate-x-10 translate-y-10"></div>
+      </div>
+
+      <!-- Centerpiece: Static Coffer 4-Petal SVG Emblem (No Box/Div Wrapper) -->
+      <div class="relative z-10 flex flex-col items-center text-center max-w-md">
+        <svg class="w-44 h-44 xl:w-48 xl:h-48 mb-10" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coffer Brand Emblem">
+          <!-- Top-Left Periwinkle-Violet Petal (#7378ED) -->
+          <path d="M 36 82 L 82 36 C 88 30 94 34 94 42 C 94 72 72 94 42 94 C 34 94 30 88 36 82 Z" fill="#7378ED" />
+          <!-- Top-Right Magenta Petal (#DF5CEB) -->
+          <path d="M 118 36 L 164 82 C 170 88 166 94 158 94 C 128 94 106 72 106 42 C 106 34 112 30 118 36 Z" fill="#DF5CEB" />
+          <!-- Bottom-Left Warm Yellow Petal (#F4DC3B) -->
+          <path d="M 82 164 L 36 118 C 30 112 34 106 42 106 C 72 106 94 128 94 158 C 94 166 88 170 82 164 Z" fill="#F4DC3B" />
+          <!-- Bottom-Right Mint Green Petal (#5FE496) -->
+          <path d="M 164 118 L 118 164 C 112 170 106 166 106 158 C 106 128 128 106 158 106 C 166 106 170 112 164 118 Z" fill="#5FE496" />
+          <!-- Central White Core -->
+          <circle cx="100" cy="100" r="22" fill="#FFFFFF" />
+          <!-- 4 Cardinal Outer White Dots -->
+          <circle cx="100" cy="24" r="9" fill="#FFFFFF" />
+          <circle cx="176" cy="100" r="9" fill="#FFFFFF" />
+          <circle cx="100" cy="176" r="9" fill="#FFFFFF" />
+          <circle cx="24" cy="100" r="9" fill="#FFFFFF" />
+        </svg>
+
+        <h2 class="text-[24px] xl:text-[26px] font-semibold tracking-[-0.025em] text-white">
+          Institutional digital asset custody.
+        </h2>
+        <p class="text-[14px] text-white/55 mt-2.5 leading-relaxed">
+          Unified vaults, multi-chain treasury, and programmable governance.
+        </p>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CENTERED POPUP MODAL (FORGOT PASSWORD & REQUEST WORKSPACE ACCESS)     -->
+  <!-- ===================================================================== -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white border border-[#EFEFEF] rounded-2xl w-full max-w-[440px] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#EFEFEF]">
+        <h3 id="modalTitle" class="text-[16px] font-semibold text-[#0B0E14]">Modal Title</h3>
+        <button id="modalCloseBtn" type="button" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] flex items-center justify-center text-[#646A75] hover:text-[#0B0E14] transition-colors cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="px-6 py-5 text-[13.5px] text-[#0B0E14] space-y-4"></div>
+      <div id="modalFooter" class="px-6 py-4 border-t border-[#EFEFEF] bg-[#F8F9FA] flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0B0E14] text-white text-[12.5px] font-medium shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-[#5FE496]"></span>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const banner = document.getElementById('toastBanner');
+        const label = document.getElementById('toastMessage');
+        label.textContent = msg;
+        banner.classList.remove('hidden');
+        banner.classList.add('inline-flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.add('hidden');
+          banner.classList.remove('inline-flex');
+        }, 2800);
+      }
+
+      // Password Visibility Toggle
+      const passwordInput = document.getElementById('passwordInput');
+      const eyeOpenSvg = document.getElementById('eyeOpenSvg');
+      const eyeOffSvg = document.getElementById('eyeOffSvg');
+
+      document.getElementById('togglePasswordBtn').addEventListener('click', function () {
+        const hidden = passwordInput.type === 'password';
+        passwordInput.type = hidden ? 'text' : 'password';
+        if (hidden) {
+          eyeOpenSvg.classList.add('hidden');
+          eyeOffSvg.classList.remove('hidden');
+        } else {
+          eyeOpenSvg.classList.remove('hidden');
+          eyeOffSvg.classList.add('hidden');
+        }
+      });
+
+      // Sign In Form Submission
+      const emailInput = document.getElementById('emailInput');
+      const formErrorBanner = document.getElementById('formErrorBanner');
+      const formErrorText = document.getElementById('formErrorText');
+      const signInBtnLabel = document.getElementById('signInBtnLabel');
+      const signInSpinner = document.getElementById('signInSpinner');
+      const signInSubmitBtn = document.getElementById('signInSubmitBtn');
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const emailVal = emailInput.value.trim();
+        const passVal = passwordInput.value.trim();
+
+        if (!emailVal || emailVal.indexOf('@') === -1) {
+          formErrorText.textContent = 'Please enter a valid work email address.';
+          formErrorBanner.classList.remove('hidden');
+          emailInput.focus();
+          return;
+        }
+        if (!passVal) {
+          formErrorText.textContent = 'Please enter your password.';
+          formErrorBanner.classList.remove('hidden');
+          passwordInput.focus();
+          return;
+        }
+
+        formErrorBanner.classList.add('hidden');
+        signInSubmitBtn.disabled = true;
+        signInBtnLabel.textContent = 'Signing in...';
+        signInSpinner.classList.remove('hidden');
+
+        setTimeout(function () {
+          signInSubmitBtn.disabled = false;
+          signInBtnLabel.textContent = 'Sign In';
+          signInSpinner.classList.add('hidden');
+
+          document.getElementById('signedInEmailText').textContent = emailVal;
+          document.getElementById('signInView').classList.add('hidden');
+          document.getElementById('signedInView').classList.remove('hidden');
+          showToast('Signed in successfully');
+        }, 500);
+      });
+
+      document.getElementById('openWorkspaceBtn').addEventListener('click', function () {
+        showToast('Launching Coffer Custody Workspace...');
+      });
+
+      document.getElementById('signOutBtn').addEventListener('click', function () {
+        passwordInput.value = '';
+        document.getElementById('signedInView').classList.add('hidden');
+        document.getElementById('signInView').classList.remove('hidden');
+        showToast('Signed out');
+      });
+
+      // Modal Helpers
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalFooter = document.getElementById('modalFooter');
+
+      function openModal(title, bodyNodes, footerNodes) {
+        modalTitle.textContent = title;
+        clearNode(modalBody);
+        clearNode(modalFooter);
+        bodyNodes.forEach(function (n) { modalBody.appendChild(n); });
+        footerNodes.forEach(function (n) { modalFooter.appendChild(n); });
+        modalBackdrop.classList.remove('hidden');
+        modalBackdrop.classList.add('flex');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+        modalBackdrop.classList.remove('flex');
+      }
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      // Forgot Password Modal
+      document.getElementById('forgotPasswordBtn').addEventListener('click', function () {
+        const desc = el('p', 'text-[13px] text-[#646A75] leading-relaxed', 'Enter your account email address and we will send you instructions to reset your password.');
+
+        const fieldWrap = el('div');
+        fieldWrap.appendChild(el('label', 'block text-[12.5px] font-medium text-[#0B0E14] mb-1.5', 'Email'));
+        const resetEmailInput = el('input', 'w-full px-3.5 py-2.5 rounded-xl border border-[#EFEFEF] focus:border-[#0B0E14] text-[13.5px] outline-none');
+        resetEmailInput.type = 'email';
+        resetEmailInput.placeholder = 'name@company.com';
+        resetEmailInput.value = emailInput.value.trim();
+        fieldWrap.appendChild(resetEmailInput);
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#EFEFEF] bg-white text-[13px] font-medium text-[#0B0E14] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeModal);
+
+        const sendBtn = el('button', 'px-4 py-2 rounded-full bg-[#0B0E14] hover:bg-[#1E232E] text-white text-[13px] font-medium cursor-pointer', 'Send Reset Link');
+        sendBtn.type = 'button';
+        sendBtn.addEventListener('click', function () {
+          const val = resetEmailInput.value.trim();
+          if (!val || val.indexOf('@') === -1) {
+            resetEmailInput.focus();
+            showToast('Please enter a valid email address');
+            return;
+          }
+
+          const confirmedText = el('p', 'text-[13px] text-[#0B0E14] leading-relaxed', 'If an account exists for ' + val + ', a password reset link has been dispatched.');
+          const doneBtn = el('button', 'px-4 py-2 rounded-full bg-[#0B0E14] text-white text-[13px] font-medium cursor-pointer', 'Done');
+          doneBtn.type = 'button';
+          doneBtn.addEventListener('click', closeModal);
+
+          openModal('Check your inbox', [confirmedText], [doneBtn]);
+        });
+
+        openModal('Reset password', [desc, fieldWrap], [cancelBtn, sendBtn]);
+      });
+
+      // Need Access / Request Workspace Access Modal
+      document.getElementById('requestAccessBtn').addEventListener('click', function () {
+        const intro = el('p', 'text-[13px] text-[#646A75] leading-relaxed', 'Submit your institutional details to provision a dedicated Coffer custody workspace or join an existing organization.');
+
+        const nameGroup = el('div');
+        nameGroup.appendChild(el('label', 'block text-[12.5px] font-medium text-[#0B0E14] mb-1.5', 'Full Name'));
+        const nameInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#EFEFEF] focus:border-[#0B0E14] text-[13.5px] outline-none');
+        nameInput.type = 'text';
+        nameInput.placeholder = 'Alex Morgan';
+        nameGroup.appendChild(nameInput);
+
+        const workEmailGroup = el('div');
+        workEmailGroup.appendChild(el('label', 'block text-[12.5px] font-medium text-[#0B0E14] mb-1.5', 'Work Email'));
+        const workEmailInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#EFEFEF] focus:border-[#0B0E14] text-[13.5px] outline-none');
+        workEmailInput.type = 'email';
+        workEmailInput.placeholder = 'alex@institution.com';
+        workEmailGroup.appendChild(workEmailInput);
+
+        const orgGroup = el('div');
+        orgGroup.appendChild(el('label', 'block text-[12.5px] font-medium text-[#0B0E14] mb-1.5', 'Organization / Fund'));
+        const orgInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#EFEFEF] focus:border-[#0B0E14] text-[13.5px] outline-none');
+        orgInput.type = 'text';
+        orgInput.placeholder = 'Acme Digital Capital';
+        orgGroup.appendChild(orgInput);
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#EFEFEF] bg-white text-[13px] font-medium text-[#0B0E14] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeModal);
+
+        const submitReqBtn = el('button', 'px-4 py-2 rounded-full bg-[#0B0E14] hover:bg-[#1E232E] text-white text-[13px] font-medium cursor-pointer', 'Submit Request');
+        submitReqBtn.type = 'button';
+        submitReqBtn.addEventListener('click', function () {
+          if (!nameInput.value.trim() || !workEmailInput.value.trim() || workEmailInput.value.indexOf('@') === -1) {
+            showToast('Please enter your name and work email');
+            return;
+          }
+
+          const ack = el('p', 'text-[13px] text-[#0B0E14] leading-relaxed', 'Thank you, ' + nameInput.value.trim() + '. Our institutional onboarding team has received your workspace access request for ' + (orgInput.value.trim() || 'your organization') + ' and will follow up at ' + workEmailInput.value.trim() + '.');
+          const closeAckBtn = el('button', 'px-4 py-2 rounded-full bg-[#0B0E14] text-white text-[13px] font-medium cursor-pointer', 'Done');
+          closeAckBtn.type = 'button';
+          closeAckBtn.addEventListener('click', closeModal);
+
+          openModal('Access request received', [ack], [closeAckBtn]);
+        });
+
+        openModal('Request workspace access', [intro, nameGroup, workEmailGroup, orgGroup], [cancelBtn, submitReqBtn]);
+      });
+    })();
+  </script>
+</body>
+</html>

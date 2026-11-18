@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFTs Portfolio — Institutional Custody</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D1D5DB; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#111827] font-sans antialiased selection:bg-[#111827] selection:text-white">
+
+  <!-- STANDALONE NFTS WORKSPACE (NO SIDEBAR, NO TOP HEADER) -->
+  <main class="max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10">
+
+    <!-- 1. SUMMARY METRICS STRIP (HAIRLINE-SEPARATED HORIZONTAL ROW) -->
+    <section class="pb-7 border-b border-[#EFEFEF] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#EFEFEF]">
+      <!-- Metric 1: Total NFTs Held -->
+      <div class="flex items-center gap-4 md:pr-8">
+        <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[12.5px] font-medium text-[#6B7280]">Total NFTs Held</div>
+          <div class="flex items-baseline gap-2.5 mt-0.5">
+            <span id="metricTotalNfts" class="text-[22px] font-bold tracking-tight text-[#111827]">8 NFTs</span>
+            <span id="metricCollectionsSub" class="text-[12px] font-medium text-[#6B7280]">across 6 collections</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metric 2: Estimated Floor Value -->
+      <div class="flex items-center gap-4 md:px-8">
+        <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="22" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[12.5px] font-medium text-[#6B7280]">Estimated Floor Value</div>
+          <div class="flex items-baseline gap-2.5 mt-0.5">
+            <span id="metricFloorUsd" class="text-[22px] font-bold tracking-tight text-[#111827] font-mono">$442,650.00</span>
+            <span class="text-[11.5px] font-semibold text-[#10B981]">+6.4% 7d</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metric 3: Custody Vaults & Chains -->
+      <div class="flex items-center gap-4 md:pl-8">
+        <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[12.5px] font-medium text-[#6B7280]">Custody Vaults &amp; Chains</div>
+          <div class="flex items-baseline gap-2.5 mt-0.5">
+            <span id="metricVaultsCount" class="text-[22px] font-bold tracking-tight text-[#111827]">3 Vaults</span>
+            <span id="metricChainsSub" class="text-[12px] font-semibold text-[#10B981]">• 4 Chains</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FILTER & VIEW TOOLBAR -->
+    <section class="pt-6 pb-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <!-- Chain Filter Pills -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="setChainFilter('ALL')" data-chain="ALL" class="chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold bg-[#111827] text-white transition cursor-pointer">All Chains</button>
+        <button type="button" onclick="setChainFilter('Ethereum')" data-chain="Ethereum" class="chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Ethereum</button>
+        <button type="button" onclick="setChainFilter('Polygon')" data-chain="Polygon" class="chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Polygon</button>
+        <button type="button" onclick="setChainFilter('Solana')" data-chain="Solana" class="chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Solana</button>
+        <button type="button" onclick="setChainFilter('Base')" data-chain="Base" class="chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Base</button>
+      </div>
+
+      <!-- Search Input, Vault Selector Dropdown & List/Gallery Toggle -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Search Input -->
+        <div class="relative flex-1 sm:flex-initial">
+          <svg class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            id="nftSearchInput"
+            oninput="renderNfts()"
+            placeholder="Search NFT, collection, #ID, contract..."
+            class="w-full sm:w-64 pl-9 pr-3.5 py-1.5 text-[12.5px] bg-[#F4F5F7] rounded-full text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15 transition"
+          />
+        </div>
+
+        <!-- Vault Selector Dropdown -->
+        <div class="relative">
+          <select id="vaultFilterSelect" onchange="renderNfts()" class="appearance-none bg-[#F4F5F7] hover:bg-[#EAECEF] text-[#111827] text-[12.5px] font-medium pl-3.5 pr-8 py-1.5 rounded-full cursor-pointer focus:outline-none transition">
+            <option value="ALL">All Vaults</option>
+            <option value="VLT-8492-AX">Corporate Treasury (VLT-8492-AX)</option>
+            <option value="VLT-3104-CR">Cold Reserve (VLT-3104-CR)</option>
+            <option value="VLT-9920-DL">DeFi &amp; Liquidity (VLT-9920-DL)</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-[#6B7280] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </div>
+
+        <!-- List / Gallery View Toggle -->
+        <div class="inline-flex items-center p-1 rounded-full bg-[#F4F5F7]">
+          <button type="button" id="viewListBtn" onclick="setViewMode('list')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer" title="List View">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span>List</span>
+          </button>
+          <button type="button" id="viewGalleryBtn" onclick="setViewMode('gallery')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer" title="Gallery View">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Gallery</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3A. LIST VIEW DIRECTORY (CARD-FREE HAIRLINE-SEPARATED TABLE) -->
+    <section id="nftListSection" class="border-t border-[#EFEFEF] overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[860px]">
+        <thead>
+          <tr class="border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+            <th class="py-3.5 pr-4">Asset &amp; Collection</th>
+            <th class="py-3.5 px-3">Vault Account</th>
+            <th class="py-3.5 px-3">Chain</th>
+            <th class="py-3.5 px-3">Contract &amp; Owner Address</th>
+            <th class="py-3.5 px-3 text-right">Floor Value</th>
+            <th class="py-3.5 pl-3 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody id="nftTableBody" class="divide-y divide-[#EFEFEF] text-[13.5px]">
+          <!-- Populated synchronously via safe DOM builders -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3B. GALLERY VIEW DIRECTORY (HAIRLINE-SEPARATED MINIMALIST GRID) -->
+    <section id="nftGallerySection" class="hidden pt-4 border-t border-[#EFEFEF]">
+      <div id="nftGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Populated synchronously via safe DOM builders -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 4. SLIDE-OVER DRAWER: NFT DETAILS & PROVENANCE                        -->
+  <!-- ===================================================================== -->
+  <div id="nftDrawerBackdrop" onclick="closeNftDrawer()" class="fixed inset-0 z-40 bg-black/25 backdrop-blur-xs hidden"></div>
+  <aside id="nftDetailDrawer" class="fixed top-0 right-0 z-50 h-screen w-full max-w-[460px] bg-white border-l border-[#EFEFEF] shadow-2xl flex flex-col justify-between translate-x-full transition-transform duration-250 ease-out">
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 border-b border-[#EFEFEF] flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span id="drawerStandardBadge" class="px-2.5 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[11px] font-semibold text-[#111827]">ERC-721</span>
+        <span id="drawerCollectionLabel" class="text-[12.5px] font-medium text-[#6B7280]">CryptoPunks</span>
+      </div>
+      <button type="button" onclick="closeNftDrawer()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer" aria-label="Close Details">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Drawer Body -->
+    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+      <!-- Large Bespoke SVG Artwork + Title & Floor Value -->
+      <div>
+        <div id="drawerArtworkContainer" class="w-full h-52 rounded-2xl overflow-hidden border border-[#EFEFEF] bg-[#F9FAFB] flex items-center justify-center"></div>
+        <div class="mt-4 flex items-start justify-between gap-4">
+          <div>
+            <h2 id="drawerNftName" class="text-[19px] font-bold tracking-tight text-[#111827]">CryptoPunk #4821</h2>
+            <p id="drawerSubCollection" class="text-[12.5px] text-[#6B7280] mt-0.5">CryptoPunks • Token ID #4821</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] font-medium text-[#6B7280]">Est. Floor Value</div>
+            <div id="drawerFloorUsd" class="text-[18px] font-bold font-mono text-[#111827]">$158,400.00</div>
+            <div id="drawerFloorNative" class="text-[12px] font-mono text-[#6B7280]">48.50 ETH</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custody Metadata Section -->
+      <div class="space-y-3 pt-4 border-t border-[#EFEFEF] text-[13px]">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">Custody &amp; Contract Metadata</div>
+
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[#6B7280]">Vault Account</span>
+          <div class="flex items-center gap-2">
+            <span id="drawerVaultName" class="font-semibold text-[#111827]">Corporate Treasury</span>
+            <button type="button" id="drawerCopyVaultBtn" class="px-2.5 py-0.5 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] font-mono text-[11px] text-[#374151] inline-flex items-center gap-1 cursor-pointer transition">
+              <span id="drawerVaultId">VLT-8492-AX</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[#6B7280]">Blockchain Network</span>
+          <span id="drawerChainBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4F5F7] font-medium text-[#111827] text-[12px]">Ethereum</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[#6B7280]">Token ID</span>
+          <span id="drawerTokenId" class="font-mono font-semibold text-[#111827]">#4821</span>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[#6B7280] text-[12px]">Contract Address</span>
+            <button type="button" id="drawerCopyContractBtn" class="text-[11.5px] font-semibold text-[#111827] hover:underline cursor-pointer">Copy Contract</button>
+          </div>
+          <div id="drawerContractFull" class="px-3 py-2 rounded-xl bg-[#F4F5F7] font-mono text-[11.5px] text-[#111827] break-all select-all"></div>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[#6B7280] text-[12px]">Custody Wallet Address</span>
+            <button type="button" id="drawerCopyOwnerBtn" class="text-[11.5px] font-semibold text-[#111827] hover:underline cursor-pointer">Copy Wallet</button>
+          </div>
+          <div id="drawerOwnerFull" class="px-3 py-2 rounded-xl bg-[#F4F5F7] font-mono text-[11.5px] text-[#111827] break-all select-all"></div>
+        </div>
+      </div>
+
+      <!-- On-Chain Metadata Traits Grid -->
+      <div class="pt-4 border-t border-[#EFEFEF]">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF] mb-2.5">On-Chain Metadata Traits</div>
+        <div id="drawerTraitsGrid" class="grid grid-cols-2 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Recent Provenance / Transfer History -->
+      <div class="pt-4 border-t border-[#EFEFEF]">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF] mb-2">Recent Provenance &amp; Transfers</div>
+        <div id="drawerProvenanceList" class="divide-y divide-[#EFEFEF] border-t border-[#EFEFEF]">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="px-6 py-4 border-t border-[#EFEFEF] bg-white flex items-center gap-3">
+      <button type="button" id="drawerPrimaryTransferBtn" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-[13.5px] font-semibold transition cursor-pointer">
+        <span>Transfer NFT</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17 17 7" />
+          <path d="M7 7h10v10" />
+        </svg>
+      </button>
+      <button type="button" onclick="closeNftDrawer()" class="px-4 py-2.5 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#111827] text-[13px] font-semibold transition cursor-pointer">
+        Close
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 5. INTERACTIVE TRANSFER NFT MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="transferNftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-xs" onclick="closeTransferModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#EFEFEF] animate-fade-in" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-[#EFEFEF]">
+        <div>
+          <h3 class="text-[18px] font-bold text-[#111827]">Transfer NFT</h3>
+          <p class="text-[12.5px] text-[#6B7280] mt-0.5">Initiate hardware-enforced MPC custody transfer</p>
+        </div>
+        <button type="button" onclick="closeTransferModal()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Selected NFT Preview Header -->
+      <div class="mt-4 p-3.5 rounded-2xl bg-[#F9FAFB] border border-[#EFEFEF] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modalNftThumb" class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-[#EFEFEF]"></div>
+          <div class="min-w-0">
+            <div id="modalNftTitle" class="text-[14px] font-bold text-[#111827] truncate">CryptoPunk #4821</div>
+            <div id="modalNftSourceVault" class="text-[11.5px] text-[#6B7280] truncate">Source: Corporate Treasury (VLT-8492-AX)</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div id="modalNftUsd" class="text-[13.5px] font-bold font-mono text-[#111827]">$158,400.00</div>
+          <div id="modalNftNative" class="text-[11px] font-mono text-[#6B7280]">48.50 ETH</div>
+        </div>
+      </div>
+
+      <!-- Transfer Form -->
+      <form id="transferNftForm" onsubmit="submitNftTransfer(event)" class="mt-4 space-y-4">
+        <!-- Transfer Mode Toggle -->
+        <div>
+          <label class="block text-[12px] font-semibold text-[#111827] mb-1.5">Transfer Destination Mode</label>
+          <div class="grid grid-cols-2 p-1 rounded-full bg-[#F4F5F7]">
+            <button type="button" id="modeInternalBtn" onclick="setTransferMode('internal')" class="py-1.5 rounded-full text-[12.5px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer">
+              Internal Vault Transfer
+            </button>
+            <button type="button" id="modeExternalBtn" onclick="setTransferMode('external')" class="py-1.5 rounded-full text-[12.5px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer">
+              External Wallet Address
+            </button>
+          </div>
+        </div>
+
+        <!-- Internal Vault Selector -->
+        <div id="internalVaultField">
+          <label for="destVaultSelect" class="block text-[12px] font-semibold text-[#111827] mb-1.5">
+            Destination Vault Account <span class="text-rose-500">*</span>
+          </label>
+          <select id="destVaultSelect" class="w-full px-4 py-2.5 text-[13px] bg-[#F4F5F7] rounded-2xl text-[#111827] font-medium focus:outline-none focus:ring-2 focus:ring-[#111827]/15">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- External Wallet Address + Optional Memo -->
+        <div id="externalWalletField" class="hidden space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="externalRecipientInput" class="block text-[12px] font-semibold text-[#111827]">
+                Recipient Wallet Address <span class="text-rose-500">*</span>
+              </label>
+              <button type="button" onclick="fillWhitelistedRecipient()" class="text-[11.5px] font-semibold text-[#111827] hover:underline cursor-pointer">
+                Fill Whitelisted Address
+              </button>
+            </div>
+            <input
+              type="text"
+              id="externalRecipientInput"
+              placeholder="0x... or Solana base58 recipient address"
+              class="w-full px-4 py-2.5 text-[13px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+            />
+          </div>
+          <div>
+            <label for="transferMemoInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">
+              Audit Memo / Reference <span class="text-[#9CA3AF] font-normal">(Optional)</span>
+            </label>
+            <input
+              type="text"
+              id="transferMemoInput"
+              placeholder="e.g., OTC Custody Settlement Q4"
+              class="w-full px-4 py-2 text-[13px] bg-[#F4F5F7] rounded-2xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+            />
+          </div>
+        </div>
+
+        <!-- MPC Quorum Policy Badge -->
+        <div class="p-3.5 rounded-2xl bg-[#F9FAFB] border border-[#EFEFEF] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+            <span class="text-[12px] font-semibold text-[#111827]">MPC Quorum Policy</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+            3-of-5 Hardware Signers Required
+          </span>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EFEFEF]">
+          <button type="button" onclick="closeTransferModal()" class="px-4 py-2 rounded-full text-[13px] font-medium text-[#6B7280] hover:bg-[#F4F5F7] transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-white bg-[#111827] hover:bg-[#1F2937] transition cursor-pointer">
+            Confirm Transfer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SYNCHRONOUS APPLICATION LOGIC (PURE DOM BUILDERS, ZERO UNESCAPED TAGS) -->
+  <!-- ===================================================================== -->
+  <script>
+    const VAULTS = [
+      {
+        id: 'VLT-8492-AX',
+        name: 'Corporate Treasury',
+        addresses: {
+          Ethereum: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+          Polygon: '0x94aB8E2c1F349D0192b84aE51092C8193b4F31fC',
+          Solana: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',
+          Base: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F'
+        }
+      },
+      {
+        id: 'VLT-3104-CR',
+        name: 'Cold Reserve',
+        addresses: {
+          Ethereum: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+          Polygon: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+          Solana: '4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T',
+          Base: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC'
+        }
+      },
+      {
+        id: 'VLT-9920-DL',
+        name: 'DeFi & Liquidity',
+        addresses: {
+          Ethereum: '0x2546BcD3c84621e976D8185a91A922aE77ECEc30',
+          Polygon: '0xbDA5747bFD65F08deb54cb465eB87D40e51B197E',
+          Solana: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+          Base: '0x2546BcD3c84621e976D8185a91A922aE77ECEc30'
+        }
+      }
+    ];
+
+    const CHAIN_COLORS = {
+      Ethereum: 'bg-indigo-600',
+      Polygon: 'bg-purple-600',
+      Solana: 'bg-emerald-500',
+      Base: 'bg-blue-600'
+    };
+
+    let nftsData = [
+      {
+        id: 'nft-1',
+        name: 'CryptoPunk #4821',
+        tokenId: '#4821',
+        collection: 'CryptoPunks',
+        standard: 'ERC-721',
+        chain: 'Ethereum',
+        vaultId: 'VLT-8492-AX',
+        vaultName: 'Corporate Treasury',
+        contractAddress: '0xb47e3cd837dDF8e4c57F05d70Ab865de6e193BBB',
+        ownerAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+        floorUsd: 158400.00,
+        floorNative: '48.50 ETH',
+        artTheme: 'punk',
+        traits: [
+          { label: 'Background', value: 'Punk Blue' },
+          { label: 'Rarity Rank', value: '#412 / 10,000' },
+          { label: 'Edition', value: '1 of 1 Genesis' },
+          { label: 'Verification', value: 'On-Chain Verified' }
+        ],
+        provenance: [
+          { event: 'MPC Vault Custody Deposit', detail: 'Received into Corporate Treasury (VLT-8492-AX)', date: '12 Oct 2026' },
+          { event: 'Institutional OTC Acquisition', detail: 'Settled via 3-of-5 MPC Escrow', date: '11 Oct 2026' }
+        ]
+      },
+      {
+        id: 'nft-2',
+        name: 'Bored Ape #7194',
+        tokenId: '#7194',
+        collection: 'BAYC',
+        standard: 'ERC-721',
+        chain: 'Ethereum',
+        vaultId: 'VLT-8492-AX',
+        vaultName: 'Corporate Treasury',
+        contractAddress: '0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D',
+        ownerAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+        floorUsd: 46380.00,
+        floorNative: '14.20 ETH',
+        artTheme: 'ape',
+        traits: [
+          { label: 'Background', value: 'Army Green' },
+          { label: 'Rarity Rank', value: '#1,108 / 10,000' },
+          { label: 'Edition', value: '1 of 1' },
+          { label: 'Verification', value: 'Yuga Verified' }
+        ],
+        provenance: [
+          { event: 'Internal Vault Rebalance', detail: 'Moved from Cold Reserve to Corporate Treasury', date: '04 Nov 2026' },
+          { event: 'Custody Ingestion', detail: 'Hardware key verified', date: '18 Aug 2026' }
+        ]
+      },
+      {
+        id: 'nft-3',
+        name: 'Pudgy Penguin #3012',
+        tokenId: '#3012',
+        collection: 'Pudgy Penguins',
+        standard: 'ERC-721',
+        chain: 'Ethereum',
+        vaultId: 'VLT-3104-CR',
+        vaultName: 'Cold Reserve',
+        contractAddress: '0xBd3531dA5CF5857e7CfAA92426877b022e612cf8',
+        ownerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+        floorUsd: 38540.00,
+        floorNative: '11.80 ETH',
+        artTheme: 'penguin',
+        traits: [
+          { label: 'Background', value: 'Polar Sky' },
+          { label: 'Rarity Rank', value: '#689 / 8,888' },
+          { label: 'Edition', value: '1 of 1' },
+          { label: 'Verification', value: 'Igloo Verified' }
+        ],
+        provenance: [
+          { event: 'Cold Storage Lock', detail: 'Transferred to Cold Reserve (VLT-3104-CR)', date: '29 Sep 2026' }
+        ]
+      },
+      {
+        id: 'nft-4',
+        name: 'Mad Lad #8841',
+        tokenId: '#8841',
+        collection: 'Mad Lads',
+        standard: 'SPL',
+        chain: 'Solana',
+        vaultId: 'VLT-9920-DL',
+        vaultName: 'DeFi & Liquidity',
+        contractAddress: 'J1S9H3QjnRtBbbuD4HjPV6RpRhwuk4zKbxsnCHuTgh9w',
+        ownerAddress: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+        floorUsd: 24940.00,
+        floorNative: '145.00 SOL',
+        artTheme: 'madlad',
+        traits: [
+          { label: 'Background', value: 'Crimson Noir' },
+          { label: 'Rarity Rank', value: '#520 / 10,000' },
+          { label: 'Edition', value: 'xNFT Executable' },
+          { label: 'Verification', value: 'Backpack Verified' }
+        ],
+        provenance: [
+          { event: 'Solana MPC Custody Sync', detail: 'Assigned to DeFi & Liquidity (VLT-9920-DL)', date: '02 Nov 2026' }
+        ]
+      },
+      {
+        id: 'nft-5',
+        name: 'Fidenza #512',
+        tokenId: '#512',
+        collection: 'Art Blocks Curated',
+        standard: 'ERC-721',
+        chain: 'Ethereum',
+        vaultId: 'VLT-3104-CR',
+        vaultName: 'Cold Reserve',
+        contractAddress: '0xa7d8d9ef8D8Ce8992Df33D8b8CF4Aebabd5bD270',
+        ownerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+        floorUsd: 137180.00,
+        floorNative: '42.00 ETH',
+        artTheme: 'fidenza',
+        traits: [
+          { label: 'Background', value: 'Warm Ivory' },
+          { label: 'Rarity Rank', value: '#94 / 999' },
+          { label: 'Edition', value: 'Curated Generative' },
+          { label: 'Verification', value: 'Art Blocks Verified' }
+        ],
+        provenance: [
+          { event: 'Long-Term Treasury Vaulting', detail: 'Air-gapped Cold Reserve (VLT-3104-CR)', date: '15 Jul 2026' }
+        ]
+      },
+      {
+        id: 'nft-6',
+        name: 'Milady Maker #1904',
+        tokenId: '#1904',
+        collection: 'Milady Maker',
+        standard: 'ERC-721',
+        chain: 'Ethereum',
+        vaultId: 'VLT-9920-DL',
+        vaultName: 'DeFi & Liquidity',
+        contractAddress: '0x5Af0D9827E0c53E4799BB226655A1de152A425a5',
+        ownerAddress: '0x2546BcD3c84621e976D8185a91A922aE77ECEc30',
+        floorUsd: 15020.00,
+        floorNative: '4.60 ETH',
+        artTheme: 'milady',
+        traits: [
+          { label: 'Background', value: 'Harajuku Pastel' },
+          { label: 'Rarity Rank', value: '#1,490 / 10,000' },
+          { label: 'Edition', value: '1 of 1' },
+          { label: 'Verification', value: 'Remilia Verified' }
+        ],
+        provenance: [
+          { event: 'Liquidity Desk Deposit', detail: 'Held in DeFi & Liquidity (VLT-9920-DL)', date: '21 Oct 2026' }
+        ]
+      },
+      {
+        id: 'nft-7',
+        name: 'COPYm Carbon Credit Genesis #004',
+        tokenId: '#004',
+        collection: 'COPYm Registry RWA',
+        standard: 'ERC-1155',
+        chain: 'Polygon',
+        vaultId: 'VLT-8492-AX',
+        vaultName: 'Corporate Treasury',
+        contractAddress: '0x4E8a91C0B3d2F5e71984aA6c902D11F34b88C004',
+        ownerAddress: '0x94aB8E2c1F349D0192b84aE51092C8193b4F31fC',
+        floorUsd: 14250.00,
+        floorNative: '28,500 POL',
+        artTheme: 'rwa',
+        traits: [
+          { label: 'Background', value: 'Emerald Registry' },
+          { label: 'Rarity Rank', value: 'Institutional Tranche A' },
+          { label: 'Edition', value: '1,000 tCO2e Verified' },
+          { label: 'Verification', value: 'Verra + COPYm Audited' }
+        ],
+        provenance: [
+          { event: 'RWA Tokenization Mint', detail: 'Issued directly to Corporate Treasury (VLT-8492-AX)', date: '08 Nov 2026' }
+        ]
+      },
+      {
+        id: 'nft-8',
+        name: 'Base Paint #219',
+        tokenId: '#219',
+        collection: 'BasePaint',
+        standard: 'ERC-1155',
+        chain: 'Base',
+        vaultId: 'VLT-9920-DL',
+        vaultName: 'DeFi & Liquidity',
+        contractAddress: '0xBa5e05cb26b78eDa3A2f8e3b3814726305dcAc83',
+        ownerAddress: '0x2546BcD3c84621e976D8185a91A922aE77ECEc30',
+        floorUsd: 7940.00,
+        floorNative: '2.43 ETH',
+        artTheme: 'basepaint',
+        traits: [
+          { label: 'Background', value: 'Cobalt Canvas' },
+          { label: 'Rarity Rank', value: 'Day #219 Open Edition' },
+          { label: 'Edition', value: '25 Units Held' },
+          { label: 'Verification', value: 'Base Onchain Verified' }
+        ],
+        provenance: [
+          { event: 'Base L2 Custody Settlement', detail: 'Stored in DeFi & Liquidity (VLT-9920-DL)', date: '01 Nov 2026' }
+        ]
+      }
+    ];
+
+    let activeChainFilter = 'ALL';
+    let currentViewMode = 'list';
+    let activeDrawerNftId = null;
+    let activeTransferNftId = null;
+    let transferMode = 'internal';
+
+    // --- Helper Functions ---
+    function formatUSD(val) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(val || 0);
+    }
+
+    function truncateAddr(addr) {
+      if (!addr || addr.length <= 14) return addr || '';
+      return addr.slice(0, 6) + '...' + addr.slice(-4);
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = el('div', 'pointer-events-auto flex items-center gap-2.5 bg-[#111827] text-white px-4 py-2.5 rounded-full shadow-lg text-[12.5px] font-medium animate-fade-in');
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(svgNS, 'svg');
+      icon.setAttribute('class', 'w-4 h-4 text-[#10B981] shrink-0');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('fill', 'none');
+      icon.setAttribute('stroke', 'currentColor');
+      icon.setAttribute('stroke-width', '2.2');
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', 'M20 6 9 17l-5-5');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      icon.appendChild(path);
+
+      toast.appendChild(icon);
+      toast.appendChild(el('span', '', message));
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function copyToClipboard(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label + ': ' + truncateAddr(text));
+      } catch (e) {
+        showToast('Unable to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function createCopyIconSvg() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('class', 'w-3 h-3 text-[#9CA3AF]');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      const rect = document.createElementNS(svgNS, 'rect');
+      rect.setAttribute('x', '9');
+      rect.setAttribute('y', '9');
+      rect.setAttribute('width', '13');
+      rect.setAttribute('height', '13');
+      rect.setAttribute('rx', '2');
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1');
+      svg.appendChild(rect);
+      svg.appendChild(path);
+      return svg;
+    }
+
+    // --- Bespoke Inline SVG NFT Artwork Generator ---
+    function createNftArtworkSvg(theme, sizeClass) {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 120 120');
+      svg.setAttribute('class', sizeClass || 'w-full h-full object-cover');
+
+      const palettes = {
+        punk: { bg: '#638596', c1: '#FCD34D', c2: '#111827', c3: '#38BDF8' },
+        ape: { bg: '#64745B', c1: '#92400E', c2: '#FDE68A', c3: '#EF4444' },
+        penguin: { bg: '#BAE6FD', c1: '#1E293B', c2: '#FFFFFF', c3: '#F97316' },
+        madlad: { bg: '#1F1218', c1: '#EF4444', c2: '#F8FAFC', c3: '#F59E0B' },
+        fidenza: { bg: '#FAF5EB', c1: '#D97706', c2: '#1E3A8A', c3: '#059669' },
+        milady: { bg: '#FCE7F3', c1: '#EC4899', c2: '#111827', c3: '#8B5CF6' },
+        rwa: { bg: '#064E3B', c1: '#10B981', c2: '#A7F3D0', c3: '#ECFDF5' },
+        basepaint: { bg: '#1D4ED8', c1: '#60A5FA', c2: '#FFFFFF', c3: '#FBBF24' }
+      };
+
+      const p = palettes[theme] || palettes.punk;
+
+      const bg = document.createElementNS(svgNS, 'rect');
+      bg.setAttribute('width', '120');
+      bg.setAttribute('height', '120');
+      bg.setAttribute('fill', p.bg);
+      svg.appendChild(bg);
+
+      if (theme === 'fidenza') {
+        const shapes = [
+          { x: 18, y: 16, w: 26, h: 88, rx: 13, fill: p.c2 },
+          { x: 52, y: 28, w: 22, h: 76, rx: 11, fill: p.c1 },
+          { x: 82, y: 14, w: 20, h: 90, rx: 10, fill: p.c3 }
+        ];
+        shapes.forEach(s => {
+          const r = document.createElementNS(svgNS, 'rect');
+          r.setAttribute('x', s.x);
+          r.setAttribute('y', s.y);
+          r.setAttribute('width', s.w);
+          r.setAttribute('height', s.h);
+          r.setAttribute('rx', s.rx);
+          r.setAttribute('fill', s.fill);
+          svg.appendChild(r);
+        });
+      } else if (theme === 'rwa') {
+        const ring = document.createElementNS(svgNS, 'circle');
+        ring.setAttribute('cx', '60');
+        ring.setAttribute('cy', '60');
+        ring.setAttribute('r', '36');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', p.c1);
+        ring.setAttribute('stroke-width', '8');
+        svg.appendChild(ring);
+
+        const leaf = document.createElementNS(svgNS, 'path');
+        leaf.setAttribute('d', 'M60 34 C76 46, 78 68, 60 86 C42 68, 44 46, 60 34 Z');
+        leaf.setAttribute('fill', p.c2);
+        svg.appendChild(leaf);
+      } else if (theme === 'basepaint') {
+        for (let row = 0; row < 4; row++) {
+          for (let col = 0; col < 4; col++) {
+            const tile = document.createElementNS(svgNS, 'rect');
+            tile.setAttribute('x', String(16 + col * 23));
+            tile.setAttribute('y', String(16 + row * 23));
+            tile.setAttribute('width', '19');
+            tile.setAttribute('height', '19');
+            tile.setAttribute('rx', '4');
+            const fills = [p.c1, p.c2, p.c3, '#93C5FD'];
+            tile.setAttribute('fill', fills[(row + col) % fills.length]);
+            svg.appendChild(tile);
+          }
+        }
+      } else {
+        // Stylized Geometric Avatar Portrait
+        const shoulders = document.createElementNS(svgNS, 'rect');
+        shoulders.setAttribute('x', '28');
+        shoulders.setAttribute('y', '82');
+        shoulders.setAttribute('width', '64');
+        shoulders.setAttribute('height', '38');
+        shoulders.setAttribute('rx', '16');
+        shoulders.setAttribute('fill', p.c2);
+        svg.appendChild(shoulders);
+
+        const head = document.createElementNS(svgNS, 'rect');
+        head.setAttribute('x', '36');
+        head.setAttribute('y', '28');
+        head.setAttribute('width', '48');
+        head.setAttribute('height', '52');
+        head.setAttribute('rx', '14');
+        head.setAttribute('fill', p.c1);
+        svg.appendChild(head);
+
+        // Visor / Glasses
+        const visor = document.createElementNS(svgNS, 'rect');
+        visor.setAttribute('x', '41');
+        visor.setAttribute('y', '45');
+        visor.setAttribute('width', '38');
+        visor.setAttribute('height', '11');
+        visor.setAttribute('rx', '4');
+        visor.setAttribute('fill', p.c3);
+        svg.appendChild(visor);
+
+        // Crest / Hat Accent
+        const crest = document.createElementNS(svgNS, 'rect');
+        crest.setAttribute('x', '44');
+        crest.setAttribute('y', '18');
+        crest.setAttribute('width', '32');
+        crest.setAttribute('height', '10');
+        crest.setAttribute('rx', '5');
+        crest.setAttribute('fill', p.c2);
+        svg.appendChild(crest);
+      }
+
+      return svg;
+    }
+
+    // --- Filtering & Metrics Sync ---
+    function getFilteredNfts() {
+      const query = (document.getElementById('nftSearchInput').value || '').trim().toLowerCase();
+      const vaultVal = document.getElementById('vaultFilterSelect').value || 'ALL';
+
+      return nftsData.filter(nft => {
+        const chainOk = activeChainFilter === 'ALL' || nft.chain === activeChainFilter;
+        const vaultOk = vaultVal === 'ALL' || nft.vaultId === vaultVal;
+        const textOk = !query ||
+          nft.name.toLowerCase().includes(query) ||
+          nft.collection.toLowerCase().includes(query) ||
+          nft.tokenId.toLowerCase().includes(query) ||
+          nft.vaultName.toLowerCase().includes(query) ||
+          nft.vaultId.toLowerCase().includes(query) ||
+          nft.contractAddress.toLowerCase().includes(query) ||
+          nft.ownerAddress.toLowerCase().includes(query);
+        return chainOk && vaultOk && textOk;
+      });
+    }
+
+    function updateSummaryMetrics() {
+      const totalNfts = nftsData.length;
+      const collections = new Set(nftsData.map(n => n.collection));
+      const vaults = new Set(nftsData.map(n => n.vaultId));
+      const chains = new Set(nftsData.map(n => n.chain));
+      const totalUsd = nftsData.reduce((acc, n) => acc + Number(n.floorUsd || 0), 0);
+
+      document.getElementById('metricTotalNfts').textContent = totalNfts + ' NFT' + (totalNfts === 1 ? '' : 's');
+      document.getElementById('metricCollectionsSub').textContent = 'across ' + collections.size + ' collection' + (collections.size === 1 ? '' : 's');
+      document.getElementById('metricFloorUsd').textContent = formatUSD(totalUsd);
+      document.getElementById('metricVaultsCount').textContent = vaults.size + ' Vault' + (vaults.size === 1 ? '' : 's');
+      document.getElementById('metricChainsSub').textContent = '• ' + chains.size + ' Chain' + (chains.size === 1 ? '' : 's');
+    }
+
+    function setChainFilter(chain) {
+      activeChainFilter = chain;
+      document.querySelectorAll('.chain-pill').forEach(btn => {
+        const active = btn.getAttribute('data-chain') === chain;
+        btn.className = active
+          ? 'chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold bg-[#111827] text-white transition cursor-pointer'
+          : 'chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer';
+      });
+      renderNfts();
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const listBtn = document.getElementById('viewListBtn');
+      const galBtn = document.getElementById('viewGalleryBtn');
+      const listSec = document.getElementById('nftListSection');
+      const galSec = document.getElementById('nftGallerySection');
+
+      if (mode === 'gallery') {
+        galBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer';
+        listBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+        listSec.classList.add('hidden');
+        galSec.classList.remove('hidden');
+      } else {
+        listBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer';
+        galBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+        galSec.classList.add('hidden');
+        listSec.classList.remove('hidden');
+      }
+      renderNfts();
+    }
+
+    // --- Render List & Gallery Views ---
+    function renderNfts() {
+      updateSummaryMetrics();
+      const items = getFilteredNfts();
+
+      // 1. Render List View Table
+      const tbody = document.getElementById('nftTableBody');
+      tbody.replaceChildren();
+
+      if (items.length === 0) {
+        const emptyTr = el('tr');
+        const emptyTd = el('td', 'py-14 text-center');
+        emptyTd.colSpan = 6;
+        emptyTd.appendChild(el('p', 'text-[14px] font-semibold text-[#111827]', 'No matching NFTs found'));
+        emptyTd.appendChild(el('p', 'text-[12.5px] text-[#6B7280] mt-1', 'Try clearing your search query, chain filter, or vault filter.'));
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      } else {
+        items.forEach(nft => {
+          const tr = el('tr', 'hover:bg-[#F9FAFB] transition cursor-pointer group animate-fade-in');
+          tr.addEventListener('click', () => openNftDrawer(nft.id));
+
+          // Col 1: Asset & Collection
+          const tdAsset = el('td', 'py-4 pr-4');
+          const assetWrap = el('div', 'flex items-center gap-3.5');
+          const thumbBox = el('div', 'w-11 h-11 rounded-xl overflow-hidden border border-[#EFEFEF] shrink-0');
+          thumbBox.appendChild(createNftArtworkSvg(nft.artTheme, 'w-full h-full'));
+          assetWrap.appendChild(thumbBox);
+
+          const metaCol = el('div');
+          const titleRow = el('div', 'flex items-center gap-2');
+          titleRow.appendChild(el('span', 'font-bold text-[#111827] leading-tight', nft.name));
+          metaCol.appendChild(titleRow);
+
+          const subRow = el('div', 'flex items-center gap-1.5 mt-1');
+          subRow.appendChild(el('span', 'text-[12px] text-[#6B7280]', nft.collection));
+          subRow.appendChild(el('span', 'px-2 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[10.5px] font-semibold text-[#374151]', nft.standard));
+          metaCol.appendChild(subRow);
+          assetWrap.appendChild(metaCol);
+          tdAsset.appendChild(assetWrap);
+          tr.appendChild(tdAsset);
+
+          // Col 2: Vault Account
+          const tdVault = el('td', 'py-4 px-3 whitespace-nowrap');
+          tdVault.appendChild(el('div', 'font-semibold text-[#111827] text-[13px]', nft.vaultName));
+          tdVault.appendChild(el('span', 'inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[11px] text-[#4B5563]', nft.vaultId));
+          tr.appendChild(tdVault);
+
+          // Col 3: Chain
+          const tdChain = el('td', 'py-4 px-3 whitespace-nowrap');
+          const chainBadge = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F5F7] text-[#111827] text-[12px] font-medium');
+          chainBadge.appendChild(el('span', 'w-2 h-2 rounded-full ' + (CHAIN_COLORS[nft.chain] || 'bg-[#111827]')));
+          chainBadge.appendChild(el('span', '', nft.chain));
+          tdChain.appendChild(chainBadge);
+          tr.appendChild(tdChain);
+
+          // Col 4: Contract & Owner Address
+          const tdAddrs = el('td', 'py-4 px-3 whitespace-nowrap');
+          tdAddrs.addEventListener('click', e => e.stopPropagation());
+
+          const contractBtn = el('button', 'flex items-center gap-1.5 font-mono text-[11.5px] text-[#111827] hover:underline cursor-pointer');
+          contractBtn.title = 'Contract: ' + nft.contractAddress;
+          contractBtn.appendChild(el('span', 'text-[#9CA3AF] font-sans text-[11px]', 'Contract:'));
+          contractBtn.appendChild(el('span', '', truncateAddr(nft.contractAddress)));
+          contractBtn.appendChild(createCopyIconSvg());
+          contractBtn.addEventListener('click', () => copyToClipboard(nft.contractAddress, 'Contract copied'));
+          tdAddrs.appendChild(contractBtn);
+
+          const ownerBtn = el('button', 'mt-1 flex items-center gap-1.5 font-mono text-[11.5px] text-[#6B7280] hover:text-[#111827] cursor-pointer');
+          ownerBtn.title = 'Owner: ' + nft.ownerAddress;
+          ownerBtn.appendChild(el('span', 'text-[#9CA3AF] font-sans text-[11px]', 'Owner:'));
+          ownerBtn.appendChild(el('span', '', truncateAddr(nft.ownerAddress)));
+          ownerBtn.appendChild(createCopyIconSvg());
+          ownerBtn.addEventListener('click', () => copyToClipboard(nft.ownerAddress, 'Owner address copied'));
+          tdAddrs.appendChild(ownerBtn);
+          tr.appendChild(tdAddrs);
+
+          // Col 5: Floor Value
+          const tdFloor = el('td', 'py-4 px-3 text-right whitespace-nowrap');
+          tdFloor.appendChild(el('div', 'font-mono font-bold text-[#111827]', formatUSD(nft.floorUsd)));
+          tdFloor.appendChild(el('div', 'text-[11.5px] font-mono text-[#6B7280] mt-0.5', nft.floorNative));
+          tr.appendChild(tdFloor);
+
+          // Col 6: Transfer Button
+          const tdAction = el('td', 'py-4 pl-3 text-right whitespace-nowrap');
+          tdAction.addEventListener('click', e => e.stopPropagation());
+          const transferBtn = el('button', 'px-3.5 py-1.5 rounded-full bg-[#F4F5F7] hover:bg-[#111827] text-[#111827] hover:text-white text-[12px] font-semibold transition cursor-pointer', 'Transfer');
+          transferBtn.addEventListener('click', () => openTransferModal(nft.id));
+          tdAction.appendChild(transferBtn);
+          tr.appendChild(tdAction);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      // 2. Render Gallery View Grid
+      const grid = document.getElementById('nftGalleryGrid');
+      grid.replaceChildren();
+
+      if (items.length === 0) {
+        const emptyBox = el('div', 'col-span-full py-14 text-center');
+        emptyBox.appendChild(el('p', 'text-[14px] font-semibold text-[#111827]', 'No matching NFTs found'));
+        emptyBox.appendChild(el('p', 'text-[12.5px] text-[#6B7280] mt-1', 'Adjust your filters to view stored collectibles.'));
+        grid.appendChild(emptyBox);
+      } else {
+        items.forEach(nft => {
+          const card = el('div', 'rounded-2xl border border-[#EFEFEF] bg-white hover:border-[#D1D5DB] transition overflow-hidden flex flex-col justify-between cursor-pointer animate-fade-in');
+          card.addEventListener('click', () => openNftDrawer(nft.id));
+
+          // Artwork Header
+          const artWrap = el('div', 'relative h-44 w-full bg-[#F9FAFB] border-b border-[#EFEFEF]');
+          artWrap.appendChild(createNftArtworkSvg(nft.artTheme, 'w-full h-full object-cover'));
+          const chainTag = el('span', 'absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[11px] font-semibold text-[#111827] shadow-2xs');
+          chainTag.appendChild(el('span', 'w-1.5 h-1.5 rounded-full ' + (CHAIN_COLORS[nft.chain] || 'bg-[#111827]')));
+          chainTag.appendChild(el('span', '', nft.chain));
+          artWrap.appendChild(chainTag);
+          artWrap.appendChild(el('span', 'absolute top-3 right-3 px-2 py-0.5 rounded-full bg-white/95 font-mono text-[10.5px] font-semibold text-[#111827] shadow-2xs', nft.standard));
+          card.appendChild(artWrap);
+
+          // Card Body
+          const body = el('div', 'p-4 flex-1 flex flex-col justify-between');
+          const topInfo = el('div');
+          topInfo.appendChild(el('div', 'text-[11.5px] text-[#6B7280]', nft.collection));
+          topInfo.appendChild(el('div', 'font-bold text-[14.5px] text-[#111827] mt-0.5 truncate', nft.name));
+
+          const vaultRow = el('div', 'mt-2.5 flex items-center justify-between gap-2 text-[11.5px]');
+          vaultRow.appendChild(el('span', 'text-[#6B7280] truncate', nft.vaultName));
+          vaultRow.appendChild(el('span', 'px-2 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[10.5px] text-[#374151] shrink-0', nft.vaultId));
+          topInfo.appendChild(vaultRow);
+          body.appendChild(topInfo);
+
+          const footer = el('div', 'mt-4 pt-3 border-t border-[#EFEFEF] flex items-center justify-between gap-2');
+          const priceCol = el('div');
+          priceCol.appendChild(el('div', 'font-mono font-bold text-[13.5px] text-[#111827]', formatUSD(nft.floorUsd)));
+          priceCol.appendChild(el('div', 'font-mono text-[11px] text-[#6B7280]', nft.floorNative));
+          footer.appendChild(priceCol);
+
+          const tBtn = el('button', 'px-3 py-1.5 rounded-full bg-[#F4F5F7] hover:bg-[#111827] text-[#111827] hover:text-white text-[11.5px] font-semibold transition cursor-pointer', 'Transfer');
+          tBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            openTransferModal(nft.id);
+          });
+          footer.appendChild(tBtn);
+
+          body.appendChild(footer);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    // --- 4. Slide-Over NFT Details Drawer ---
+    function openNftDrawer(nftId) {
+      const nft = nftsData.find(n => n.id === nftId);
+      if (!nft) return;
+      activeDrawerNftId = nft.id;
+
+      document.getElementById('drawerStandardBadge').textContent = nft.standard;
+      document.getElementById('drawerCollectionLabel').textContent = nft.collection;
+
+      const artBox = document.getElementById('drawerArtworkContainer');
+      artBox.replaceChildren();
+      artBox.appendChild(createNftArtworkSvg(nft.artTheme, 'w-full h-full object-cover'));
+
+      document.getElementById('drawerNftName').textContent = nft.name;
+      document.getElementById('drawerSubCollection').textContent = nft.collection + ' • Token ID ' + nft.tokenId;
+      document.getElementById('drawerFloorUsd').textContent = formatUSD(nft.floorUsd);
+      document.getElementById('drawerFloorNative').textContent = nft.floorNative;
+
+      document.getElementById('drawerVaultName').textContent = nft.vaultName;
+      document.getElementById('drawerVaultId').textContent = nft.vaultId;
+      document.getElementById('drawerChainBadge').textContent = nft.chain;
+      document.getElementById('drawerTokenId').textContent = nft.tokenId;
+      document.getElementById('drawerContractFull').textContent = nft.contractAddress;
+      document.getElementById('drawerOwnerFull').textContent = nft.ownerAddress;
+
+      document.getElementById('drawerCopyVaultBtn').onclick = () => copyToClipboard(nft.vaultId, 'Vault ID copied');
+      document.getElementById('drawerCopyContractBtn').onclick = () => copyToClipboard(nft.contractAddress, 'Contract copied');
+      document.getElementById('drawerCopyOwnerBtn').onclick = () => copyToClipboard(nft.ownerAddress, 'Custody address copied');
+
+      // Traits Grid
+      const traitsGrid = document.getElementById('drawerTraitsGrid');
+      traitsGrid.replaceChildren();
+      nft.traits.forEach(t => {
+        const box = el('div', 'p-3 rounded-2xl bg-[#F9FAFB] border border-[#EFEFEF]');
+        box.appendChild(el('div', 'text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]', t.label));
+        box.appendChild(el('div', 'text-[12.5px] font-bold text-[#111827] mt-0.5', t.value));
+        traitsGrid.appendChild(box);
+      });
+
+      // Provenance List
+      const provList = document.getElementById('drawerProvenanceList');
+      provList.replaceChildren();
+      nft.provenance.forEach(p => {
+        const row = el('div', 'py-3 flex items-start justify-between gap-3');
+        const left = el('div');
+        left.appendChild(el('div', 'text-[12.5px] font-semibold text-[#111827]', p.event));
+        left.appendChild(el('div', 'text-[11.5px] text-[#6B7280] mt-0.5', p.detail));
+        row.appendChild(left);
+        row.appendChild(el('span', 'text-[11px] font-mono text-[#9CA3AF] shrink-0', p.date));
+        provList.appendChild(row);
+      });
+
+      document.getElementById('drawerPrimaryTransferBtn').onclick = () => {
+        closeNftDrawer();
+        openTransferModal(nft.id);
+      };
+
+      document.getElementById('nftDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('nftDetailDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeNftDrawer() {
+      document.getElementById('nftDrawerBackdrop').classList.add('hidden');
+      document.getElementById('nftDetailDrawer').classList.add('translate-x-full');
+    }
+
+    // --- 5. Transfer NFT Modal ---
+    function openTransferModal(nftId) {
+      const nft = nftsData.find(n => n.id === nftId);
+      if (!nft) return;
+      activeTransferNftId = nft.id;
+
+      const thumb = document.getElementById('modalNftThumb');
+      thumb.replaceChildren();
+      thumb.appendChild(createNftArtworkSvg(nft.artTheme, 'w-full h-full'));
+
+      document.getElementById('modalNftTitle').textContent = nft.name + ' (' + nft.collection + ')';
+      document.getElementById('modalNftSourceVault').textContent = 'Source: ' + nft.vaultName + ' (' + nft.vaultId + ')';
+      document.getElementById('modalNftUsd').textContent = formatUSD(nft.floorUsd);
+      document.getElementById('modalNftNative').textContent = nft.floorNative;
+
+      // Populate Destination Vault Dropdown (exclude current vault)
+      const destSelect = document.getElementById('destVaultSelect');
+      destSelect.replaceChildren();
+      VAULTS.filter(v => v.id !== nft.vaultId).forEach(v => {
+        const opt = el('option', '', v.name + ' (' + v.id + ')');
+        opt.value = v.id;
+        destSelect.appendChild(opt);
+      });
+
+      document.getElementById('externalRecipientInput').value = '';
+      document.getElementById('transferMemoInput').value = '';
+      setTransferMode('internal');
+
+      const modal = document.getElementById('transferNftModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTransferModal() {
+      const modal = document.getElementById('transferNftModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setTransferMode(mode) {
+      transferMode = mode;
+      const intBtn = document.getElementById('modeInternalBtn');
+      const extBtn = document.getElementById('modeExternalBtn');
+      const intField = document.getElementById('internalVaultField');
+      const extField = document.getElementById('externalWalletField');
+
+      if (mode === 'internal') {
+        intBtn.className = 'py-1.5 rounded-full text-[12.5px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer';
+        extBtn.className = 'py-1.5 rounded-full text-[12.5px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+        intField.classList.remove('hidden');
+        extField.classList.add('hidden');
+      } else {
+        extBtn.className = 'py-1.5 rounded-full text-[12.5px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer';
+        intBtn.className = 'py-1.5 rounded-full text-[12.5px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+        extField.classList.remove('hidden');
+        intField.classList.add('hidden');
+      }
+    }
+
+    function fillWhitelistedRecipient() {
+      const nft = nftsData.find(n => n.id === activeTransferNftId);
+      const input = document.getElementById('externalRecipientInput');
+      if (nft && nft.chain === 'Solana') {
+        input.value = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
+      } else {
+        input.value = '0x8894E0a0c962CB723c1976a4421c95949bE2D4E3';
+      }
+    }
+
+    function submitNftTransfer(e) {
+      e.preventDefault();
+      const nftIndex = nftsData.findIndex(n => n.id === activeTransferNftId);
+      if (nftIndex === -1) return;
+      const nft = nftsData[nftIndex];
+
+      if (transferMode === 'internal') {
+        const destVaultId = document.getElementById('destVaultSelect').value;
+        const destVault = VAULTS.find(v => v.id === destVaultId);
+        if (!destVault) return;
+
+        const prevVaultLabel = nft.vaultName + ' (' + nft.vaultId + ')';
+        nft.vaultId = destVault.id;
+        nft.vaultName = destVault.name;
+        nft.ownerAddress = destVault.addresses[nft.chain] || nft.ownerAddress;
+        nft.provenance.unshift({
+          event: 'Internal Vault Transfer (3-of-5 MPC)',
+          detail: prevVaultLabel + ' → ' + destVault.name + ' (' + destVault.id + ')',
+          date: 'Just now'
+        });
+
+        closeTransferModal();
+        renderNfts();
+        showToast('Transferred ' + nft.name + ' to ' + destVault.name);
+      } else {
+        const recipient = document.getElementById('externalRecipientInput').value.trim();
+        if (!recipient) {
+          showToast('Please enter a valid recipient wallet address');
+          return;
+        }
+        const nftTitle = nft.name;
+        nftsData.splice(nftIndex, 1);
+
+        closeTransferModal();
+        renderNfts();
+        showToast('External MPC transfer submitted for ' + nftTitle + ' → ' + truncateAddr(recipient));
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeNftDrawer();
+        closeTransferModal();
+      }
+    });
+
+    // Synchronous initial render so content is immediately visible
+    renderNfts();
+  </script>
+</body>
+</html>

@@ -30,16 +30,40 @@ async function resolveConsoleContext(req) {
     if (decoded && decoded.tenantId) {
       return {
         tenantId: decoded.tenantId,
-        workspaceId: decoded.workspaceId || null,
+        workspaceId: req.headers['x-workspace-id'] || decoded.workspaceId || null,
         userId: decoded.userId || null,
       };
     }
   }
 
+  // Check explicit headers from authenticated web console
+  const headerTenantId = req.headers['x-tenant-id'];
+  const headerWorkspaceId = req.headers['x-workspace-id'];
+  if (headerTenantId) {
+    return {
+      tenantId: headerTenantId,
+      workspaceId: headerWorkspaceId || null,
+      userId: null,
+    };
+  }
+
+  // Fallback to primary interactive user tenant (anas) if present
+  const userTenant = await prisma.tenant.findFirst({
+    where: { name: 'anas' },
+  });
+  if (userTenant) {
+    const ws = await prisma.workspace.findFirst({ where: { tenantId: userTenant.id } });
+    return {
+      tenantId: userTenant.id,
+      workspaceId: ws?.id || null,
+      userId: null,
+    };
+  }
+
   // Fallback to active institution for initial local setup/tests
   const activeTenant = await prisma.tenant.findFirst({
     where: { status: 'ACTIVE' },
-    orderBy: { createdAt: 'asc' },
+    orderBy: { createdAt: 'desc' },
   });
   const firstWs = activeTenant
     ? await prisma.workspace.findFirst({ where: { tenantId: activeTenant.id } })
@@ -231,7 +255,7 @@ function calculateUsdValue(rawString, decimals = 18, price = 0) {
  */
 consoleRouter.get('/assets', async (req, res, next) => {
   try {
-    const { tenantId } = await resolveConsoleContext(req);
+    const { tenantId, workspaceId } = await resolveConsoleContext(req);
     if (!tenantId) {
       return res.json([]);
     }
@@ -243,9 +267,12 @@ consoleRouter.get('/assets', async (req, res, next) => {
       });
     }
 
+    const vaultWhere = { tenantId };
+    if (workspaceId) vaultWhere.workspaceId = workspaceId;
+
     const wallets = await prisma.wallet.findMany({
       where: {
-        vaultAccount: { tenantId },
+        vaultAccount: vaultWhere,
       },
       include: {
         vaultAccount: {
@@ -331,8 +358,14 @@ consoleRouter.post('/sync', async (req, res, next) => {
  */
 consoleRouter.get('/vaults', async (req, res, next) => {
   try {
-    const { tenantId } = await resolveConsoleContext(req);
-    const where = tenantId ? { tenantId } : {};
+    const { tenantId, workspaceId } = await resolveConsoleContext(req);
+    if (!tenantId) {
+      return res.json([]);
+    }
+    const where = { tenantId };
+    if (workspaceId) {
+      where.workspaceId = workspaceId;
+    }
 
     // Trigger on-chain balance synchronization in background without stalling HTTP response
     if (tenantId) {
@@ -527,11 +560,17 @@ consoleRouter.post('/vaults/:vaultId/assets', async (req, res, next) => {
  */
 consoleRouter.get('/transfers', async (req, res, next) => {
   try {
-    const { search, status } = req.query;
+    const { search, status, asset } = req.query;
     const { tenantId } = await resolveConsoleContext(req);
-    const where = tenantId ? { tenantId } : {};
+    if (!tenantId) {
+      return res.json({ items: [], metrics: { settledVolume24hUsd: 0, pendingQuorumCount: 0, totalCount: 0 } });
+    }
+    const where = { tenantId };
 
     if (status && status !== 'ALL') where.status = String(status);
+    if (asset && asset !== 'ALL') {
+      where.assetId = { startsWith: String(asset) };
+    }
     if (search) {
       where.OR = [
         { destinationAddress: { contains: String(search) } },
@@ -552,7 +591,50 @@ consoleRouter.get('/transfers', async (req, res, next) => {
       take: 100,
     });
 
-    res.json(txs);
+    // Also compute 24h settled volume and pending quorum across all tenant txs
+    const allTenantTxs = await prisma.transactionIntent.findMany({
+      where: { tenantId },
+      select: { amount: true, assetId: true, status: true, createdAt: true },
+    });
+
+    const now = Date.now();
+    const oneDayAgo = new Date(now - 24 * 60 * 60 * 1000);
+    let settledVolume24hUsd = 0;
+    let pendingQuorumCount = 0;
+
+    const priceMap = {
+      ETH: 3400,
+      BTC: 92000,
+      SOL: 180,
+      TRX: 0.25,
+      USDT: 1.0,
+      USDC: 1.0,
+      BNB: 650,
+      POL: 0.85,
+      MATIC: 0.85,
+    };
+
+    for (const t of allTenantTxs) {
+      const st = (t.status || '').toUpperCase();
+      const isCompleted = ['COMPLETED', 'CONFIRMED', 'SETTLED', 'SUCCESS'].includes(st);
+      const isPending = ['PENDING_APPROVAL', 'SIGNING', 'AWAITING_QUORUM', 'SUBMITTED', 'PENDING', 'BROADCASTING'].includes(st);
+      if (isPending) pendingQuorumCount++;
+      if (isCompleted && new Date(t.createdAt) >= oneDayAgo) {
+        const rawAmt = parseFloat(t.amount || '0') || 0;
+        const sym = (t.assetId || 'ETH').replace(/_SEPOLIA|_TEST\d*|_DEVNET/gi, '').toUpperCase();
+        const price = priceMap[sym] || 1;
+        settledVolume24hUsd += rawAmt * price;
+      }
+    }
+
+    res.json({
+      items: txs,
+      metrics: {
+        settledVolume24hUsd,
+        pendingQuorumCount,
+        totalCount: allTenantTxs.length,
+      },
+    });
   } catch (err) {
     next(err);
   }
@@ -882,6 +964,534 @@ consoleRouter.get('/settings', async (req, res, next) => {
       webhooks,
       users,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* =========================================================================
+   NFTS PORTFOLIO API (Real Database-backed Custody Records)
+   ========================================================================= */
+
+// GET /api/console/nfts
+consoleRouter.get('/nfts', async (req, res, next) => {
+  try {
+    const { tenantId } = await resolveConsoleContext(req);
+    if (!tenantId) {
+      return res.json({
+        metrics: { totalNfts: 0, collectionsCount: 0, totalFloorUsd: 0, vaultsCount: 0, chainsCount: 0 },
+        nfts: [],
+      });
+    }
+
+    const { chain, vaultId, search } = req.query;
+
+    const allTenantNfts = await prisma.nftAsset.findMany({
+      where: { tenantId },
+      include: { vaultAccount: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // Compute live portfolio metrics across all tenant NFTs
+    const collectionsSet = new Set();
+    const vaultsSet = new Set();
+    const chainsSet = new Set();
+    let totalFloorUsd = 0;
+
+    allTenantNfts.forEach((item) => {
+      if (item.collection) collectionsSet.add(item.collection);
+      if (item.vaultAccountId) vaultsSet.add(item.vaultAccountId);
+      if (item.chain) chainsSet.add(item.chain);
+      totalFloorUsd += item.floorPriceUsd || 0;
+    });
+
+    let nfts = allTenantNfts;
+    if (chain && chain !== 'ALL') {
+      nfts = nfts.filter((n) => n.chain?.toLowerCase() === chain.toLowerCase());
+    }
+    if (vaultId && vaultId !== 'ALL') {
+      nfts = nfts.filter((n) => n.vaultAccountId === vaultId || n.vaultAccount?.name === vaultId);
+    }
+    if (search && search.trim()) {
+      const q = search.trim().toLowerCase();
+      nfts = nfts.filter(
+        (n) =>
+          n.name?.toLowerCase().includes(q) ||
+          n.collection?.toLowerCase().includes(q) ||
+          n.tokenId?.toLowerCase().includes(q) ||
+          n.contractAddress?.toLowerCase().includes(q) ||
+          n.vaultAccount?.name?.toLowerCase().includes(q)
+      );
+    }
+
+    res.json({
+      metrics: {
+        totalNfts: allTenantNfts.length,
+        collectionsCount: collectionsSet.size,
+        totalFloorUsd,
+        vaultsCount: vaultsSet.size,
+        chainsCount: chainsSet.size,
+      },
+      nfts: nfts.map((n) => ({
+        id: n.id,
+        name: n.name,
+        collection: n.collection,
+        tokenStandard: n.tokenStandard,
+        tokenId: n.tokenId,
+        contractAddress: n.contractAddress,
+        chain: n.chain,
+        ownerAddress: n.ownerAddress,
+        imageUrl: n.imageUrl,
+        floorPriceNative: n.floorPriceNative,
+        floorPriceSymbol: n.floorPriceSymbol,
+        floorPriceUsd: n.floorPriceUsd,
+        status: n.status,
+        vaultId: n.vaultAccountId,
+        vaultName: n.vaultAccount?.name || 'Vault',
+        traits: n.traits || [],
+        provenance: n.provenance || [],
+        createdAt: n.createdAt,
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/console/nfts/:id
+consoleRouter.get('/nfts/:id', async (req, res, next) => {
+  try {
+    const nft = await prisma.nftAsset.findUnique({
+      where: { id: req.params.id },
+      include: { vaultAccount: true },
+    });
+    if (!nft) return res.status(404).json({ error: 'NFT not found' });
+    res.json(nft);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/console/nfts/transfer
+consoleRouter.post('/nfts/transfer', async (req, res, next) => {
+  try {
+    const { nftId, destinationType, destinationVaultId, destinationAddress, memo } = req.body;
+    const nft = await prisma.nftAsset.findUnique({
+      where: { id: nftId },
+      include: { vaultAccount: true },
+    });
+    if (!nft) return res.status(404).json({ error: 'NFT not found' });
+
+    let newOwner = nft.ownerAddress;
+    let newVaultId = nft.vaultAccountId;
+    let destName = destinationAddress;
+
+    if (destinationType === 'internal') {
+      const destVault = await prisma.vaultAccount.findUnique({
+        where: { id: destinationVaultId },
+        include: { wallets: { include: { addresses: true } } },
+      });
+      if (!destVault) return res.status(404).json({ error: 'Destination vault not found' });
+      newVaultId = destVault.id;
+      destName = destVault.name;
+      const matchingWallet =
+        destVault.wallets.find(
+          (w) => w.assetId?.toLowerCase() === nft.floorPriceSymbol?.toLowerCase()
+        ) || destVault.wallets[0];
+      if (matchingWallet?.addresses?.[0]?.address) {
+        newOwner = matchingWallet.addresses[0].address;
+      }
+    }
+
+    const prevProv = Array.isArray(nft.provenance) ? nft.provenance : [];
+    const newProvEntry = {
+      event: destinationType === 'internal' ? 'Internal Vault Transfer' : 'External Whitelist Transfer',
+      detail: `Transferred to ${destName} ${memo ? `• ${memo}` : ''}`,
+      date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+    };
+
+    const updated = await prisma.nftAsset.update({
+      where: { id: nftId },
+      data: {
+        vaultAccountId: newVaultId,
+        ownerAddress: newOwner,
+        provenance: [newProvEntry, ...prevProv],
+      },
+      include: { vaultAccount: true },
+    });
+
+    res.json({ success: true, nft: updated });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* =========================================================================
+   WHITELISTED WALLETS & DESTINATION ENTITIES API
+   ========================================================================= */
+
+// GET /api/console/whitelisted-wallets
+consoleRouter.get('/whitelisted-wallets', async (req, res, next) => {
+  try {
+    const { tenantId } = await resolveConsoleContext(req);
+    if (!tenantId) return res.json([]);
+
+    const externalWallets = await prisma.externalWallet.findMany({
+      where: { tenantId },
+      include: { assets: true },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    res.json(
+      externalWallets.map((w) => ({
+        id: w.id,
+        name: w.name,
+        customerRefId: w.customerRefId,
+        entityType: w.entityType || 'External Wallet',
+        source: w.source || 'UI',
+        apiKeyName: w.apiKeyName || null,
+        beneficiary: w.beneficiary || null,
+        vasp: w.vasp || null,
+        country: w.country || null,
+        createdAt: w.createdAt,
+        assets: (w.assets || []).map((a) => ({
+          id: a.id,
+          assetId: a.assetId,
+          address: a.address,
+          tag: a.tag,
+          status: a.status || 'APPROVED',
+          createdAt: a.createdAt,
+        })),
+      }))
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/console/whitelisted-wallets
+consoleRouter.post('/whitelisted-wallets', async (req, res, next) => {
+  try {
+    const { tenantId, workspaceId } = await resolveConsoleContext(req);
+    const {
+      name,
+      entityType = 'External Wallet',
+      source = 'UI',
+      apiKeyName,
+      beneficiary,
+      vasp,
+      country,
+      initialNetwork,
+      initialAddress,
+      initialTag,
+    } = req.body;
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ error: 'Wallet entity name is required' });
+    }
+
+    const wallet = await prisma.externalWallet.create({
+      data: {
+        tenantId,
+        workspaceId,
+        name: name.trim(),
+        entityType,
+        source,
+        apiKeyName: apiKeyName || null,
+        beneficiary: beneficiary || null,
+        vasp: vasp || null,
+        country: country || null,
+      },
+    });
+
+    if (initialAddress && initialAddress.trim()) {
+      const assetId = (initialNetwork || 'ETH').toUpperCase();
+      await prisma.externalWalletAsset.create({
+        data: {
+          externalWalletId: wallet.id,
+          assetId,
+          address: initialAddress.trim(),
+          tag: initialTag || null,
+          status: 'APPROVED',
+        },
+      });
+
+      // Synchronize into AllowlistEntry for TAP policy validation
+      try {
+        await prisma.allowlistEntry.upsert({
+          where: {
+            tenantId_networkId_address: {
+              tenantId,
+              networkId: assetId,
+              address: initialAddress.trim(),
+            },
+          },
+          create: {
+            tenantId,
+            networkId: assetId,
+            address: initialAddress.trim(),
+            label: name.trim(),
+            status: 'ACTIVE',
+            addedBy: 'Console UI',
+          },
+          update: {
+            label: name.trim(),
+            status: 'ACTIVE',
+          },
+        });
+      } catch (e) {
+        console.warn('AllowlistEntry sync notice:', e.message);
+      }
+    }
+
+    const result = await prisma.externalWallet.findUnique({
+      where: { id: wallet.id },
+      include: { assets: true },
+    });
+
+    res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/console/whitelisted-wallets/:walletId/assets
+consoleRouter.post('/whitelisted-wallets/:walletId/assets', async (req, res, next) => {
+  try {
+    const { walletId } = req.params;
+    const { network, address, tag } = req.body;
+
+    if (!address || !address.trim()) {
+      return res.status(400).json({ error: 'Address is required' });
+    }
+
+    const wallet = await prisma.externalWallet.findUnique({ where: { id: walletId } });
+    if (!wallet) return res.status(404).json({ error: 'Wallet entity not found' });
+
+    const assetId = (network || 'ETH').toUpperCase();
+
+    const asset = await prisma.externalWalletAsset.upsert({
+      where: {
+        externalWalletId_assetId_address: {
+          externalWalletId: walletId,
+          assetId,
+          address: address.trim(),
+        },
+      },
+      create: {
+        externalWalletId: walletId,
+        assetId,
+        address: address.trim(),
+        tag: tag || null,
+        status: 'APPROVED',
+      },
+      update: {
+        tag: tag || null,
+        status: 'APPROVED',
+      },
+    });
+
+    // Synchronize into AllowlistEntry
+    try {
+      await prisma.allowlistEntry.upsert({
+        where: {
+          tenantId_networkId_address: {
+            tenantId: wallet.tenantId,
+            networkId: assetId,
+            address: address.trim(),
+          },
+        },
+        create: {
+          tenantId: wallet.tenantId,
+          networkId: assetId,
+          address: address.trim(),
+          label: `${wallet.name} (${assetId})`,
+          status: 'ACTIVE',
+          addedBy: 'Console UI',
+        },
+        update: {
+          status: 'ACTIVE',
+        },
+      });
+    } catch (e) {
+      console.warn('AllowlistEntry sync notice:', e.message);
+    }
+
+    res.status(201).json(asset);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/console/whitelisted-wallets/:walletId
+consoleRouter.delete('/whitelisted-wallets/:walletId', async (req, res, next) => {
+  try {
+    const { walletId } = req.params;
+    await prisma.externalWalletAsset.deleteMany({ where: { externalWalletId: walletId } });
+    await prisma.externalWallet.deleteMany({ where: { id: walletId } });
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/console/whitelisted-wallets/:walletId/assets/:assetId/:address
+consoleRouter.delete('/whitelisted-wallets/:walletId/assets/:assetId/:address', async (req, res, next) => {
+  try {
+    const { walletId, assetId, address } = req.params;
+    await prisma.externalWalletAsset.deleteMany({
+      where: {
+        externalWalletId: walletId,
+        assetId: assetId.toUpperCase(),
+        address,
+      },
+    });
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* =========================================================================
+   DEVELOPER HUB CONSOLE APIS
+   ========================================================================= */
+
+// GET /api/console/developer/overview
+consoleRouter.get('/developer/overview', async (req, res, next) => {
+  try {
+    const { tenantId } = await resolveConsoleContext(req);
+    if (!tenantId) return res.json({ application: null, apiKeys: [], webhooks: [], ipAllowlist: [], logs: [] });
+
+    // 1. Applications & API Keys
+    let app = await prisma.developerApplication.findFirst({
+      where: { tenantId },
+      include: {
+        apiKeys: { orderBy: { createdAt: 'desc' } },
+        eventLogs: { take: 50, orderBy: { createdAt: 'desc' } },
+      },
+    });
+
+    if (!app) {
+      app = await prisma.developerApplication.create({
+        data: {
+          tenantId,
+          name: 'Primary Treasury Bot',
+          environment: 'SANDBOX',
+          rateLimitRpm: 600,
+        },
+        include: {
+          apiKeys: true,
+          eventLogs: true,
+        },
+      });
+    }
+
+    // 2. Webhooks
+    const webhooks = await prisma.webhookEndpoint.findMany({
+      where: { tenantId },
+      include: {
+        deliveries: { take: 5, orderBy: { deliveredAt: 'desc' } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // 3. IP Allowlist
+    let principal = await prisma.apiPrincipal.findFirst({
+      where: { tenantId, name: 'Developer IP Allowlist' },
+      include: { ipEntries: true },
+    });
+    if (!principal) {
+      principal = await prisma.apiPrincipal.create({
+        data: {
+          tenantId,
+          name: 'Developer IP Allowlist',
+          apiKey: `dev_ip_${tenantId.replace(/-/g, '')}`,
+          publicKeyPem: 'N/A (IP Allowlist Storage)',
+          role: 'OPERATOR',
+        },
+        include: { ipEntries: true },
+      });
+    }
+
+    // 4. API Logs
+    const logs = await prisma.developerEventLog.findMany({
+      where: { application: { tenantId } },
+      take: 50,
+      orderBy: { createdAt: 'desc' },
+    });
+
+    res.json({
+      application: app,
+      apiKeys: app.apiKeys || [],
+      webhooks,
+      ipAllowlist: principal.ipEntries || [],
+      logs,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/console/developer/ip-allowlist
+consoleRouter.get('/developer/ip-allowlist', async (req, res, next) => {
+  try {
+    const { tenantId } = await resolveConsoleContext(req);
+    if (!tenantId) return res.json([]);
+
+    const principal = await prisma.apiPrincipal.findFirst({
+      where: { tenantId, name: 'Developer IP Allowlist' },
+      include: { ipEntries: { orderBy: { createdAt: 'desc' } } },
+    });
+    res.json(principal?.ipEntries || []);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/console/developer/ip-allowlist
+consoleRouter.post('/developer/ip-allowlist', async (req, res, next) => {
+  try {
+    const { tenantId } = await resolveConsoleContext(req);
+    if (!tenantId) return res.status(400).json({ message: 'No active tenant context' });
+
+    const { ipOrCidr, description } = req.body;
+    if (!ipOrCidr) return res.status(400).json({ message: 'IP address or CIDR block is required' });
+
+    let principal = await prisma.apiPrincipal.findFirst({
+      where: { tenantId, name: 'Developer IP Allowlist' },
+    });
+    if (!principal) {
+      principal = await prisma.apiPrincipal.create({
+        data: {
+          tenantId,
+          name: 'Developer IP Allowlist',
+          apiKey: `dev_ip_${tenantId.replace(/-/g, '')}`,
+          publicKeyPem: 'N/A (IP Allowlist Storage)',
+          role: 'OPERATOR',
+        },
+      });
+    }
+
+    const entry = await prisma.ipAllowlistEntry.create({
+      data: {
+        apiPrincipalId: principal.id,
+        ipOrCidr: ipOrCidr.trim(),
+        description: description ? description.trim() : 'Developer Allowlist',
+      },
+    });
+
+    res.status(201).json(entry);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/console/developer/ip-allowlist/:id
+consoleRouter.delete('/developer/ip-allowlist/:id', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    await prisma.ipAllowlistEntry.deleteMany({ where: { id } });
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }

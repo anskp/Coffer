@@ -9,6 +9,8 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { TransferModal } from './components/TransferModal';
 import { ActivityDrawer } from './components/ActivityDrawer';
+import { QuickSearchModal } from './components/QuickSearchModal';
+import { ActionModals } from './components/ActionModals';
 import { Login } from './pages/Login';
 
 import { Dashboard } from './pages/Dashboard';
@@ -24,19 +26,50 @@ import { AuditLogs } from './pages/AuditLogs';
 import { SystemHealth } from './pages/SystemHealth';
 import { Settings } from './pages/Settings';
 import { AssetsView } from './pages/AssetsView';
+import { NftsView } from './pages/NftsView';
 import { WhitelistedAddresses } from './pages/WhitelistedAddresses';
 import { DeveloperCenter } from './pages/DeveloperCenter';
 import { Docs } from './pages/Docs';
+import { ProfileView } from './pages/ProfileView';
+import { FinancialApps } from './pages/FinancialApps';
 import { fetchDashboard } from './services/api';
 
 function MainConsole() {
   const { isAuthenticated, loading } = useAuth();
   const [currentTab, setCurrentTab] = useState('accounts'); // Default to Accounts
+  const [settingsInitialTab, setSettingsInitialTab] = useState('users');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [showActivityDrawer, setShowActivityDrawer] = useState(false);
+  const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
+  const [activeActionModal, setActiveActionModal] = useState(null); // '2fa' | 'resetPassword' | 'logout' | null
+  const [toastText, setToastText] = useState('');
   const [pendingApprovalsCount, setPendingApprovalsCount] = useState(0);
+
+  const showToast = (msg) => {
+    setToastText(msg);
+    setTimeout(() => setToastText(''), 2500);
+  };
+
+  const handleNavigate = (tab, subTab) => {
+    if (tab === 'settings' && subTab) {
+      setSettingsInitialTab(subTab);
+    }
+    setCurrentTab(tab);
+  };
+
+  // Global ⌘K / Ctrl+K listener
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsQuickSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const checkBadgeCount = async () => {
     if (!isAuthenticated) return;
@@ -93,12 +126,14 @@ function MainConsole() {
       case 'approvals':
         return 'Security';
       case 'developer':
-        return 'Developer center';
+        return 'Dev Hub';
       case 'docs':
         return 'API Documentation';
       case 'settings':
       case 'users':
         return 'Settings';
+      case 'profile':
+        return 'Profile';
       default:
         return 'Accounts';
     }
@@ -106,6 +141,8 @@ function MainConsole() {
 
   const renderContent = () => {
     switch (currentTab) {
+      case 'profile':
+        return <ProfileView onOpenActionModal={(type) => setActiveActionModal(type)} />;
       case 'accounts':
       case 'vaults':
         return <Vaults onTransferClick={() => setShowTransferModal(true)} />;
@@ -117,39 +154,21 @@ function MainConsole() {
           />
         );
       case 'settings':
-        return <Settings />;
+        return <Settings initialTab={settingsInitialTab} />;
       case 'nfts':
-        return (
-          <div className="p-8 max-w-7xl mx-auto space-y-4">
-            <h2 className="text-base font-bold text-[#111827]">NFT Collections</h2>
-            <div className="border border-[#E5E7EB] rounded-2xl p-12 text-center bg-white">
-              <p className="text-xs text-[#6B7280]">
-                Institutional NFT custody vault portfolio. No tokens currently held in cold storage.
-              </p>
-            </div>
-          </div>
-        );
+        return <NftsView onNavigateToVaults={() => setCurrentTab('accounts')} />;
       case 'whitelisted':
-        return <WhitelistedAddresses />;
+        return <WhitelistedAddresses onTransferClick={() => setShowTransferModal(true)} />;
       case 'transactions':
       case 'transfers':
-        return <Transfers />;
+        return <Transfers onTransferClick={() => setShowTransferModal(true)} />;
       case 'approvals':
         return <Approvals />;
       case 'connections':
       case 'mpc':
         return <MpcCluster />;
       case 'apps':
-        return (
-          <div className="p-8 max-w-7xl mx-auto space-y-4">
-            <h2 className="text-base font-bold text-[#111827]">Financial Applications</h2>
-            <div className="border border-[#E5E7EB] rounded-2xl p-12 text-center bg-white">
-              <p className="text-xs text-[#6B7280]">
-                Institutional DeFi integrations, liquidity hubs, and staking connectors.
-              </p>
-            </div>
-          </div>
-        );
+        return <FinancialApps onTransferClick={() => setShowTransferModal(true)} />;
       case 'security':
         return <Approvals />;
       case 'developer':
@@ -157,7 +176,7 @@ function MainConsole() {
       case 'docs':
         return <Docs onNavigateToConsole={() => setCurrentTab('accounts')} />;
       case 'users':
-        return <Settings />;
+        return <Settings initialTab="users" />;
       case 'groups':
         return <Groups />;
       case 'api-principals':
@@ -177,12 +196,14 @@ function MainConsole() {
     <div className="flex h-screen w-screen overflow-hidden bg-white">
       <Sidebar
         currentTab={currentTab}
-        setCurrentTab={setCurrentTab}
+        onNavigate={handleNavigate}
         isCollapsed={isSidebarCollapsed}
         setIsCollapsed={setIsSidebarCollapsed}
         mobileOpen={mobileSidebarOpen}
         setMobileOpen={setMobileSidebarOpen}
         pendingApprovalsCount={pendingApprovalsCount}
+        onOpenSearch={() => setIsQuickSearchOpen(true)}
+        onOpenActionModal={(type) => setActiveActionModal(type)}
       />
       <div className="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
         <Header
@@ -214,6 +235,28 @@ function MainConsole() {
           setShowTransferModal(true);
         }}
       />
+
+      <QuickSearchModal
+        isOpen={isQuickSearchOpen}
+        onClose={() => setIsQuickSearchOpen(false)}
+        onNavigate={handleNavigate}
+      />
+
+      <ActionModals
+        modalType={activeActionModal}
+        onClose={() => setActiveActionModal(null)}
+        onShowToast={showToast}
+      />
+
+      {toastText && (
+        <div
+          id="toastBanner"
+          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#111827] text-white text-[12.5px] font-medium shadow-lg popover-animate"
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          <span>{toastText}</span>
+        </div>
+      )}
     </div>
   );
 }

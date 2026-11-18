@@ -1,87 +1,73 @@
 /**
  * @file components/Header.jsx
- * @description Top institutional header styled with the signature electric blue theme
- * matching the 3D vault safe aesthetic.
+ * @description Top institutional header styled with crisp white theme matching demo HTML,
+ * dark typography, and minimalist layout.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Menu,
   ChevronDown,
   Bell,
   Plus,
   PanelRight,
-  ShieldCheck,
-  Check,
   LogOut,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { fetchWorkspaces } from '../services/api';
 
 export function Header({
   currentTitle = 'Accounts',
-  currentTab = 'accounts',
   onTransferClick,
   onToggleActivity,
   onToggleMobileMenu,
   pendingApprovalsCount = 0,
 }) {
-  const { user, activeWorkspace, logout } = useAuth();
+  const { user, activeWorkspace, setActiveWorkspace, logout } = useAuth();
   const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifDismissed, setNotifDismissed] = useState(false);
+  const [workspacesList, setWorkspacesList] = useState([]);
 
-  const workspaceName = activeWorkspace?.name || 'copym - anas kp';
-  const orgName = user?.organizationName || user?.tenant?.name || 'coffer - Treasury Prod';
-
-  // Dynamic subtitle based on active tab
-  const getSubtitle = () => {
-    switch (currentTab) {
-      case 'accounts':
-      case 'vaults':
-        return 'Institutional multi-party computation vaults & wallets directory';
-      case 'assets':
-        return 'Unified cross-vault custody balances, addresses & MPC transfers';
-      case 'transactions':
-      case 'transfers':
-        return 'Audit trail of external settlements and internal vault rebalances';
-      case 'whitelisted':
-        return 'Authorized destination addresses & counterparty routing rules';
-      case 'security':
-      case 'approvals':
-        return 'Transaction authorization policies & quorum threshold rules';
-      case 'developer':
-        return 'API keys, webhooks, and institutional integration endpoints';
-      case 'docs':
-        return 'Full Fireblocks-compatible REST API reference specification';
-      case 'settings':
-        return 'Tenant configuration, MPC key management, and identity controls';
-      default:
-        return 'Institutional digital asset custody platform';
+  useEffect(() => {
+    let isMounted = true;
+    async function loadWs() {
+      try {
+        const list = await fetchWorkspaces();
+        if (isMounted && Array.isArray(list) && list.length > 0) {
+          setWorkspacesList(list);
+        }
+      } catch {
+        // ignore
+      }
     }
-  };
+    loadWs();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const workspaceName = activeWorkspace?.name || user?.workspaces?.[0]?.name || 'Workspace';
 
   const badgeCount = notifDismissed ? 0 : Math.max(pendingApprovalsCount, 1);
 
   return (
-    <header className="sticky top-0 z-20 h-[68px] bg-[#2563EB] text-white border-b border-blue-400/20 px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4 select-none shrink-0 shadow-xs">
-      {/* Left: Mobile Menu + Dynamic Page Title & Subtitle */}
+    <header className="sticky top-0 z-20 h-[56px] bg-white border-b border-[#EFEFEF] px-4 sm:px-7 flex items-center justify-between gap-4 shrink-0">
+      {/* Left: Mobile Menu + Clean Page Title (No Subtitle) */}
       <div className="flex items-center gap-3 min-w-0">
         {onToggleMobileMenu && (
           <button
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 -ml-2 rounded-xl text-white hover:bg-blue-600/50 transition cursor-pointer shrink-0"
+            className="lg:hidden p-2 -ml-2 rounded-xl text-[#4B5563] hover:bg-[#F4F5F7] transition cursor-pointer shrink-0"
             aria-label="Open Menu"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
         <div className="min-w-0">
-          <h1 className="text-[18px] sm:text-[19px] font-bold tracking-tight text-white leading-tight truncate">
+          <h1 className="text-[17px] font-bold tracking-[-0.02em] text-[#111827] leading-tight truncate">
             {currentTitle}
           </h1>
-          <p className="hidden sm:block text-[11.5px] text-blue-100 mt-0.5 truncate">
-            {getSubtitle()}
-          </p>
         </div>
       </div>
 
@@ -96,10 +82,10 @@ export function Header({
             }}
             className="text-right group cursor-pointer focus:outline-hidden"
           >
-            <div className="text-[10.5px] font-medium text-blue-200 leading-tight">Workspace</div>
-            <div className="flex items-center justify-end gap-1.5 text-[13px] font-semibold text-white mt-0.5">
+            <div className="text-[10.5px] font-medium text-[#9CA3AF] leading-tight">Workspace</div>
+            <div className="flex items-center justify-end gap-1.5 text-[13px] font-semibold text-[#111827] mt-0.5">
               <span className="truncate max-w-[140px] sm:max-w-[200px]">{workspaceName}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-blue-200 group-hover:text-white transition shrink-0" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#111827] transition shrink-0" />
             </div>
           </button>
 
@@ -111,17 +97,37 @@ export function Header({
               <div className="px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
                 Switch Workspace
               </div>
-              <div className="w-full px-3.5 py-2 text-left text-[13px] font-semibold text-[#111827] bg-[#F4F5F7] flex items-center justify-between">
-                <span className="truncate">{workspaceName}</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-              </div>
-              <div className="w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#4B5563] hover:bg-[#F4F5F7] flex items-center justify-between transition cursor-pointer">
-                <span className="truncate">{orgName}</span>
+              <div className="space-y-0.5">
+                {(workspacesList.length > 0 ? workspacesList : (activeWorkspace ? [activeWorkspace] : [{ id: 'default', name: workspaceName }])).map((ws) => {
+                  const isCurrent = activeWorkspace?.id ? ws.id === activeWorkspace.id : ws.name === workspaceName;
+                  return (
+                    <button
+                      key={ws.id || ws.name}
+                      type="button"
+                      onClick={() => {
+                        if (setActiveWorkspace) {
+                          setActiveWorkspace(ws);
+                          localStorage.setItem('coffer_workspace', JSON.stringify(ws));
+                        }
+                        setShowWorkspaceMenu(false);
+                      }}
+                      className={`w-full px-3.5 py-2 text-left text-[13px] flex items-center justify-between transition cursor-pointer ${
+                        isCurrent
+                          ? 'font-semibold text-[#111827] bg-[#F4F5F7]'
+                          : 'font-medium text-[#4B5563] hover:bg-[#F4F5F7]'
+                      }`}
+                    >
+                      <span className="truncate">{ws.name}</span>
+                      {isCurrent && <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />}
+                    </button>
+                  );
+                })}
               </div>
               <div className="pt-2 mt-1 border-t border-[#EFEFEF]">
                 <button
+                  type="button"
                   onClick={logout}
-                  className="w-full px-3.5 py-2 text-left text-[12px] font-semibold text-red-600 hover:bg-red-50 flex items-center gap-2 transition cursor-pointer"
+                  className="w-full px-3.5 py-2 text-left text-[12px] font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Log Out</span>
@@ -138,7 +144,7 @@ export function Header({
               setShowNotifications(!showNotifications);
               setShowWorkspaceMenu(false);
             }}
-            className="relative p-2 rounded-full text-blue-100 hover:text-white hover:bg-blue-600/40 transition cursor-pointer"
+            className="relative p-2 rounded-full text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer"
             aria-label="Notifications"
           >
             <Bell className="w-[19px] h-[19px] stroke-[1.8]" />
@@ -184,20 +190,20 @@ export function Header({
           )}
         </div>
 
-        {/* Crisp White Pill Button: Transfer + */}
+        {/* Primary Dark Pill Button: Transfer + */}
         <button
           onClick={onTransferClick}
-          className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white hover:bg-blue-50 text-[#1D4ED8] text-[12.5px] sm:text-[13px] font-bold shadow-md transition cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#111827] hover:bg-black text-white text-[12.5px] sm:text-[13px] font-bold shadow-xs transition cursor-pointer"
         >
           <span>Transfer</span>
-          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
         </button>
 
         {/* Right Panel Toggle Icon Button (Activity Drawer) */}
         {onToggleActivity && (
           <button
             onClick={onToggleActivity}
-            className="p-2 rounded-xl text-blue-100 hover:text-white hover:bg-blue-600/40 transition cursor-pointer"
+            className="p-2 rounded-xl text-[#6B7280] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer"
             title="Toggle Live Ledger Feed"
           >
             <PanelRight className="w-[19px] h-[19px] stroke-[1.75]" />
@@ -207,3 +213,4 @@ export function Header({
     </header>
   );
 }
+export default Header;

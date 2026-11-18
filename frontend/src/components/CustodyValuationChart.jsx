@@ -4,9 +4,17 @@
  * Renders SVG splines with gradient fill, hover crosshair, and responsive valuation tooltip.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { formatUSD } from '../utils/formatters';
+
+function formatCompactVal(val) {
+  if (val <= 0) return '$0';
+  if (val >= 1000000) return `$${(val / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (val >= 10000) return `$${(val / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  if (val >= 100) return `$${Math.round(val)}`;
+  return `$${val.toFixed(2)}`;
+}
 
 const CHART_POINTS = [
   { day: '01 Nov', date: 'Nov 01, 2026', x: 65, y: 110, valueMultiplier: 0.94 },
@@ -24,9 +32,18 @@ export function CustodyValuationChart({ totalValuationUsd = 0 }) {
   const [selectedRange, setSelectedRange] = useState('01–07 Nov');
 
   const activePoint = CHART_POINTS[activeIdx] || CHART_POINTS[2];
-  const displayValuation = totalValuationUsd > 0
-    ? totalValuationUsd * activePoint.valueMultiplier
-    : 14820450 * activePoint.valueMultiplier;
+  const displayValuation = totalValuationUsd * activePoint.valueMultiplier;
+
+  const yTicks = useMemo(() => {
+    const base = totalValuationUsd > 0 ? totalValuationUsd : 100;
+    return [
+      formatCompactVal(base * 1.08),
+      formatCompactVal(base * 1.04),
+      formatCompactVal(base * 1.0),
+      formatCompactVal(base * 0.96),
+      formatCompactVal(base * 0.92),
+    ];
+  }, [totalValuationUsd]);
 
   return (
     <section className="py-7 border-b border-[#EFEFEF]">
@@ -89,11 +106,11 @@ export function CustodyValuationChart({ totalValuationUsd = 0 }) {
 
           {/* Y-Axis Labels */}
           <g fill="#9CA3AF" fontSize="11" fontFamily="inherit">
-            <text x="0" y="26">$15M</text>
-            <text x="0" y="62">$14M</text>
-            <text x="0" y="98">$13M</text>
-            <text x="0" y="134">$12M</text>
-            <text x="0" y="170">$11M</text>
+            <text x="0" y="26">{yTicks[0]}</text>
+            <text x="0" y="62">{yTicks[1]}</text>
+            <text x="0" y="98">{yTicks[2]}</text>
+            <text x="0" y="134">{yTicks[3]}</text>
+            <text x="0" y="170">{yTicks[4]}</text>
           </g>
 
           {/* Previous Period Orange Spline */}

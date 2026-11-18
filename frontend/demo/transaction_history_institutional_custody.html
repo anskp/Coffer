@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transaction History — Coffer Institutional Custody</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --border-hairline: #EFEFEF;
+      --pill-bg: #F4F5F7;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFFFF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D1D5DB;
+    }
+
+    /* Pulsing dot animation for Broadcasting status */
+    @keyframes pulseDot {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+    }
+    .dot-pulse {
+      animation: pulseDot 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Modal entrance transition */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .modal-animate {
+      animation: modalFadeIn 0.16s ease-out forwards;
+    }
+
+    /* Toast transition */
+    @keyframes toastSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-animate {
+      animation: toastSlideUp 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 min-h-screen selection:bg-gray-900 selection:text-white">
+
+  <!-- Main Standalone Container -->
+  <main class="w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
+
+    <!-- Page Title Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[#EFEFEF]">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-[20px] font-semibold tracking-tight text-gray-900">Transaction History</h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F4F5F7] text-gray-600 border border-[#EFEFEF]">
+            MPC Audit Ledger
+          </span>
+        </div>
+        <p class="text-[13px] text-gray-500 mt-1">
+          Real-time institutional custody settlement log, on-chain confirmations, and multi-party quorum approvals.
+        </p>
+      </div>
+
+      <!-- Summary Quick Metrics (Flat, Hairline) -->
+      <div class="flex items-center gap-3 self-start sm:self-auto">
+        <div class="px-3.5 py-2 rounded-lg border border-[#EFEFEF] bg-white">
+          <div class="text-[11px] font-medium text-gray-400 uppercase tracking-wider">24h Settled Volume</div>
+          <div class="text-[14px] font-semibold text-gray-900 mt-0.5 tabular-nums">$4,812,690.00</div>
+        </div>
+        <div class="px-3.5 py-2 rounded-lg border border-[#EFEFEF] bg-white">
+          <div class="text-[11px] font-medium text-gray-400 uppercase tracking-wider">Pending Quorum</div>
+          <div id="headerPendingCount" class="text-[14px] font-semibold text-amber-600 mt-0.5 tabular-nums">2 Transactions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Filter & Action Toolbar (Flat, Hairline-Separated) -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 py-4 border-b border-[#EFEFEF]">
+
+      <!-- Status Filter Tabs -->
+      <div id="statusTabsContainer" class="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0" role="tablist" aria-label="Transaction Status Filters">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Search, Chain/Asset Dropdown & Export CSV -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+        <!-- Search Input -->
+        <div class="relative flex-1 sm:w-72">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search asset, vault, destination, hash..."
+            class="w-full pl-9 pr-8 py-1.5 text-[13px] bg-white border border-[#EFEFEF] rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:border-gray-400 transition-colors"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            title="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 p-0.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Asset / Network Dropdown Filter -->
+        <div class="relative">
+          <select
+            id="assetFilterSelect"
+            aria-label="Filter by Asset or Network"
+            class="appearance-none pl-3 pr-8 py-1.5 text-[13px] font-medium bg-white border border-[#EFEFEF] rounded-lg text-gray-700 hover:border-gray-300 focus:outline-none focus:border-gray-400 transition-colors cursor-pointer"
+          >
+            <option value="ALL">All Assets &amp; Chains</option>
+            <option value="BTC">BTC · Bitcoin</option>
+            <option value="ETH">ETH · Ethereum</option>
+            <option value="USDC">USDC · Stablecoin</option>
+            <option value="USDT">USDT · Stablecoin</option>
+            <option value="SOL">SOL · Solana</option>
+            <option value="POL">POL · Polygon</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+
+        <!-- Export CSV Button -->
+        <button
+          id="exportCsvBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-gray-700 bg-white border border-[#EFEFEF] rounded-lg hover:bg-[#F4F5F7] hover:text-gray-900 active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap"
+        >
+          <svg class="w-3.5 h-3.5 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Export CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Flat, Hairline-Separated Transaction History Table -->
+    <div class="w-full overflow-x-auto border-b border-[#EFEFEF]">
+      <table class="w-full text-left border-collapse min-w-[1040px]">
+        <thead>
+          <tr class="border-b border-[#EFEFEF] text-[11px] font-medium uppercase tracking-wider text-gray-400 bg-white">
+            <th class="py-3 pl-3 pr-3 font-medium">Asset</th>
+            <th class="py-3 px-3 font-medium">Source</th>
+            <th class="py-3 px-3 font-medium">Destination</th>
+            <th class="py-3 px-3 font-medium text-right">Amount</th>
+            <th class="py-3 px-3 font-medium">Status</th>
+            <th class="py-3 px-3 font-medium">Txn</th>
+            <th class="py-3 pl-3 pr-3 font-medium text-right">Time</th>
+          </tr>
+        </thead>
+        <tbody id="transactionsTableBody" class="divide-y divide-[#EFEFEF] text-[13px]">
+          <!-- Rows rendered dynamically via safe DOM APIs -->
+        </tbody>
+      </table>
+
+      <!-- Empty State (Shown when filters return 0 rows) -->
+      <div id="emptyState" class="hidden py-16 px-4 text-center">
+        <div class="w-10 h-10 rounded-full bg-[#F4F5F7] border border-[#EFEFEF] flex items-center justify-center mx-auto mb-3 text-gray-400">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <p class="text-[14px] font-medium text-gray-900">No matching transactions found</p>
+        <p class="text-[13px] text-gray-500 mt-1">Adjust your status tab, asset filter, or search query to view custody records.</p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="mt-4 inline-flex items-center px-3 py-1.5 text-[12px] font-medium text-gray-700 bg-[#F4F5F7] hover:bg-gray-200/70 rounded-lg transition-colors cursor-pointer"
+        >
+          Reset all filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Pagination & Row Count Footer -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 text-[12px] text-gray-500">
+      <div id="footerCountText">
+        Showing 1–10 of 10 transactions
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-gray-400 hidden sm:inline">UTC+00:00 Institutional Time</span>
+        <span class="text-gray-300 hidden sm:inline">•</span>
+        <div class="inline-flex items-center gap-1">
+          <button
+            type="button"
+            disabled
+            class="px-2.5 py-1 rounded-md border border-[#EFEFEF] text-gray-300 bg-white cursor-not-allowed"
+          >
+            Previous
+          </button>
+          <span class="px-2.5 py-1 rounded-md bg-[#F4F5F7] text-gray-900 font-medium border border-[#EFEFEF]">
+            1
+          </span>
+          <button
+            type="button"
+            disabled
+            class="px-2.5 py-1 rounded-md border border-[#EFEFEF] text-gray-300 bg-white cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Centered Transaction Details Modal Overlay -->
+  <div
+    id="txnModalBackdrop"
+    class="hidden fixed inset-0 z-50 bg-gray-900/35 backdrop-blur-[1px] flex items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div
+      id="txnModalCard"
+      class="modal-animate w-full max-w-2xl bg-white border border-[#EFEFEF] rounded-xl shadow-xl overflow-hidden my-auto"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#EFEFEF]">
+        <div class="flex items-center gap-3">
+          <div id="modalAssetAvatar" class="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold text-[12px] shrink-0"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="modalTitle" class="text-[15px] font-semibold text-gray-900">Transaction Details</h2>
+              <span id="modalTxnIdBadge" class="font-mono-code text-[11px] px-2 py-0.5 rounded bg-[#F4F5F7] text-gray-600 border border-[#EFEFEF]"></span>
+            </div>
+            <p id="modalNetworkSubtitle" class="text-[12px] text-gray-500 mt-0.5"></p>
+          </div>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close transaction details"
+          class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-[#F4F5F7] transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-6 py-5 space-y-5 max-h-[80vh] overflow-y-auto">
+
+        <!-- Amount & Status Banner -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-xl bg-[#FAFAFA] border border-[#EFEFEF]">
+          <div>
+            <div class="text-[11px] font-medium uppercase tracking-wider text-gray-400">Settlement Amount</div>
+            <div id="modalNativeAmount" class="text-[22px] font-semibold tracking-tight mt-0.5 tabular-nums"></div>
+            <div id="modalUsdAmount" class="text-[13px] text-gray-500 tabular-nums mt-0.5"></div>
+          </div>
+          <div class="flex flex-col sm:items-end gap-1.5">
+            <div id="modalStatusPill"></div>
+            <div id="modalDirectionTag" class="text-[11px] font-medium text-gray-500"></div>
+          </div>
+        </div>
+
+        <!-- Complete Transfer Route Card -->
+        <div>
+          <div class="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-2">Custody Transfer Route</div>
+          <div class="rounded-xl border border-[#EFEFEF] bg-white divide-y divide-[#EFEFEF]">
+            <!-- Source Block -->
+            <div class="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400">From</span>
+                  <span id="modalSourceName" class="text-[13px] font-semibold text-gray-900"></span>
+                  <span id="modalSourceBadge" class="font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-[#F4F5F7] text-gray-600 border border-[#EFEFEF]"></span>
+                </div>
+                <div id="modalSourceAddress" class="font-mono-code text-[12px] text-gray-500 mt-1 break-all"></div>
+              </div>
+              <button
+                id="copyModalSourceBtn"
+                type="button"
+                class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-gray-600 bg-[#F4F5F7] hover:bg-gray-200/70 rounded-md transition-colors cursor-pointer"
+              >
+                <span>Copy</span>
+              </button>
+            </div>
+
+            <!-- Destination Block -->
+            <div class="p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400">To</span>
+                  <span id="modalDestName" class="text-[13px] font-semibold text-gray-900"></span>
+                  <span id="modalDestEntityPill" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F4F5F7] text-gray-600 border border-[#EFEFEF]"></span>
+                </div>
+                <div id="modalDestAddress" class="font-mono-code text-[12px] text-gray-500 mt-1 break-all"></div>
+              </div>
+              <button
+                id="copyModalDestBtn"
+                type="button"
+                class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-gray-600 bg-[#F4F5F7] hover:bg-gray-200/70 rounded-md transition-colors cursor-pointer"
+              >
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- On-Chain & Custody Metadata Grid -->
+        <div>
+          <div class="text-[11px] font-medium uppercase tracking-wider text-gray-400 mb-2">On-Chain &amp; Custody Metadata</div>
+          <div class="rounded-xl border border-[#EFEFEF] divide-y divide-[#EFEFEF] text-[12px]">
+            <!-- Full Transaction Hash -->
+            <div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span class="text-gray-500 shrink-0">Transaction Hash</span>
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="modalFullHash" class="font-mono-code text-gray-900 truncate"></span>
+                <button
+                  id="copyModalHashBtn"
+                  type="button"
+                  title="Copy Transaction Hash"
+                  class="shrink-0 p-1 rounded hover:bg-[#F4F5F7] text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+                <button
+                  id="explorerLinkBtn"
+                  type="button"
+                  class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F4F5F7] hover:bg-gray-200/70 text-gray-700 font-medium text-[11px] transition-colors cursor-pointer"
+                >
+                  <span>Explorer</span>
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Two-Column Metadata Rows -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#EFEFEF]">
+              <div class="px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-gray-500">Internal Txn ID</span>
+                <span id="modalMetaTxnId" class="font-mono-code font-medium text-gray-900"></span>
+              </div>
+              <div class="px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-gray-500">Block Height</span>
+                <span id="modalMetaBlock" class="font-mono-code text-gray-900"></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#EFEFEF]">
+              <div class="px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-gray-500">Confirmations</span>
+                <span id="modalMetaConfirmations" class="font-medium text-gray-900"></span>
+              </div>
+              <div class="px-3.5 py-2.5 flex items-center justify-between">
+                <span class="text-gray-500">Network Gas Fee</span>
+                <span id="modalMetaFee" class="font-mono-code text-gray-900"></span>
+              </div>
+            </div>
+
+            <div class="px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-gray-500">Timestamp (UTC)</span>
+              <span id="modalMetaTimestamp" class="text-gray-900 font-medium"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MPC Signing & Policy Approval Log -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400">MPC Signing &amp; Policy Approval Log</span>
+            <span id="modalQuorumBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F4F5F7] text-gray-700 border border-[#EFEFEF]"></span>
+          </div>
+          <div id="modalApprovalTimeline" class="rounded-xl border border-[#EFEFEF] divide-y divide-[#EFEFEF] bg-white">
+            <!-- Populated dynamically via safe DOM methods -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 bg-[#FAFAFA] border-t border-[#EFEFEF] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div id="modalFooterHint" class="text-[12px] text-gray-500">
+          Cryptographically signed via Coffer MPC-CMP Engine
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            id="modalSecondaryCloseBtn"
+            type="button"
+            class="px-3.5 py-1.5 text-[13px] font-medium text-gray-700 bg-white border border-[#EFEFEF] rounded-lg hover:bg-[#F4F5F7] transition-colors cursor-pointer"
+          >
+            Close
+          </button>
+          <button
+            id="modalApproveBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-4 py-1.5 text-[13px] font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-lg shadow-xs active:scale-[0.99] transition-all cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Approve &amp; Broadcast (3/3)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Helper comparison functions to strictly avoid raw angle brackets in script
+      function isLt(a, b) {
+        return a - b !== Math.abs(a - b);
+      }
+
+      function isGt(a, b) {
+        return b - a !== Math.abs(b - a);
+      }
+
+      // Asset visual metadata
+      const ASSET_META = {
+        BTC: { name: 'Bitcoin', bg: '#F7931A', symbol: '₿' },
+        ETH: { name: 'Ethereum', bg: '#627EEA', symbol: 'Ξ' },
+        USDC: { name: 'USD Coin', bg: '#2775CA', symbol: '$' },
+        USDT: { name: 'Tether USD', bg: '#26A17B', symbol: '₮' },
+        SOL: { name: 'Solana', bg: '#14F195', textDark: true, symbol: 'S' },
+        POL: { name: 'Polygon', bg: '#8247E5', symbol: 'P' }
+      };
+
+      // 10 Realistic Institutional Custody Transactions
+      let transactions = [
+        {
+          id: 'TXN-88421',
+          asset: 'USDC',
+          network: 'Ethereum',
+          direction: 'outbound',
+          sourceName: 'Corporate Treasury',
+          sourceVaultId: 'VLT-8492-AX',
+          sourceAddress: '0x71C9A842F04E918B2301C994D0182E94B881A4E1',
+          destName: 'Anchorage Prime Settlement',
+          destEntity: 'External',
+          destAddress: '0x3B91E448A209C7F51D8204B6691E03C842F19D02',
+          nativeAmount: '-450,000.00 USDC',
+          usdAmount: '$450,000.00',
+          statusKey: 'pending',
+          statusLabel: 'Pending Signature (2/3)',
+          txnHash: 'Pending Broadcast',
+          relativeTime: '4 mins ago',
+          exactTime: '17 Nov 2026, 02:25',
+          blockHeight: 'Awaiting Mempool',
+          confirmations: '0 / 12 Pending Quorum',
+          gasFee: '0.0042 ETH ($13.86)',
+          quorumLabel: '2 of 3 Signatures Collected',
+          approvals: [
+            { actor: 'Anas KP', role: 'Treasury Initiator', status: 'Signed', time: '02:25 UTC', done: true },
+            { actor: 'Sarah Chen', role: 'VP Risk & Custody', status: 'Signed', time: '02:27 UTC', done: true },
+            { actor: 'Marcus Vance (You)', role: 'Chief Compliance Signer', status: 'Awaiting Signature', time: 'Action Required', done: false }
+          ]
+        },
+        {
+          id: 'TXN-88420',
+          asset: 'BTC',
+          network: 'Bitcoin',
+          direction: 'outbound',
+          sourceName: 'Cold Reserve',
+          sourceVaultId: 'VLT-3104-CR',
+          sourceAddress: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+          destName: 'Coinbase Prime Custody',
+          destEntity: 'External',
+          destAddress: 'bc1q9vza2e8x573nczrlzms0wvx3gsqjx7vavgkx0l',
+          nativeAmount: '-2.4500 BTC',
+          usdAmount: '$218,450.00',
+          statusKey: 'broadcasting',
+          statusLabel: 'Broadcasting',
+          txnHash: '0x9f4b82c1d04e77a3b9102f88c4190e552a1b71e2',
+          relativeTime: '11 mins ago',
+          exactTime: '17 Nov 2026, 02:18',
+          blockHeight: '#871,409 (In Mempool)',
+          confirmations: '1 / 6 Confirmations',
+          gasFee: '0.00018 BTC ($16.05)',
+          quorumLabel: '3 of 5 Quorum Verified',
+          approvals: [
+            { actor: 'Sarah Chen', role: 'VP Risk & Custody', status: 'Initiated', time: '02:15 UTC', done: true },
+            { actor: 'Anas KP', role: 'Treasury Signer', status: 'Signed', time: '02:16 UTC', done: true },
+            { actor: 'Elena Rostova', role: 'Managing Director', status: 'Signed & Broadcast', time: '02:18 UTC', done: true }
+          ]
+        },
+        {
+          id: 'TXN-88419',
+          asset: 'ETH',
+          network: 'Ethereum',
+          direction: 'inbound',
+          sourceName: 'External Counterparty',
+          sourceVaultId: 'EXT-OTC-09',
+          sourceAddress: '0x88E2C190F441A29D8731B5029E44A109C772B118',
+          destName: 'Corporate Treasury',
+          destEntity: 'Vault',
+          destAddress: '0x71C9A842F04E918B2301C994D0182E94B881A4E1',
+          nativeAmount: '+185.0000 ETH',
+          usdAmount: '$610,500.00',
+          statusKey: 'completed',
+          statusLabel: 'Completed',
+          txnHash: '0x4a19c8e3b702f91d4408a62c19e803b751d98c04',
+          relativeTime: '38 mins ago',
+          exactTime: '17 Nov 2026, 01:51',
+          blockHeight: '#21,208,944',
+          confirmations: '64 / 12 Confirmed',
+          gasFee: '0.0031 ETH ($10.23)',
+          quorumLabel: 'Inbound Policy Cleared (KYT)',
+          approvals: [
+            { actor: 'Chainalysis KYT Engine', role: 'Automated AML Screening', status: 'Passed (Low Risk)', time: '01:51 UTC', done: true },
+            { actor: 'Coffer Vault Policy #04', role: 'Auto-Credit Rule', status: 'Settled to Vault', time: '01:54 UTC', done: true }
+          ]
+        },
+        {
+          id: 'TXN-88418',
+          asset: 'USDT',
+          network: 'Arbitrum',
+          direction: 'internal',
+          sourceName: 'Corporate Treasury',
+          sourceVaultId: 'VLT-8492-AX',
+          sourceAddress: '0x71C9A842F04E918B2301C994D0182E94B881A4E1',
+          destName: 'DeFi & Settlement',
+          destEntity: 'Internal',
+          destAddress: '0x52D0B771E934A108C629F401B883D290E114C9A7',
+          nativeAmount: '-1,250,000.00 USDT',
+          usdAmount: '$1,250,000.00',
+          statusKey: 'completed',
+          statusLabel: 'Completed',
+          txnHash: '0x7c82d910e45b3a19f082c741d690b284e153a90f',
+          relativeTime: '1 hour ago',
+          exactTime: '17 Nov 2026, 01:12',
+          blockHeight: '#274,910,332',
+          confirmations: '142 / 20 Confirmed',
+          gasFee: '0.00014 ETH ($0.46)',
+          quorumLabel: 'Internal Rebalance (2 of 3)',
+          approvals: [
+            { actor: 'Anas KP', role: 'Treasury Initiator', status: 'Initiated', time: '01:10 UTC', done: true },
+            { actor: 'Marcus Vance', role: 'Compliance Signer', status: 'Signed & Settled', time: '01:12 UTC', done: true }
+          ]
+        },
+        {
+          id: 'TXN-88417',
+          asset: 'SOL',
+          network: 'Solana',
+          direction: 'outbound',
+          sourceName: 'DeFi & Settlement',
+          sourceVaultId: 'VLT-9921-DF',
+          sourceAddress: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+          destName: 'FalconX Liquidity Desk',
+          destEntity: 'External',
+          destAddress: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',
+          nativeAmount: '-3,200.00 SOL',
+          usdAmount: '$736,000.00',
+          statusKey: 'pending',
+          statusLabel: 'Pending Signature (2/3)',
+          txnHash: 'Pending Broadcast',
+          relativeTime: '2 hours ago',
+          exactTime: '17 Nov 2026, 00:34',
+          blockHeight: 'Awaiting Mempool',
+          confirmations: '0 / 32 Pending Quorum',
+          gasFee: '0.00005 SOL ($0.01)',
+          quorumLabel: '2 of 3 Signatures Collected',
+          approvals: [
+            { actor: 'Anas KP', role: 'Treasury Initiator', status: 'Signed', time: '00:34 UTC', done: true },
+            { actor: 'Elena Rostova', role: 'Managing Director', status: 'Signed', time: '00:41 UTC', done: true },
+            { actor: 'Sarah Chen (You)', role: 'VP Risk & Custody', status: 'Awaiting Signature', time: 'Action Required', done: false }
+          ]
+        },
+        {
+          id: 'TXN-88416',
+          asset: 'POL',
+          network: 'Polygon',
+          direction: 'outbound',
+          sourceName: 'DeFi & Settlement',
+          sourceVaultId: 'VLT-9921-DF',
+          sourceAddress: '0x52D0B771E934A108C629F401B883D290E114C9A7',
+          destName: 'Aave V3 Institutional Pool',
+          destEntity: 'Contract',
+          destAddress: '0x794a61358D6845594F94dc1DB02A252b5b4814aD',
+          nativeAmount: '-420,000.00 POL',
+          usdAmount: '$239,400.00',
+          statusKey: 'completed',
+          statusLabel: 'Completed',
+          txnHash: '0x1e94f02b83c7d61a9045e281b739c042f618d3a1',
+          relativeTime: '4 hours ago',
+          exactTime: '16 Nov 2026, 22:19',
+          blockHeight: '#64,390,118',
+          confirmations: '410 / 64 Confirmed',
+          gasFee: '0.082 POL ($0.05)',
+          quorumLabel: '3 of 5 Quorum Verified',
+          approvals: [
+            { actor: 'Anas KP', role: 'DeFi Operator', status: 'Initiated', time: '22:15 UTC', done: true },
+            { actor: 'Sarah Chen', role: 'VP Risk & Custody', status: 'Signed', time: '22:17 UTC', done: true },
+            { actor: 'Marcus Vance', role: 'Compliance Signer', status: 'Signed & Executed', time: '22:19 UTC', done: true }
+          ]
+        },
+        {
+          id: 'TXN-88415',
+          asset: 'USDC',
+          network: 'Base',
+          direction: 'outbound',
+          sourceName: 'DeFi & Settlement',
+          sourceVaultId: 'VLT-9921-DF',
+          sourceAddress: '0x52D0B771E934A108C629F401B883D290E114C9A7',
+          destName: 'Unverified OTC Counterparty',
+          destEntity: 'External',
+          destAddress: '0x0094F812B390C441E827A109D332B840F912E7C4',
+          nativeAmount: '-890,000.00 USDC',
+          usdAmount: '$890,000.00',
+          statusKey: 'failed',
+          statusLabel: 'Failed / Rejected',
+          txnHash: '0x0000000000000000000000000000000000000000',
+          relativeTime: '6 hours ago',
+          exactTime: '16 Nov 2026, 20:05',
+          blockHeight: 'Blocked Pre-Broadcast',
+          confirmations: 'Policy Engine Rejection',
+          gasFee: '$0.00 (Not Broadcast)',
+          quorumLabel: 'Blocked by Governance Rule #12',
+          approvals: [
+            { actor: 'Anas KP', role: 'Treasury Initiator', status: 'Initiated', time: '20:04 UTC', done: true },
+            { actor: 'Coffer Policy Guard', role: 'Whitelist Enforcement', status: 'Rejected: Destination Not Whitelisted', time: '20:05 UTC', done: false }
+          ]
+        },
+        {
+          id: 'TXN-88414',
+          asset: 'BTC',
+          network: 'Bitcoin',
+          direction: 'inbound',
+          sourceName: 'External Counterparty',
+          sourceVaultId: 'EXT-MINING-02',
+          sourceAddress: 'bc1q3498f02k9s8d7f6g5h4j3k2l1z9x8c7v6b5n4m',
+          destName: 'Cold Reserve',
+          destEntity: 'Vault',
+          destAddress: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+          nativeAmount: '+8.1250 BTC',
+          usdAmount: '$724,425.00',
+          statusKey: 'completed',
+          statusLabel: 'Completed',
+          txnHash: '0x6d31a904c82b7e15f903d418a627c901e548b2f9',
+          relativeTime: '9 hours ago',
+          exactTime: '16 Nov 2026, 17:42',
+          blockHeight: '#871,354',
+          confirmations: '55 / 6 Confirmed',
+          gasFee: '0.00024 BTC ($21.40)',
+          quorumLabel: 'Inbound Policy Cleared (KYT)',
+          approvals: [
+            { actor: 'Chainalysis KYT Engine', role: 'Automated AML Screening', status: 'Passed (Clean Source)', time: '17:42 UTC', done: true },
+            { actor: 'Cold Reserve Vault', role: 'Multi-Sig Airgap Credit', status: 'Settled', time: '18:19 UTC', done: true }
+          ]
+        },
+        {
+          id: 'TXN-88413',
+          asset: 'ETH',
+          network: 'Ethereum',
+          direction: 'outbound',
+          sourceName: 'Corporate Treasury',
+          sourceVaultId: 'VLT-8492-AX',
+          sourceAddress: '0x71C9A842F04E918B2301C994D0182E94B881A4E1',
+          destName: 'Lido Institutional Staking',
+          destEntity: 'Contract',
+          destAddress: '0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84',
+          nativeAmount: '-120.0000 ETH',
+          usdAmount: '$396,000.00',
+          statusKey: 'completed',
+          statusLabel: 'Completed',
+          txnHash: '0x8b20e741c93d5a08f162b490e731c824a509d6e3',
+          relativeTime: '14 hours ago',
+          exactTime: '16 Nov 2026, 12:10',
+          blockHeight: '#21,204,810',
+          confirmations: '4,198 / 12 Confirmed',
+          gasFee: '0.0058 ETH ($19.14)',
+          quorumLabel: '3 of 5 Quorum Verified',
+          approvals: [
+            { actor: 'Sarah Chen', role: 'VP Risk & Custody', status: 'Initiated', time: '12:04 UTC', done: true },
+            { actor: 'Anas KP', role: 'Treasury Signer', status: 'Signed', time: '12:07 UTC', done: true },
+            { actor: 'Elena Rostova', role: 'Managing Director', status: 'Signed & Broadcast', time: '12:10 UTC', done: true }
+          ]
+        },
+        {
+          id: 'TXN-88412',
+          asset: 'USDC',
+          network: 'Ethereum',
+          direction: 'inbound',
+          sourceName: 'External Counterparty',
+          sourceVaultId: 'EXT-CIRCLE-MINT',
+          sourceAddress: '0x55FE002aeff02F77364de339a1292923A15844B8',
+          destName: 'Corporate Treasury',
+          destEntity: 'Vault',
+          destAddress: '0x71C9A842F04E918B2301C994D0182E94B881A4E1',
+          nativeAmount: '+1,500,000.00 USDC',
+          usdAmount: '$1,500,000.00',
+          statusKey: 'completed',
+          statusLabel: 'Completed',
+          txnHash: '0x2f74c901e83b6d42a195f083c724e910b638a4d7',
+          relativeTime: '1 day ago',
+          exactTime: '16 Nov 2026, 02:15',
+          blockHeight: '#21,201,105',
+          confirmations: '7,903 / 12 Confirmed',
+          gasFee: '0.0029 ETH ($9.57)',
+          quorumLabel: 'Circle Institutional Mint',
+          approvals: [
+            { actor: 'Circle Mint Settlement', role: 'Direct Issuer Wire', status: 'Verified', time: '02:14 UTC', done: true },
+            { actor: 'Corporate Treasury', role: 'Vault Auto-Allocation', status: 'Settled', time: '02:15 UTC', done: true }
+          ]
+        }
+      ];
+
+      // Application Filter State
+      let activeStatusTab = 'all';
+      let searchQuery = '';
+      let activeAssetFilter = 'ALL';
+      let selectedTxnId = null;
+
+      // DOM References
+      const statusTabsContainer = document.getElementById('statusTabsContainer');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const assetFilterSelect = document.getElementById('assetFilterSelect');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const tableBody = document.getElementById('transactionsTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      const footerCountText = document.getElementById('footerCountText');
+      const headerPendingCount = document.getElementById('headerPendingCount');
+
+      // Modal DOM References
+      const txnModalBackdrop = document.getElementById('txnModalBackdrop');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const modalSecondaryCloseBtn = document.getElementById('modalSecondaryCloseBtn');
+      const modalApproveBtn = document.getElementById('modalApproveBtn');
+      const copyModalSourceBtn = document.getElementById('copyModalSourceBtn');
+      const copyModalDestBtn = document.getElementById('copyModalDestBtn');
+      const copyModalHashBtn = document.getElementById('copyModalHashBtn');
+      const explorerLinkBtn = document.getElementById('explorerLinkBtn');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // Utility: Truncate long hashes & addresses
+      function truncateMiddle(str, startChars, endChars) {
+        if (!str || str === 'Pending Broadcast') return str || '—';
+        if (str.length <= startChars + endChars + 3) return str;
+        return str.slice(0, startChars) + '...' + str.slice(str.length - endChars);
+      }
+
+      // Utility: Copy to clipboard with iframe-safe fallback + toast
+      function copyTextToClipboard(text, label) {
+        if (!text || text === 'Pending Broadcast' || text === '0x0000000000000000000000000000000000000000') {
+          showToast('No on-chain hash available yet', 'neutral');
+          return;
+        }
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(label + ' copied to clipboard', 'success');
+        } catch (err) {
+          showToast('Unable to copy to clipboard', 'neutral');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // Utility: Toast Notification
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-animate pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-gray-900 text-white text-[12px] font-medium shadow-lg border border-gray-800';
+
+        const dot = document.createElement('span');
+        dot.className = type === 'success'
+          ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0'
+          : 'w-2 h-2 rounded-full bg-gray-400 shrink-0';
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = message;
+
+        toast.appendChild(dot);
+        toast.appendChild(textSpan);
+        toastContainer.appendChild(toast);
+
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 180ms ease';
+          setTimeout(function () {
+            if (toast.parentNode) {
+              toast.parentNode.removeChild(toast);
+            }
+          }, 200);
+        }, 2600);
+      }
+
+      // Utility: Build Status Pill Element
+      function createStatusPill(statusKey, statusLabel) {
+        const pill = document.createElement('span');
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-medium bg-[#F4F5F7] text-gray-800 border border-[#EFEFEF] whitespace-nowrap';
+
+        const dot = document.createElement('span');
+        if (statusKey === 'completed') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0';
+        } else if (statusKey === 'pending') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
+        } else if (statusKey === 'broadcasting') {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500 dot-pulse shrink-0';
+        } else {
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0';
+        }
+
+        const label = document.createElement('span');
+        label.textContent = statusLabel;
+
+        pill.appendChild(dot);
+        pill.appendChild(label);
+        return pill;
+      }
+
+      // Utility: Build Copy SVG Icon
+      function createCopySvg() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'w-3.5 h-3.5');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+
+        const rect = document.createElementNS(svgNS, 'rect');
+        rect.setAttribute('x', '9');
+        rect.setAttribute('y', '9');
+        rect.setAttribute('width', '13');
+        rect.setAttribute('height', '13');
+        rect.setAttribute('rx', '2');
+        rect.setAttribute('ry', '2');
+
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1');
+
+        svg.appendChild(rect);
+        svg.appendChild(path);
+        return svg;
+      }
+
+      // Filter transactions based on active status, asset dropdown, and search input
+      function getFilteredTransactions() {
+        const q = searchQuery.trim().toLowerCase();
+        return transactions.filter(function (tx) {
+          const matchesStatus = activeStatusTab === 'all' || tx.statusKey === activeStatusTab;
+          const matchesAsset = activeAssetFilter === 'ALL' || tx.asset === activeAssetFilter;
+
+          if (!matchesStatus || !matchesAsset) return false;
+          if (!q) return true;
+
+          const haystack = [
+            tx.asset,
+            tx.network,
+            tx.sourceName,
+            tx.sourceVaultId,
+            tx.sourceAddress,
+            tx.destName,
+            tx.destEntity,
+            tx.destAddress,
+            tx.txnHash,
+            tx.id,
+            tx.statusLabel
+          ].join(' ').toLowerCase();
+
+          return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      // Render Status Filter Tabs with live counts
+      function renderStatusTabs() {
+        while (statusTabsContainer.firstChild) {
+          statusTabsContainer.removeChild(statusTabsContainer.firstChild);
+        }
+
+        const counts = {
+          all: transactions.length,
+          completed: 0,
+          pending: 0,
+          broadcasting: 0,
+          failed: 0
+        };
+
+        transactions.forEach(function (tx) {
+          if (Object.prototype.hasOwnProperty.call(counts, tx.statusKey)) {
+            counts[tx.statusKey] += 1;
+          }
+        });
+
+        // Update header pending counter
+        headerPendingCount.textContent = counts.pending + (counts.pending === 1 ? ' Transaction' : ' Transactions');
+
+        const tabs = [
+          { key: 'all', label: 'All' },
+          { key: 'completed', label: 'Completed' },
+          { key: 'pending', label: 'Pending Approval' },
+          { key: 'broadcasting', label: 'Broadcasting' },
+          { key: 'failed', label: 'Failed' }
+        ];
+
+        tabs.forEach(function (tab) {
+          const isActive = activeStatusTab === tab.key;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.className = isActive
+            ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium bg-gray-900 text-white transition-colors cursor-pointer whitespace-nowrap'
+            : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-gray-600 hover:text-gray-900 hover:bg-[#F4F5F7] transition-colors cursor-pointer whitespace-nowrap';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = tab.label;
+
+          const countSpan = document.createElement('span');
+          countSpan.className = isActive
+            ? 'text-[11px] px-1.5 py-0.2 rounded-full bg-white/15 text-white tabular-nums'
+            : 'text-[11px] px-1.5 py-0.2 rounded-full bg-[#F4F5F7] text-gray-500 tabular-nums';
+          countSpan.textContent = String(counts[tab.key]);
+
+          btn.appendChild(labelSpan);
+          btn.appendChild(countSpan);
+
+          btn.addEventListener('click', function () {
+            activeStatusTab = tab.key;
+            renderStatusTabs();
+            renderTable();
+          });
+
+          statusTabsContainer.appendChild(btn);
+        });
+      }
+
+      // Render Transaction Table Rows
+      function renderTable() {
+        while (tableBody.firstChild) {
+          tableBody.removeChild(tableBody.firstChild);
+        }
+
+        const filtered = getFilteredTransactions();
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          footerCountText.textContent = 'Showing 0 of ' + transactions.length + ' transactions';
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        footerCountText.textContent = 'Showing 1–' + filtered.length + ' of ' + filtered.length + ' transactions';
+
+        filtered.forEach(function (tx) {
+          const tr = document.createElement('tr');
+          tr.className = 'group hover:bg-[#FAFAFA] transition-colors cursor-pointer';
+          tr.addEventListener('click', function () {
+            openTransactionModal(tx.id);
+          });
+
+          // 1. ASSET COLUMN
+          const tdAsset = document.createElement('td');
+          tdAsset.className = 'py-3.5 pl-3 pr-3 align-middle';
+
+          const assetWrap = document.createElement('div');
+          assetWrap.className = 'flex items-center gap-2.5';
+
+          const meta = ASSET_META[tx.asset] || { bg: '#111827', symbol: tx.asset.slice(0, 1) };
+          const avatar = document.createElement('div');
+          avatar.className = 'w-8 h-8 rounded-full flex items-center justify-center font-semibold text-[12px] shrink-0';
+          avatar.style.backgroundColor = meta.bg;
+          avatar.style.color = meta.textDark ? '#111827' : '#FFFFFF';
+          avatar.textContent = meta.symbol;
+
+          const assetTextBox = document.createElement('div');
+          const tickerDiv = document.createElement('div');
+          tickerDiv.className = 'font-semibold text-gray-900 leading-tight';
+          tickerDiv.textContent = tx.asset;
+
+          const networkDiv = document.createElement('div');
+          networkDiv.className = 'text-[11px] text-gray-500 mt-0.5 leading-tight';
+          networkDiv.textContent = tx.network;
+
+          assetTextBox.appendChild(tickerDiv);
+          assetTextBox.appendChild(networkDiv);
+          assetWrap.appendChild(avatar);
+          assetWrap.appendChild(assetTextBox);
+          tdAsset.appendChild(assetWrap);
+
+          // 2. SOURCE COLUMN
+          const tdSource = document.createElement('td');
+          tdSource.className = 'py-3.5 px-3 align-middle';
+
+          const srcTop = document.createElement('div');
+          srcTop.className = 'flex items-center gap-1.5 flex-wrap';
+
+          const srcName = document.createElement('span');
+          srcName.className = 'font-medium text-gray-900';
+          srcName.textContent = tx.sourceName;
+
+          const srcBadge = document.createElement('span');
+          srcBadge.className = 'font-mono-code text-[11px] px-1.5 py-0.5 rounded bg-[#F4F5F7] text-gray-600 border border-[#EFEFEF]';
+          srcBadge.textContent = tx.sourceVaultId;
+
+          srcTop.appendChild(srcName);
+          srcTop.appendChild(srcBadge);
+
+          const srcAddr = document.createElement('div');
+          srcAddr.className = 'font-mono-code text-[11px] text-gray-400 mt-0.5';
+          srcAddr.textContent = truncateMiddle(tx.sourceAddress, 8, 6);
+
+          tdSource.appendChild(srcTop);
+          tdSource.appendChild(srcAddr);
+
+          // 3. DESTINATION COLUMN
+          const tdDest = document.createElement('td');
+          tdDest.className = 'py-3.5 px-3 align-middle';
+
+          const destTop = document.createElement('div');
+          destTop.className = 'flex items-center gap-1.5 flex-wrap';
+
+          const destName = document.createElement('span');
+          destName.className = 'font-medium text-gray-900';
+          destName.textContent = tx.destName;
+
+          const entityPill = document.createElement('span');
+          entityPill.className = 'text-[11px] font-medium px-2 py-0.2 rounded-full bg-[#F4F5F7] text-gray-600 border border-[#EFEFEF]';
+          entityPill.textContent = tx.destEntity;
+
+          destTop.appendChild(destName);
+          destTop.appendChild(entityPill);
+
+          const destBottom = document.createElement('div');
+          destBottom.className = 'flex items-center gap-1.5 mt-0.5';
+
+          const destAddr = document.createElement('span');
+          destAddr.className = 'font-mono-code text-[11px] text-gray-400';
+          destAddr.textContent = truncateMiddle(tx.destAddress, 8, 6);
+
+          const copyDestBtn = document.createElement('button');
+          copyDestBtn.type = 'button';
+          copyDestBtn.title = 'Copy destination address';
+          copyDestBtn.className = 'text-gray-400 hover:text-gray-800 p-0.5 rounded transition-colors cursor-pointer';
+          copyDestBtn.appendChild(createCopySvg());
+          copyDestBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            copyTextToClipboard(tx.destAddress, 'Destination address');
+          });
+
+          destBottom.appendChild(destAddr);
+          destBottom.appendChild(copyDestBtn);
+          tdDest.appendChild(destTop);
+          tdDest.appendChild(destBottom);
+
+          // 4. AMOUNT COLUMN
+          const tdAmount = document.createElement('td');
+          tdAmount.className = 'py-3.5 px-3 align-middle text-right tabular-nums';
+
+          const nativeDiv = document.createElement('div');
+          if (tx.direction === 'inbound') {
+            nativeDiv.className = 'font-semibold text-emerald-600';
+          } else if (tx.statusKey === 'failed') {
+            nativeDiv.className = 'font-semibold text-gray-400 line-through';
+          } else {
+            nativeDiv.className = 'font-semibold text-gray-900';
+          }
+          nativeDiv.textContent = tx.nativeAmount;
+
+          const usdDiv = document.createElement('div');
+          usdDiv.className = 'text-[11px] text-gray-500 mt-0.5';
+          usdDiv.textContent = tx.usdAmount;
+
+          tdAmount.appendChild(nativeDiv);
+          tdAmount.appendChild(usdDiv);
+
+          // 5. STATUS COLUMN
+          const tdStatus = document.createElement('td');
+          tdStatus.className = 'py-3.5 px-3 align-middle';
+          tdStatus.appendChild(createStatusPill(tx.statusKey, tx.statusLabel));
+
+          // 6. TXN COLUMN
+          const tdTxn = document.createElement('td');
+          tdTxn.className = 'py-3.5 px-3 align-middle';
+
+          const hashRow = document.createElement('div');
+          hashRow.className = 'flex items-center gap-1.5';
+
+          const hashSpan = document.createElement('span');
+          const hasRealHash = tx.txnHash !== 'Pending Broadcast' && tx.txnHash !== '0x0000000000000000000000000000000000000000';
+          hashSpan.className = hasRealHash
+            ? 'font-mono-code text-[12px] text-gray-800'
+            : 'font-mono-code text-[12px] text-gray-400 italic';
+          hashSpan.textContent = hasRealHash
+            ? truncateMiddle(tx.txnHash, 6, 4)
+            : (tx.statusKey === 'failed' ? 'Not Broadcast' : 'Awaiting Sig');
+
+          hashRow.appendChild(hashSpan);
+
+          if (hasRealHash) {
+            const copyHashBtn = document.createElement('button');
+            copyHashBtn.type = 'button';
+            copyHashBtn.title = 'Copy transaction hash';
+            copyHashBtn.className = 'text-gray-400 hover:text-gray-800 p-0.5 rounded transition-colors cursor-pointer';
+            copyHashBtn.appendChild(createCopySvg());
+            copyHashBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              copyTextToClipboard(tx.txnHash, 'Transaction hash');
+            });
+            hashRow.appendChild(copyHashBtn);
+          }
+
+          const internalIdDiv = document.createElement('div');
+          internalIdDiv.className = 'font-mono-code text-[11px] text-gray-400 mt-0.5';
+          internalIdDiv.textContent = tx.id;
+
+          tdTxn.appendChild(hashRow);
+          tdTxn.appendChild(internalIdDiv);
+
+          // 7. TIME COLUMN
+          const tdTime = document.createElement('td');
+          tdTime.className = 'py-3.5 pl-3 pr-3 align-middle text-right whitespace-nowrap';
+
+          const relDiv = document.createElement('div');
+          relDiv.className = 'font-medium text-gray-900';
+          relDiv.textContent = tx.relativeTime;
+
+          const exactDiv = document.createElement('div');
+          exactDiv.className = 'text-[11px] text-gray-400 mt-0.5 tabular-nums';
+          exactDiv.textContent = tx.exactTime;
+
+          tdTime.appendChild(relDiv);
+          tdTime.appendChild(exactDiv);
+
+          // Assemble Row
+          tr.appendChild(tdAsset);
+          tr.appendChild(tdSource);
+          tr.appendChild(tdDest);
+          tr.appendChild(tdAmount);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdTxn);
+          tr.appendChild(tdTime);
+
+          tableBody.appendChild(tr);
+        });
+      }
+
+      // Open Centered Transaction Details Modal
+      function openTransactionModal(txnId) {
+        const tx = transactions.find(function (item) {
+          return item.id === txnId;
+        });
+        if (!tx) return;
+
+        selectedTxnId = tx.id;
+
+        const meta = ASSET_META[tx.asset] || { bg: '#111827', symbol: tx.asset.slice(0, 1) };
+        const modalAvatar = document.getElementById('modalAssetAvatar');
+        modalAvatar.style.backgroundColor = meta.bg;
+        modalAvatar.style.color = meta.textDark ? '#111827' : '#FFFFFF';
+        modalAvatar.textContent = meta.symbol;
+
+        document.getElementById('modalTxnIdBadge').textContent = tx.id;
+        document.getElementById('modalNetworkSubtitle').textContent = tx.asset + ' · ' + tx.network + ' Network';
+
+        const modalNativeAmount = document.getElementById('modalNativeAmount');
+        modalNativeAmount.textContent = tx.nativeAmount;
+        modalNativeAmount.className = tx.direction === 'inbound'
+          ? 'text-[22px] font-semibold tracking-tight mt-0.5 tabular-nums text-emerald-600'
+          : 'text-[22px] font-semibold tracking-tight mt-0.5 tabular-nums text-gray-900';
+
+        document.getElementById('modalUsdAmount').textContent = tx.usdAmount + ' USD Equivalent';
+
+        const modalStatusPill = document.getElementById('modalStatusPill');
+        while (modalStatusPill.firstChild) {
+          modalStatusPill.removeChild(modalStatusPill.firstChild);
+        }
+        modalStatusPill.appendChild(createStatusPill(tx.statusKey, tx.statusLabel));
+
+        const directionMap = {
+          outbound: 'Outbound Institutional Withdrawal',
+          inbound: 'Inbound Vault Deposit',
+          internal: 'Internal Vault Rebalance'
+        };
+        document.getElementById('modalDirectionTag').textContent = directionMap[tx.direction] || 'Custody Transfer';
+
+        // Source & Destination Route
+        document.getElementById('modalSourceName').textContent = tx.sourceName;
+        document.getElementById('modalSourceBadge').textContent = tx.sourceVaultId;
+        document.getElementById('modalSourceAddress').textContent = tx.sourceAddress;
+
+        document.getElementById('modalDestName').textContent = tx.destName;
+        document.getElementById('modalDestEntityPill').textContent = tx.destEntity;
+        document.getElementById('modalDestAddress').textContent = tx.destAddress;
+
+        // Metadata
+        document.getElementById('modalFullHash').textContent = tx.txnHash;
+        document.getElementById('modalMetaTxnId').textContent = tx.id;
+        document.getElementById('modalMetaBlock').textContent = tx.blockHeight;
+        document.getElementById('modalMetaConfirmations').textContent = tx.confirmations;
+        document.getElementById('modalMetaFee').textContent = tx.gasFee;
+        document.getElementById('modalMetaTimestamp').textContent = tx.exactTime + ' UTC';
+        document.getElementById('modalQuorumBadge').textContent = tx.quorumLabel;
+
+        // Approval Timeline
+        const timelineContainer = document.getElementById('modalApprovalTimeline');
+        while (timelineContainer.firstChild) {
+          timelineContainer.removeChild(timelineContainer.firstChild);
+        }
+
+        tx.approvals.forEach(function (step) {
+          const row = document.createElement('div');
+          row.className = 'px-3.5 py-2.5 flex items-center justify-between gap-3';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2.5';
+
+          const indicator = document.createElement('span');
+          indicator.className = step.done
+            ? 'w-2 h-2 rounded-full bg-emerald-500 shrink-0'
+            : (tx.statusKey === 'failed'
+              ? 'w-2 h-2 rounded-full bg-rose-500 shrink-0'
+              : 'w-2 h-2 rounded-full bg-amber-500 shrink-0');
+
+          const info = document.createElement('div');
+          const actorDiv = document.createElement('div');
+          actorDiv.className = 'text-[12px] font-medium text-gray-900';
+          actorDiv.textContent = step.actor;
+
+          const roleDiv = document.createElement('div');
+          roleDiv.className = 'text-[11px] text-gray-500';
+          roleDiv.textContent = step.role;
+
+          info.appendChild(actorDiv);
+          info.appendChild(roleDiv);
+          left.appendChild(indicator);
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'text-right';
+
+          const statusDiv = document.createElement('div');
+          statusDiv.className = step.done
+            ? 'text-[12px] font-medium text-emerald-700'
+            : (tx.statusKey === 'failed'
+              ? 'text-[12px] font-medium text-rose-600'
+              : 'text-[12px] font-medium text-amber-600');
+          statusDiv.textContent = step.status;
+
+          const timeDiv = document.createElement('div');
+          timeDiv.className = 'text-[11px] text-gray-400 tabular-nums';
+          timeDiv.textContent = step.time;
+
+          right.appendChild(statusDiv);
+          right.appendChild(timeDiv);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          timelineContainer.appendChild(row);
+        });
+
+        // Show/Hide Interactive 'Approve & Broadcast (3/3)' Button
+        if (tx.statusKey === 'pending') {
+          modalApproveBtn.classList.remove('hidden');
+        } else {
+          modalApproveBtn.classList.add('hidden');
+        }
+
+        txnModalBackdrop.classList.remove('hidden');
+      }
+
+      // Close Modal
+      function closeTransactionModal() {
+        txnModalBackdrop.classList.add('hidden');
+        selectedTxnId = null;
+      }
+
+      // Generate realistic random hex hash on MPC approval
+      function generateMockTxnHash() {
+        const chars = '0123456789abcdef';
+        let hash = '0x';
+        for (let i = 0; isLt(i, 40); i += 1) {
+          hash += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return hash;
+      }
+
+      // Approve & Broadcast Pending Transaction
+      function approveSelectedTransaction() {
+        if (!selectedTxnId) return;
+        const tx = transactions.find(function (item) {
+          return item.id === selectedTxnId;
+        });
+        if (!tx || tx.statusKey !== 'pending') return;
+
+        const newHash = generateMockTxnHash();
+        tx.statusKey = 'completed';
+        tx.statusLabel = 'Completed';
+        tx.txnHash = newHash;
+        tx.relativeTime = 'Just now';
+        tx.exactTime = '17 Nov 2026, 02:29';
+        tx.blockHeight = tx.network === 'Solana' ? '#301,842,910' : '#21,209,112';
+        tx.confirmations = tx.network === 'Solana' ? '32 / 32 Confirmed' : '14 / 12 Confirmed';
+        tx.quorumLabel = '3 of 3 Quorum Verified';
+
+        // Mark final approval step as signed
+        tx.approvals.forEach(function (step) {
+          if (!step.done) {
+            step.done = true;
+            step.status = 'Signed & Broadcast (3/3)';
+            step.time = '02:29 UTC';
+          }
+        });
+
+        renderStatusTabs();
+        renderTable();
+        openTransactionModal(tx.id);
+        showToast('Quorum 3/3 signed & broadcast on ' + tx.network, 'success');
+      }
+
+      // Export Filtered Transactions to Real CSV File
+      function exportFilteredCsv() {
+        const rows = getFilteredTransactions();
+        if (rows.length === 0) {
+          showToast('No transactions to export for current filter', 'neutral');
+          return;
+        }
+
+        const headers = [
+          'Internal_Txn_ID',
+          'Asset',
+          'Network',
+          'Direction',
+          'Source_Vault',
+          'Source_Vault_ID',
+          'Source_Address',
+          'Destination_Name',
+          'Destination_Type',
+          'Destination_Address',
+          'Native_Amount',
+          'USD_Equivalent',
+          'Status',
+          'Transaction_Hash',
+          'Timestamp_UTC'
+        ];
+
+        const csvLines = [headers.join(',')];
+
+        rows.forEach(function (tx) {
+          const values = [
+            tx.id,
+            tx.asset,
+            tx.network,
+            tx.direction,
+            tx.sourceName,
+            tx.sourceVaultId,
+            tx.sourceAddress,
+            tx.destName,
+            tx.destEntity,
+            tx.destAddress,
+            tx.nativeAmount,
+            tx.usdAmount,
+            tx.statusLabel,
+            tx.txnHash,
+            tx.exactTime + ' UTC'
+          ].map(function (val) {
+            const escaped = String(val).replace(/"/g, '""');
+            return '"' + escaped + '"';
+          });
+          csvLines.push(values.join(','));
+        });
+
+        const csvContent = csvLines.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'coffer-custody-transactions-2026-11-17.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('Exported ' + rows.length + ' custody records to CSV', 'success');
+      }
+
+      // Event Listeners
+      searchInput.addEventListener('input', function (e) {
+        searchQuery = e.target.value;
+        if (searchQuery.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+        renderTable();
+      });
+
+      clearSearchBtn.addEventListener('click', function () {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderTable();
+      });
+
+      assetFilterSelect.addEventListener('change', function (e) {
+        activeAssetFilter = e.target.value;
+        renderTable();
+      });
+
+      resetFiltersBtn.addEventListener('click', function () {
+        activeStatusTab = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        activeAssetFilter = 'ALL';
+        assetFilterSelect.value = 'ALL';
+        renderStatusTabs();
+        renderTable();
+      });
+
+      exportCsvBtn.addEventListener('click', exportFilteredCsv);
+
+      closeModalBtn.addEventListener('click', closeTransactionModal);
+      modalSecondaryCloseBtn.addEventListener('click', closeTransactionModal);
+      modalApproveBtn.addEventListener('click', approveSelectedTransaction);
+
+      txnModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === txnModalBackdrop) {
+          closeTransactionModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !txnModalBackdrop.classList.contains('hidden')) {
+          closeTransactionModal();
+        }
+      });
+
+      copyModalSourceBtn.addEventListener('click', function () {
+        const tx = transactions.find(function (t) { return t.id === selectedTxnId; });
+        if (tx) copyTextToClipboard(tx.sourceAddress, 'Source address');
+      });
+
+      copyModalDestBtn.addEventListener('click', function () {
+        const tx = transactions.find(function (t) { return t.id === selectedTxnId; });
+        if (tx) copyTextToClipboard(tx.destAddress, 'Destination address');
+      });
+
+      copyModalHashBtn.addEventListener('click', function () {
+        const tx = transactions.find(function (t) { return t.id === selectedTxnId; });
+        if (tx) copyTextToClipboard(tx.txnHash, 'Transaction hash');
+      });
+
+      explorerLinkBtn.addEventListener('click', function () {
+        const tx = transactions.find(function (t) { return t.id === selectedTxnId; });
+        if (!tx) return;
+        if (tx.txnHash === 'Pending Broadcast' || tx.txnHash === '0x0000000000000000000000000000000000000000') {
+          showToast('Transaction not yet broadcast to public explorer', 'neutral');
+        } else {
+          showToast('Opened ' + tx.network + ' block explorer reference for ' + truncateMiddle(tx.txnHash, 6, 4), 'success');
+        }
+      });
+
+      // Initial Render
+      renderStatusTabs();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffer — Institutional Custody Sidebar & Settings</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      margin: 0;
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E2E4E9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C9CDD6;
+    }
+    #appSidebar {
+      transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rail-tooltip {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-4px);
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+    .rail-item:hover .rail-tooltip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    @keyframes popoverIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .popover-animate {
+      animation: popoverIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden bg-white text-[#111827] flex">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobileSidebarBackdrop" class="fixed inset-0 z-30 bg-black/30 backdrop-blur-[1px] hidden lg:hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT COLLAPSIBLE SIDEBAR (WHITE THEME, GEMINI-ALIGNED ARCHITECTURE)   -->
+  <!-- ===================================================================== -->
+  <aside
+    id="appSidebar"
+    class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] shrink-0 bg-[#F8F9FA] border-r border-[#EFEFEF] flex flex-col justify-between select-none"
+    aria-label="Primary Workspace Sidebar"
+  >
+    <!-- TOP SECTION: BRAND HEADER + PRIMARY & PLATFORM NAVIGATION -->
+    <div class="flex flex-col flex-1 min-h-0">
+
+      <!-- Top Header Row: Logo left, Quick Search & Collapse Toggle right -->
+      <div id="sidebarTopRow" class="h-[56px] px-4 flex items-center justify-between shrink-0">
+        <!-- Coffer Brand Lockup -->
+        <button
+          id="brandLogoBtn"
+          type="button"
+          title="Coffer Institutional Custody"
+          class="inline-flex items-center gap-2.5 focus:outline-none cursor-pointer group"
+        >
+          <!-- Coffer 4-Petal Geometric SVG Emblem -->
+          <svg class="w-7 h-7 shrink-0 transition-transform duration-150 group-hover:scale-105" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M 36 82 L 82 36 C 88 30 94 34 94 42 C 94 72 72 94 42 94 C 34 94 30 88 36 82 Z" fill="#7378ED" />
+            <path d="M 118 36 L 164 82 C 170 88 166 94 158 94 C 128 94 106 72 106 42 C 106 34 112 30 118 36 Z" fill="#DF5CEB" />
+            <path d="M 82 164 L 36 118 C 30 112 34 106 42 106 C 72 106 94 128 94 158 C 94 166 88 170 82 164 Z" fill="#F4DC3B" />
+            <path d="M 164 118 L 118 164 C 112 170 106 166 106 158 C 106 128 128 106 158 106 C 166 106 170 112 164 118 Z" fill="#5FE496" />
+            <circle cx="100" cy="100" r="22" fill="#111827" />
+            <circle cx="100" cy="24" r="9" fill="#111827" />
+            <circle cx="176" cy="100" r="9" fill="#111827" />
+            <circle cx="100" cy="176" r="9" fill="#111827" />
+            <circle cx="24" cy="100" r="9" fill="#111827" />
+          </svg>
+          <span id="sidebarBrandWordmark" class="text-[19px] font-bold tracking-[-0.03em] text-[#111827]">coffer</span>
+        </button>
+
+        <!-- Right Controls: Quick Search & Panel Collapse Toggle -->
+        <div id="sidebarTopActions" class="flex items-center gap-1">
+          <button
+            id="sidebarSearchBtn"
+            type="button"
+            title="Quick Search (⌘K)"
+            class="w-8 h-8 rounded-full hover:bg-[#ECEEF1] text-[#4B5563] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+
+          <button
+            id="sidebarCollapseBtn"
+            type="button"
+            title="Collapse sidebar"
+            class="w-8 h-8 rounded-full hover:bg-[#ECEEF1] text-[#4B5563] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsed Rail Quick Search Button (Only visible in 68px Collapsed Rail Mode) -->
+      <div id="collapsedSearchRow" class="hidden px-3 pt-1 pb-2 flex-col items-center">
+        <button
+          id="railSearchBtn"
+          type="button"
+          class="rail-item relative w-10 h-10 rounded-full hover:bg-[#ECEEF1] text-[#374151] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="rail-tooltip absolute left-12 z-50 px-2.5 py-1 rounded-lg bg-[#111827] text-white text-[11.5px] font-medium whitespace-nowrap shadow-md">
+            Search (⌘K)
+          </span>
+        </button>
+      </div>
+
+      <!-- Scrollable Navigation Stack -->
+      <nav id="sidebarNavScroll" class="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+        <!-- Primary Custody Navigation Stack -->
+        <div id="primaryNavList" class="space-y-0.5"></div>
+
+        <!-- Collapsible PLATFORM Section (Security + Dev Hub) -->
+        <div class="pt-1">
+          <button
+            id="platformSectionToggle"
+            type="button"
+            class="w-full px-3 py-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280] hover:text-[#111827] transition-colors cursor-pointer"
+          >
+            <span id="platformHeaderLabel">Platform</span>
+            <svg id="platformHeaderChevron" class="w-3.5 h-3.5 text-[#9CA3AF] transition-transform duration-150 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <div id="platformNavList" class="mt-1 space-y-0.5"></div>
+        </div>
+      </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM STICKY FOOTER: USER PROFILE & SETTINGS GEAR                  -->
+    <!-- =================================================================== -->
+    <div id="sidebarFooter" class="p-3 border-t border-[#EFEFEF] bg-[#F8F9FA] shrink-0">
+      <!-- Expanded Footer Layout -->
+      <div id="expandedFooterRow" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-2xl hover:bg-[#ECEEF1]/80 transition-colors">
+        <button
+          id="footerProfileTrigger"
+          type="button"
+          class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer focus:outline-none flex-1"
+        >
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#111827] via-[#273043] to-[#4F46E5] text-white font-semibold text-[11.5px] flex items-center justify-center shrink-0 ring-2 ring-white shadow-2xs">
+            MA
+          </div>
+          <div class="min-w-0">
+            <div class="text-[13px] font-semibold text-[#111827] truncate leading-tight">Muhammed Anas kp</div>
+            <div id="sidebarFooterSubtitle" class="text-[11px] text-[#6B7280] truncate mt-0.5 leading-tight">Approver • Main Treasury</div>
+          </div>
+        </button>
+
+        <!-- Settings Gear Icon -->
+        <button
+          id="expandedSettingsGearBtn"
+          type="button"
+          title="Settings"
+          aria-label="Open Settings Menu"
+          class="w-8 h-8 rounded-full hover:bg-white text-[#4B5563] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Collapsed Rail Footer Layout: Gear stacked directly above User Avatar -->
+      <div id="collapsedFooterStack" class="hidden flex-col items-center gap-3 py-1">
+        <button
+          id="collapsedSettingsGearBtn"
+          type="button"
+          title="Settings"
+          aria-label="Open Settings Menu"
+          class="rail-item relative w-10 h-10 rounded-full hover:bg-[#ECEEF1] text-[#374151] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="rail-tooltip absolute left-12 z-50 px-2.5 py-1 rounded-lg bg-[#111827] text-white text-[11.5px] font-medium whitespace-nowrap shadow-md">
+            Settings
+          </span>
+        </button>
+
+        <button
+          id="collapsedAvatarBtn"
+          type="button"
+          class="rail-item relative w-8 h-8 rounded-full bg-gradient-to-tr from-[#111827] via-[#273043] to-[#4F46E5] text-white font-semibold text-[11px] flex items-center justify-center ring-2 ring-white shadow-2xs cursor-pointer"
+        >
+          MA
+          <span class="rail-tooltip absolute left-12 z-50 px-2.5 py-1 rounded-lg bg-[#111827] text-white text-[11.5px] font-medium whitespace-nowrap shadow-md">
+            Muhammed Anas kp
+          </span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING WHITE SETTINGS POPOVER MENU (GEMINI POPOVER ARCHITECTURE)    -->
+  <!-- ===================================================================== -->
+  <div
+    id="settingsPopover"
+    class="fixed bottom-4 left-[268px] z-50 hidden w-[312px] rounded-2xl bg-white border border-[#E5E7EB] shadow-xl py-2 popover-animate"
+    role="menu"
+    aria-label="Workspace Settings Menu"
+  >
+    <!-- 1. FIRST ITEM: PROFILE (PROMINENT) -->
+    <div class="px-1.5">
+      <button type="button" data-settings-view="Profile" class="popover-nav-item w-full px-2.5 py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-[#F1F3F6] flex items-center justify-between text-left transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#111827] via-[#273043] to-[#4F46E5] text-white font-semibold text-[11px] flex items-center justify-center shrink-0">
+            MA
+          </span>
+          <span class="min-w-0">
+            <span class="block text-[13px] font-semibold text-[#111827] truncate leading-tight">Profile</span>
+            <span class="block text-[11px] text-[#6B7280] truncate mt-0.5 leading-tight">Muhammed Anas kp • Approver</span>
+          </span>
+        </span>
+        <svg class="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+
+    <div class="my-1.5 border-t border-[#EFEFEF]"></div>
+
+    <!-- 2. WORKSPACE & GOVERNANCE -->
+    <div class="px-3.5 pt-1 pb-1 text-[11px] font-semibold text-[#8E95A2] tracking-wide">
+      Workspace &amp; Governance
+    </div>
+    <div class="px-1.5 space-y-0.5">
+      <button type="button" data-settings-view="Users & Roles" class="popover-nav-item w-full px-2.5 py-2 rounded-xl hover:bg-[#F4F5F7] flex items-center justify-between text-[13px] font-medium text-[#111827] transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#4B5563]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <span>Users &amp; Roles</span>
+        </span>
+        <span class="px-2 py-0.5 rounded-full bg-[#F4F5F7] text-[11px] font-mono font-semibold text-[#374151]">14</span>
+      </button>
+
+      <button type="button" data-settings-view="Quorum Policies" class="popover-nav-item w-full px-2.5 py-2 rounded-xl hover:bg-[#F4F5F7] flex items-center justify-between text-[13px] font-medium text-[#111827] transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#4B5563]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>Quorum Policies</span>
+        </span>
+        <span class="px-2 py-0.5 rounded-full bg-[#F4F5F7] text-[11px] font-mono font-semibold text-[#374151]">3-of-5</span>
+      </button>
+
+      <button type="button" data-settings-view="Compliance & Travel Rule" class="popover-nav-item w-full px-2.5 py-2 rounded-xl hover:bg-[#F4F5F7] flex items-center justify-between text-[13px] font-medium text-[#111827] transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#4B5563]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Compliance &amp; Travel Rule</span>
+        </span>
+      </button>
+
+      <button type="button" data-settings-view="Audit Log" class="popover-nav-item w-full px-2.5 py-2 rounded-xl hover:bg-[#F4F5F7] flex items-center justify-between text-[13px] font-medium text-[#111827] transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#4B5563]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Audit Log</span>
+        </span>
+        <span class="px-2 py-0.5 rounded-full bg-[#F4F5F7] text-[11px] font-mono font-semibold text-[#374151]">6</span>
+      </button>
+    </div>
+
+    <div class="my-1.5 border-t border-[#EFEFEF]"></div>
+
+    <!-- 3. PREFERENCES & SECURITY -->
+    <div class="px-3.5 pt-1 pb-1 text-[11px] font-semibold text-[#8E95A2] tracking-wide">
+      Preferences &amp; Security
+    </div>
+    <div class="px-1.5 space-y-0.5">
+      <button type="button" id="popover2faBtn" class="w-full px-2.5 py-2 rounded-xl hover:bg-[#F4F5F7] flex items-center justify-between text-[13px] font-medium text-[#111827] transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#4B5563]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+          <span>2FA Authenticator</span>
+        </span>
+        <span id="popover2faBadge" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">Active</span>
+      </button>
+
+      <button type="button" id="popoverResetPasswordBtn" class="w-full px-2.5 py-2 rounded-xl hover:bg-[#F4F5F7] flex items-center justify-between text-[13px] font-medium text-[#111827] transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#4B5563]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span>Reset Password</span>
+        </span>
+        <svg class="w-3.5 h-3.5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+
+      <button type="button" data-settings-view="General & Notifications" class="popover-nav-item w-full px-2.5 py-2 rounded-xl hover:bg-[#F4F5F7] flex items-center justify-between text-[13px] font-medium text-[#111827] transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-[#4B5563]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span>General &amp; Notifications</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="my-1.5 border-t border-[#EFEFEF]"></div>
+
+    <!-- 4. SESSION: LOG OUT -->
+    <div class="px-1.5">
+      <button type="button" id="popoverLogoutBtn" class="w-full px-2.5 py-2 rounded-xl hover:bg-rose-50 flex items-center justify-between text-[13px] font-semibold text-rose-600 transition-colors cursor-pointer">
+        <span class="flex items-center gap-2.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Log out</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT SHELL: 56PX TOP HEADER BAR + MAIN WORKSPACE CANVAS              -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 bg-white">
+
+    <!-- 56px Top Header Bar -->
+    <header class="h-[56px] px-4 sm:px-7 border-b border-[#EFEFEF] bg-white flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3">
+        <!-- Mobile Sidebar Trigger -->
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          class="lg:hidden w-8 h-8 rounded-lg hover:bg-[#F4F5F7] flex items-center justify-center text-[#374151] cursor-pointer"
+          aria-label="Open Navigation"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <h1 id="topHeaderPageTitle" class="text-[17px] font-bold tracking-[-0.02em] text-[#111827]">Accounts</h1>
+      </div>
+
+      <!-- Right Header Controls -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <!-- Workspace Switcher -->
+        <div class="relative">
+          <button
+            id="workspaceDropdownBtn"
+            type="button"
+            class="flex flex-col items-end text-right cursor-pointer group focus:outline-none"
+          >
+            <span class="text-[10px] font-medium text-[#8E95A2] leading-none">Workspace</span>
+            <span class="inline-flex items-center gap-1 text-[13px] font-semibold text-[#111827] mt-0.5">
+              <span id="activeWorkspaceName">Main Treasury</span>
+              <svg class="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#111827]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </button>
+
+          <!-- Workspace Switcher Menu -->
+          <div id="workspaceDropdownMenu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[#E5E7EB] py-1.5 z-50 shadow-lg popover-animate">
+            <div class="px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#8E95A2]">Select Workspace</div>
+            <button type="button" data-ws="Main Treasury" class="ws-option w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#111827] hover:bg-[#F4F5F7] flex items-center justify-between cursor-pointer">
+              <span>Main Treasury</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </button>
+            <button type="button" data-ws="OTC Settlement Desk" class="ws-option w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#374151] hover:bg-[#F4F5F7] flex items-center justify-between cursor-pointer">
+              <span>OTC Settlement Desk</span>
+            </button>
+            <button type="button" data-ws="Cold Reserve Vaults" class="ws-option w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#374151] hover:bg-[#F4F5F7] flex items-center justify-between cursor-pointer">
+              <span>Cold Reserve Vaults</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Notification Bell with Red Badge '1' -->
+        <button
+          id="notifBellBtn"
+          type="button"
+          title="Notifications"
+          class="relative w-8 h-8 rounded-full hover:bg-[#F4F5F7] text-[#374151] flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">1</span>
+        </button>
+
+        <!-- Primary Dark Pill CTA: Transfer + -->
+        <button
+          id="headerTransferBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+        >
+          <span>Transfer</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Scroll Container -->
+    <main id="workspaceMainCanvas" class="flex-1 overflow-y-auto px-5 sm:px-8 py-6 sm:py-7">
+      <!-- Populated dynamically via safe DOM methods -->
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- QUICK SEARCH (⌘K) MODAL                                               -->
+  <!-- ===================================================================== -->
+  <div id="searchModalBackdrop" class="fixed inset-0 z-50 hidden items-start justify-center pt-[12vh] bg-black/35 backdrop-blur-[2px] p-4">
+    <div class="w-full max-w-[520px] rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden popover-animate">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-[#EFEFEF]">
+        <svg class="w-4 h-4 text-[#6B7280] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="cmdKInput"
+          type="text"
+          placeholder="Jump to vault, security policy, settings, or user..."
+          class="flex-1 text-[14px] text-[#111827] placeholder-[#9CA3AF] outline-none bg-transparent"
+        />
+        <kbd class="px-2 py-0.5 rounded bg-[#F4F5F7] text-[11px] font-mono text-[#6B7280]">ESC</kbd>
+      </div>
+      <div id="cmdKResults" class="max-h-[320px] overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE ACTION MODAL (2FA, RESET PASSWORD, LOG OUT, TRANSFER)     -->
+  <!-- ===================================================================== -->
+  <div id="actionModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
+    <div class="w-full max-w-[440px] rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden popover-animate">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#EFEFEF]">
+        <h3 id="actionModalTitle" class="text-[16px] font-semibold text-[#111827]">Modal</h3>
+        <button id="closeActionModalBtn" type="button" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] flex items-center justify-center text-[#6B7280] cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="actionModalBody" class="px-6 py-5 space-y-4 text-[13px]"></div>
+      <div id="actionModalFooter" class="px-6 py-4 border-t border-[#EFEFEF] bg-[#F8F9FA] flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#111827] text-white text-[12.5px] font-medium shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Updated</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STATE & DATA
+      // =========================================================================
+      const state = {
+        sidebarCollapsed: false,
+        platformExpanded: true,
+        settingsPopoverOpen: false,
+        activeView: 'Accounts',
+        workspaceName: 'Main Treasury',
+        twoFactorEnabled: true,
+        twoFactorSecret: 'JBSW Y3DP EHPK 3PXP',
+        lastPasswordChanged: '14 days ago (04 Nov 2026)',
+
+        vaults: [
+          { name: 'Main Omnibus Vault', network: 'Multi-Chain (9)', balance: '$31,450,200.00', quorum: '3-of-5 MPC', status: 'Active' },
+          { name: 'USDC Treasury Operations', network: 'Ethereum / Arbitrum', balance: '$11,820,210.00', quorum: '2-of-3 MPC', status: 'Active' },
+          { name: 'Cold Reserve Custody', network: 'Bitcoin / Solana', balance: '$5,650,000.00', quorum: '4-of-5 HSM', status: 'Locked' }
+        ],
+
+        users: [
+          { name: 'Muhammed Anas kp', email: 'anas@coffer.io', role: 'Approver', quorum: 'Treasury Signers', status: 'Active' },
+          { name: 'Rayif Aarif', email: 'rayif@copym.xyz', role: 'Non-signing Admin', quorum: 'Executive Governance', status: 'Active' },
+          { name: 'Nada Copym', email: 'nada@copym.xyz', role: 'Editor', quorum: 'All Users', status: 'Active' },
+          { name: 'Ansab vk', email: 'ansab@copym.xyz', role: 'Editor', quorum: 'All Users', status: 'Active' }
+        ],
+
+        tapRules: [
+          { name: 'High-Value Institutional Outbound', scope: 'All Vaults • Over $50,000 USD', quorum: '3 of 5 Treasury Signers', action: 'Require MPC Quorum + 2FA', status: 'Enforced' },
+          { name: 'Unlisted Destination Guard', scope: 'Global External Transfers', quorum: '2 of 3 Executive Governance', action: 'Block Non-Whitelisted Addresses', status: 'Enforced' },
+          { name: 'Automated OTC Settlement', scope: 'Main Treasury -> Anchorage Prime', quorum: 'API Principal + 1 Approver', action: 'Auto-Approve up to $250,000/day', status: 'Active' }
+        ],
+
+        apiKeys: [
+          { name: 'prod-treasury-bot', prefix: 'cfr_live_98a4...f12c', scope: 'Sign & Broadcast', ip: '198.51.100.14/32', status: 'Active' },
+          { name: 'erp-ledger-sync', prefix: 'cfr_read_41c9...88e0', scope: 'Read-Only Telemetry', ip: '203.0.113.0/24', status: 'Active' }
+        ]
+      };
+
+      const PRIMARY_NAV_ITEMS = [
+        { id: 'Accounts', label: 'Accounts', icon: 'wallet' },
+        { id: 'Assets', label: 'Assets', icon: 'coins' },
+        { id: 'NFTs', label: 'NFTs', icon: 'hexagon' },
+        { id: 'Whitelisted addresses', label: 'Whitelisted addresses', icon: 'book' },
+        { id: 'Transaction history', label: 'Transaction history', icon: 'arrows' }
+      ];
+
+      const PLATFORM_NAV_ITEMS = [
+        { id: 'Security', label: 'Security', badge: 'TAP Approval', icon: 'shield' },
+        { id: 'Dev Hub', label: 'Dev Hub', badge: null, icon: 'code' }
+      ];
+
+      // =========================================================================
+      // SAFE DOM & SVG HELPERS
+      // =========================================================================
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const banner = document.getElementById('toastBanner');
+        document.getElementById('toastText').textContent = msg;
+        banner.classList.remove('hidden');
+        banner.classList.add('inline-flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.add('hidden');
+          banner.classList.remove('inline-flex');
+        }, 2500);
+      }
+
+      function copyToClipboard(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(msg || 'Copied to clipboard');
+        } catch (e) {
+          showToast('Copied: ' + text);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function createNavIcon(type) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.85');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('class', 'w-[18px] h-[18px] shrink-0');
+
+        function addShape(tag, attrs) {
+          const s = document.createElementNS(svgNS, tag);
+          Object.keys(attrs).forEach(function (k) {
+            s.setAttribute(k, attrs[k]);
+          });
+          svg.appendChild(s);
+        }
+
+        if (type === 'wallet') {
+          addShape('rect', { x: '2', y: '5', width: '20', height: '14', rx: '2' });
+          addShape('path', { d: 'M16 12h2' });
+        } else if (type === 'coins') {
+          addShape('circle', { cx: '9', cy: '9', r: '6' });
+          addShape('path', { d: 'M15.5 9.5a6 6 0 1 1-6 6' });
+        } else if (type === 'hexagon') {
+          addShape('path', { d: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z' });
+        } else if (type === 'book') {
+          addShape('rect', { x: '4', y: '3', width: '16', height: '18', rx: '2' });
+          addShape('line', { x1: '8', y1: '8', x2: '16', y2: '8' });
+          addShape('line', { x1: '8', y1: '12', x2: '16', y2: '12' });
+        } else if (type === 'arrows') {
+          addShape('polyline', { points: '17 1 21 5 17 9' });
+          addShape('path', { d: 'M3 11V9a4 4 0 0 1 4-4h14' });
+          addShape('polyline', { points: '7 23 3 19 7 15' });
+          addShape('path', { d: 'M21 13v2a4 4 0 0 1-4 4H3' });
+        } else if (type === 'shield') {
+          addShape('path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' });
+        } else if (type === 'code') {
+          addShape('polyline', { points: '16 18 22 12 16 6' });
+          addShape('polyline', { points: '8 6 2 12 8 18' });
+        }
+        return svg;
+      }
+
+      // =========================================================================
+      // SIDEBAR RENDERING & COLLAPSE/EXPAND ALIGNMENT
+      // =========================================================================
+      function renderSidebarNav() {
+        const primaryList = document.getElementById('primaryNavList');
+        const platformList = document.getElementById('platformNavList');
+        clearNode(primaryList);
+        clearNode(platformList);
+
+        function buildItemButton(item) {
+          const isActive = state.activeView === item.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          if (state.sidebarCollapsed) {
+            btn.className = isActive
+              ? 'rail-item relative w-10 h-10 mx-auto rounded-full bg-[#E9ECEF] text-[#111827] flex items-center justify-center transition-colors cursor-pointer'
+              : 'rail-item relative w-10 h-10 mx-auto rounded-full hover:bg-[#ECEEF1] text-[#4B5563] hover:text-[#111827] flex items-center justify-center transition-colors cursor-pointer';
+            btn.appendChild(createNavIcon(item.icon));
+            const tipLabel = item.badge ? item.label + ' (' + item.badge + ')' : item.label;
+            btn.appendChild(el('span', 'rail-tooltip absolute left-12 z-50 px-2.5 py-1 rounded-lg bg-[#111827] text-white text-[11.5px] font-medium whitespace-nowrap shadow-md', tipLabel));
+          } else {
+            btn.className = isActive
+              ? 'w-full px-3 py-2.5 rounded-xl bg-[#ECEEF1] text-[#111827] font-semibold text-[13.5px] flex items-center justify-between transition-colors cursor-pointer'
+              : 'w-full px-3 py-2.5 rounded-xl hover:bg-[#ECEEF1]/75 text-[#374151] hover:text-[#111827] font-medium text-[13.5px] flex items-center justify-between transition-colors cursor-pointer';
+
+            const leftPart = el('span', 'flex items-center gap-3 min-w-0');
+            leftPart.appendChild(createNavIcon(item.icon));
+            leftPart.appendChild(el('span', 'truncate', item.label));
+            btn.appendChild(leftPart);
+
+            if (item.badge) {
+              btn.appendChild(el('span', 'px-2 py-0.5 rounded-full bg-white border border-[#E5E7EB] text-[10.5px] font-semibold text-[#4B5563] shrink-0', item.badge));
+            }
+          }
+
+          btn.addEventListener('click', function () {
+            state.activeView = item.id;
+            closeSettingsPopover();
+            closeMobileSidebar();
+            renderSidebarNav();
+            renderWorkspaceContent();
+          });
+
+          return btn;
+        }
+
+        PRIMARY_NAV_ITEMS.forEach(function (item) {
+          primaryList.appendChild(buildItemButton(item));
+        });
+
+        const platformToggleBtn = document.getElementById('platformSectionToggle');
+        const platformHeaderChevron = document.getElementById('platformHeaderChevron');
+
+        if (state.sidebarCollapsed) {
+          platformToggleBtn.classList.add('hidden');
+          platformList.classList.remove('hidden');
+          PLATFORM_NAV_ITEMS.forEach(function (item) {
+            platformList.appendChild(buildItemButton(item));
+          });
+        } else {
+          platformToggleBtn.classList.remove('hidden');
+          if (state.platformExpanded) {
+            platformHeaderChevron.classList.add('rotate-90');
+            platformList.classList.remove('hidden');
+            PLATFORM_NAV_ITEMS.forEach(function (item) {
+              platformList.appendChild(buildItemButton(item));
+            });
+          } else {
+            platformHeaderChevron.classList.remove('rotate-90');
+            platformList.classList.add('hidden');
+          }
+        }
+      }
+
+      function applySidebarCollapseState() {
+        const sidebar = document.getElementById('appSidebar');
+        const wordmark = document.getElementById('sidebarBrandWordmark');
+        const topActions = document.getElementById('sidebarTopActions');
+        const topRow = document.getElementById('sidebarTopRow');
+        const collapsedSearchRow = document.getElementById('collapsedSearchRow');
+        const expandedFooter = document.getElementById('expandedFooterRow');
+        const collapsedFooter = document.getElementById('collapsedFooterStack');
+
+        if (state.sidebarCollapsed) {
+          sidebar.style.width = '68px';
+          wordmark.classList.add('hidden');
+          topActions.classList.add('hidden');
+          topRow.classList.remove('px-4', 'justify-between');
+          topRow.classList.add('px-0', 'justify-center');
+          collapsedSearchRow.classList.remove('hidden');
+          collapsedSearchRow.classList.add('flex');
+          expandedFooter.classList.add('hidden');
+          collapsedFooter.classList.remove('hidden');
+          collapsedFooter.classList.add('flex');
+        } else {
+          sidebar.style.width = '260px';
+          wordmark.classList.remove('hidden');
+          topActions.classList.remove('hidden');
+          topRow.classList.add('px-4', 'justify-between');
+          topRow.classList.remove('px-0', 'justify-center');
+          collapsedSearchRow.classList.add('hidden');
+          collapsedSearchRow.classList.remove('flex');
+          expandedFooter.classList.remove('hidden');
+          collapsedFooter.classList.add('hidden');
+          collapsedFooter.classList.remove('flex');
+        }
+
+        positionSettingsPopover();
+        renderSidebarNav();
+      }
+
+      // =========================================================================
+      // FLOATING SETTINGS POPOVER CONTROLLER
+      // =========================================================================
+      const settingsPopover = document.getElementById('settingsPopover');
+
+      function positionSettingsPopover() {
+        if (1024 > window.innerWidth) {
+          settingsPopover.style.left = '16px';
+        } else {
+          settingsPopover.style.left = state.sidebarCollapsed ? '76px' : '268px';
+        }
+      }
+
+      function openSettingsPopover() {
+        state.settingsPopoverOpen = true;
+        positionSettingsPopover();
+        settingsPopover.classList.remove('hidden');
+      }
+
+      function closeSettingsPopover() {
+        state.settingsPopoverOpen = false;
+        settingsPopover.classList.add('hidden');
+      }
+
+      function toggleSettingsPopover(e) {
+        if (e) e.stopPropagation();
+        if (state.settingsPopoverOpen) {
+          closeSettingsPopover();
+        } else {
+          openSettingsPopover();
+        }
+      }
+
+      document.getElementById('expandedSettingsGearBtn').addEventListener('click', toggleSettingsPopover);
+      document.getElementById('collapsedSettingsGearBtn').addEventListener('click', toggleSettingsPopover);
+      document.getElementById('footerProfileTrigger').addEventListener('click', toggleSettingsPopover);
+      document.getElementById('collapsedAvatarBtn').addEventListener('click', toggleSettingsPopover);
+
+      document.querySelectorAll('.popover-nav-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeView = btn.getAttribute('data-settings-view');
+          closeSettingsPopover();
+          closeMobileSidebar();
+          renderSidebarNav();
+          renderWorkspaceContent();
+        });
+      });
+
+      document.getElementById('popover2faBtn').addEventListener('click', function () {
+        closeSettingsPopover();
+        open2faModal();
+      });
+
+      document.getElementById('popoverResetPasswordBtn').addEventListener('click', function () {
+        closeSettingsPopover();
+        openResetPasswordModal();
+      });
+
+      document.getElementById('popoverLogoutBtn').addEventListener('click', function () {
+        closeSettingsPopover();
+        openLogoutModal();
+      });
+
+      document.addEventListener('click', function (e) {
+        if (state.settingsPopoverOpen && !settingsPopover.contains(e.target)) {
+          closeSettingsPopover();
+        }
+        const wsMenu = document.getElementById('workspaceDropdownMenu');
+        const wsBtn = document.getElementById('workspaceDropdownBtn');
+        if (!wsMenu.classList.contains('hidden') && !wsMenu.contains(e.target) && !wsBtn.contains(e.target)) {
+          wsMenu.classList.add('hidden');
+        }
+      });
+
+      // =========================================================================
+      // MAIN WORKSPACE CANVAS RENDERER
+      // =========================================================================
+      function renderWorkspaceContent() {
+        const main = document.getElementById('workspaceMainCanvas');
+        const headerTitle = document.getElementById('topHeaderPageTitle');
+        headerTitle.textContent = state.activeView;
+        clearNode(main);
+
+        if (state.activeView === 'Profile') {
+          renderProfileView(main);
+        } else if (state.activeView === 'Security') {
+          renderSecurityTapView(main);
+        } else if (state.activeView === 'Dev Hub') {
+          renderDevHubView(main);
+        } else if (state.activeView === 'Users & Roles') {
+          renderUsersRolesView(main);
+        } else {
+          renderCustodyModuleView(main, state.activeView);
+        }
+      }
+
+      // 1. Primary Custody Module View (Accounts, Assets, NFTs, Whitelisted addresses, Transaction history, etc.)
+      function renderCustodyModuleView(container, viewName) {
+        const top = el('div', 'pb-5 border-b border-[#EFEFEF] flex flex-col sm:flex-row sm:items-center justify-between gap-4');
+        const left = el('div');
+        const titleRow = el('div', 'flex flex-wrap items-center gap-2.5');
+        titleRow.appendChild(el('h2', 'text-[22px] font-bold tracking-[-0.02em] text-[#111827]', viewName));
+        titleRow.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[11.5px] font-medium text-[#4B5563]', state.workspaceName));
+        const hsmBadge = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11.5px] font-semibold');
+        hsmBadge.appendChild(el('span', 'w-1.5 h-1.5 rounded-full bg-emerald-500'));
+        hsmBadge.appendChild(document.createTextNode('MPC-CMP Active'));
+        titleRow.appendChild(hsmBadge);
+        left.appendChild(titleRow);
+        left.appendChild(el('p', 'text-[13px] text-[#6B7280] mt-1', 'Institutional custody overview and multi-party governance controls for ' + viewName.toLowerCase() + '.'));
+        top.appendChild(left);
+
+        const settingsQuickBtn = el('button', 'px-4 py-2 rounded-full border border-[#E5E7EB] hover:bg-[#F4F5F7] text-[13px] font-semibold text-[#111827] transition-colors cursor-pointer self-start', 'Profile & Security');
+        settingsQuickBtn.type = 'button';
+        settingsQuickBtn.addEventListener('click', function () {
+          state.activeView = 'Profile';
+          renderSidebarNav();
+          renderWorkspaceContent();
+        });
+        top.appendChild(settingsQuickBtn);
+        container.appendChild(top);
+
+        // Summary Metric Cards
+        const grid = el('div', 'grid grid-cols-1 md:grid-cols-3 gap-4 mt-6');
+        [
+          { label: 'Total Segregated Balance', value: '$48,920,410.00', sub: 'Across 9 Supported Networks' },
+          { label: 'Active Vault Accounts', value: '12 Vaults', sub: '3-of-5 Threshold Quorum' },
+          { label: 'Policy & Whitelist Guard', value: 'Enforced', sub: 'Zero-Trust Destination Controls' }
+        ].forEach(function (m) {
+          const card = el('div', 'p-5 rounded-2xl border border-[#EFEFEF] bg-white');
+          card.appendChild(el('div', 'text-[12px] font-medium text-[#6B7280]', m.label));
+          card.appendChild(el('div', 'text-[21px] font-bold text-[#111827] mt-1.5 tabular-nums', m.value));
+          card.appendChild(el('div', 'text-[12px] text-[#8E95A2] mt-1', m.sub));
+          grid.appendChild(card);
+        });
+        container.appendChild(grid);
+
+        // Vault Table
+        const tableWrap = el('div', 'mt-6 overflow-x-auto border border-[#EFEFEF] rounded-2xl');
+        const table = el('table', 'w-full text-left border-collapse');
+        const thead = el('thead', 'bg-[#F8F9FA]');
+        const hr = el('tr', 'border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E95A2]');
+        ['VAULT ACCOUNT', 'NETWORKS', 'BALANCE (USD)', 'SIGNING QUORUM', 'STATUS'].forEach(function (h) {
+          hr.appendChild(el('th', 'py-3.5 px-5', h));
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = el('tbody', 'divide-y divide-[#EFEFEF] text-[13.5px]');
+        state.vaults.forEach(function (v) {
+          const tr = el('tr', 'hover:bg-[#FAFAFA]');
+          tr.appendChild(el('td', 'py-4 px-5 font-semibold text-[#111827]', v.name));
+          tr.appendChild(el('td', 'py-4 px-5 text-[#6B7280]', v.network));
+          tr.appendChild(el('td', 'py-4 px-5 font-mono font-semibold text-[#111827] tabular-nums', v.balance));
+          tr.appendChild(el('td', 'py-4 px-5 text-[#374151]', v.quorum));
+          const tdSt = el('td', 'py-4 px-5');
+          const pill = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-semibold');
+          pill.appendChild(el('span', 'w-1.5 h-1.5 rounded-full bg-emerald-500'));
+          pill.appendChild(document.createTextNode(v.status));
+          tdSt.appendChild(pill);
+          tr.appendChild(tdSt);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+        container.appendChild(tableWrap);
+      }
+
+      // 2. Profile & Security View (Triggered from first item in Settings Popover)
+      function renderProfileView(container) {
+        const header = el('div', 'pb-5 border-b border-[#EFEFEF]');
+        header.appendChild(el('h2', 'text-[22px] font-bold tracking-[-0.02em] text-[#111827]', 'Operator Profile & Security'));
+        header.appendChild(el('p', 'text-[13px] text-[#6B7280] mt-1', 'Manage your institutional signer credentials, 2FA authenticator device, and active console session.'));
+        container.appendChild(header);
+
+        const grid = el('div', 'mt-6 grid grid-cols-1 xl:grid-cols-12 gap-5');
+
+        // Left Identity Card
+        const idCard = el('div', 'xl:col-span-5 p-6 rounded-2xl border border-[#EFEFEF] bg-white flex flex-col justify-between space-y-6');
+        const topBlock = el('div', 'space-y-5');
+        const row = el('div', 'flex items-center gap-4');
+        row.appendChild(el('div', 'w-14 h-14 rounded-full bg-gradient-to-tr from-[#111827] via-[#273043] to-[#4F46E5] text-white font-bold text-[18px] flex items-center justify-center shrink-0', 'MA'));
+        const info = el('div');
+        info.appendChild(el('h3', 'text-[17px] font-bold text-[#111827]', 'Muhammed Anas kp'));
+        info.appendChild(el('p', 'text-[13px] font-mono text-[#6B7280] mt-0.5', 'anas@coffer.io'));
+        info.appendChild(el('span', 'inline-block mt-2 px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[11.5px] font-semibold text-[#111827]', 'MPC Quorum Approver'));
+        row.appendChild(info);
+        topBlock.appendChild(row);
+
+        const list = el('div', 'divide-y divide-[#EFEFEF] border-t border-[#EFEFEF] text-[13px]');
+        [
+          { k: 'Active Workspace', v: state.workspaceName },
+          { k: 'Quorum Group', v: 'Treasury Signers (3-of-5)' },
+          { k: 'Cosigner Device', v: 'iOS Secure Enclave • Paired' }
+        ].forEach(function (item) {
+          const r = el('div', 'py-3 flex items-center justify-between');
+          r.appendChild(el('span', 'text-[#6B7280]', item.k));
+          r.appendChild(el('span', 'font-semibold text-[#111827]', item.v));
+          list.appendChild(r);
+        });
+        topBlock.appendChild(list);
+        idCard.appendChild(topBlock);
+
+        const foot = el('div', 'pt-4 border-t border-[#EFEFEF] flex items-center justify-between');
+        foot.appendChild(el('span', 'text-[12px] text-[#6B7280]', 'Session attested via TLS 1.3'));
+        const outBtn = el('button', 'px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-[12.5px] font-semibold transition-colors cursor-pointer', 'Log out');
+        outBtn.type = 'button';
+        outBtn.addEventListener('click', openLogoutModal);
+        foot.appendChild(outBtn);
+        idCard.appendChild(foot);
+        grid.appendChild(idCard);
+
+        // Right Security Cards
+        const rightCol = el('div', 'xl:col-span-7 space-y-4');
+
+        // 2FA Card
+        const c2fa = el('div', 'p-6 rounded-2xl border border-[#EFEFEF] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4');
+        const c2faLeft = el('div', 'space-y-1');
+        const c2faTitle = el('div', 'flex items-center gap-2.5');
+        c2faTitle.appendChild(el('h4', 'text-[15px] font-bold text-[#111827]', '2FA Authenticator (TOTP)'));
+        c2faTitle.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11.5px] font-semibold', 'Active • Authenticator App'));
+        c2faLeft.appendChild(c2faTitle);
+        c2faLeft.appendChild(el('p', 'text-[13px] text-[#6B7280]', 'Enforces 6-digit TOTP verification on sign-in and MPC quorum transaction approvals.'));
+        c2fa.appendChild(c2faLeft);
+        const btn2fa = el('button', 'px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-[13px] font-semibold cursor-pointer shrink-0 self-start sm:self-center', 'Configure 2FA');
+        btn2fa.type = 'button';
+        btn2fa.addEventListener('click', open2faModal);
+        c2fa.appendChild(btn2fa);
+        rightCol.appendChild(c2fa);
+
+        // Password Reset Card
+        const cPass = el('div', 'p-6 rounded-2xl border border-[#EFEFEF] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4');
+        const cPassLeft = el('div', 'space-y-1');
+        cPassLeft.appendChild(el('h4', 'text-[15px] font-bold text-[#111827]', 'Reset Password'));
+        cPassLeft.appendChild(el('p', 'text-[13px] text-[#6B7280]', 'Last rotated ' + state.lastPasswordChanged + '.'));
+        cPass.appendChild(cPassLeft);
+        const btnPass = el('button', 'px-4 py-2 rounded-full border border-[#E5E7EB] hover:bg-[#F4F5F7] text-[#111827] text-[13px] font-semibold cursor-pointer shrink-0 self-start sm:self-center', 'Reset Password');
+        btnPass.type = 'button';
+        btnPass.addEventListener('click', openResetPasswordModal);
+        cPass.appendChild(btnPass);
+        rightCol.appendChild(cPass);
+
+        grid.appendChild(rightCol);
+        container.appendChild(grid);
+      }
+
+      // 3. Security (TAP Approval) View
+      function renderSecurityTapView(container) {
+        const header = el('div', 'pb-5 border-b border-[#EFEFEF] flex flex-col sm:flex-row sm:items-center justify-between gap-4');
+        const left = el('div');
+        const titleRow = el('div', 'flex items-center gap-2.5');
+        titleRow.appendChild(el('h2', 'text-[22px] font-bold tracking-[-0.02em] text-[#111827]', 'Security — TAP Approval'));
+        titleRow.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-semibold', 'Policy Engine Active'));
+        left.appendChild(titleRow);
+        left.appendChild(el('p', 'text-[13px] text-[#6B7280] mt-1', 'Transaction Authorization Policy (TAP) rules governing multi-party signing quorums and destination allowlists.'));
+        header.appendChild(left);
+        container.appendChild(header);
+
+        const tableWrap = el('div', 'mt-6 overflow-x-auto border border-[#EFEFEF] rounded-2xl');
+        const table = el('table', 'w-full text-left border-collapse');
+        const thead = el('thead', 'bg-[#F8F9FA]');
+        const hr = el('tr', 'border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E95A2]');
+        ['POLICY RULE', 'SCOPE', 'QUORUM THRESHOLD', 'ACTION', 'STATUS'].forEach(function (h) {
+          hr.appendChild(el('th', 'py-3.5 px-5', h));
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = el('tbody', 'divide-y divide-[#EFEFEF] text-[13.5px]');
+        state.tapRules.forEach(function (r) {
+          const tr = el('tr', 'hover:bg-[#FAFAFA]');
+          tr.appendChild(el('td', 'py-4 px-5 font-semibold text-[#111827]', r.name));
+          tr.appendChild(el('td', 'py-4 px-5 font-mono text-[12.5px] text-[#374151]', r.scope));
+          tr.appendChild(el('td', 'py-4 px-5 text-[#111827]', r.quorum));
+          tr.appendChild(el('td', 'py-4 px-5 text-[#6B7280]', r.action));
+          const tdSt = el('td', 'py-4 px-5');
+          tdSt.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-semibold', r.status));
+          tr.appendChild(tdSt);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+        container.appendChild(tableWrap);
+      }
+
+      // 4. Dev Hub View
+      function renderDevHubView(container) {
+        const header = el('div', 'pb-5 border-b border-[#EFEFEF] flex flex-col sm:flex-row sm:items-center justify-between gap-4');
+        const left = el('div');
+        const titleRow = el('div', 'flex items-center gap-2.5');
+        titleRow.appendChild(el('h2', 'text-[22px] font-bold tracking-[-0.02em] text-[#111827]', 'Dev Hub'));
+        titleRow.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[12px] font-semibold text-[#374151]', 'REST API v2'));
+        left.appendChild(titleRow);
+        left.appendChild(el('p', 'text-[13px] text-[#6B7280] mt-1', 'Programmatic custody orchestration, API principals, and IP access controls.'));
+        header.appendChild(left);
+
+        const copyUrlBtn = el('button', 'px-3.5 py-2 rounded-full bg-[#F4F5F7] hover:bg-[#EAECEF] text-[12.5px] font-mono font-semibold text-[#111827] cursor-pointer self-start', 'https://api.coffer.io/v2');
+        copyUrlBtn.type = 'button';
+        copyUrlBtn.addEventListener('click', function () {
+          copyToClipboard('https://api.coffer.io/v2', 'Copied API Base URL');
+        });
+        header.appendChild(copyUrlBtn);
+        container.appendChild(header);
+
+        const tableWrap = el('div', 'mt-6 overflow-x-auto border border-[#EFEFEF] rounded-2xl');
+        const table = el('table', 'w-full text-left border-collapse');
+        const thead = el('thead', 'bg-[#F8F9FA]');
+        const hr = el('tr', 'border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E95A2]');
+        ['API PRINCIPAL', 'KEY PREFIX', 'VAULT SCOPE', 'IP RESTRICTION', 'STATUS'].forEach(function (h) {
+          hr.appendChild(el('th', 'py-3.5 px-5', h));
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = el('tbody', 'divide-y divide-[#EFEFEF] text-[13.5px]');
+        state.apiKeys.forEach(function (k) {
+          const tr = el('tr', 'hover:bg-[#FAFAFA]');
+          tr.appendChild(el('td', 'py-4 px-5 font-semibold text-[#111827]', k.name));
+          tr.appendChild(el('td', 'py-4 px-5 font-mono text-[12.5px] text-[#374151]', k.prefix));
+          tr.appendChild(el('td', 'py-4 px-5 text-[#111827]', k.scope));
+          tr.appendChild(el('td', 'py-4 px-5 font-mono text-[12px] text-[#6B7280]', k.ip));
+          const tdSt = el('td', 'py-4 px-5');
+          tdSt.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-semibold', k.status));
+          tr.appendChild(tdSt);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+        container.appendChild(tableWrap);
+      }
+
+      // 5. Users & Roles View
+      function renderUsersRolesView(container) {
+        const header = el('div', 'pb-5 border-b border-[#EFEFEF]');
+        header.appendChild(el('h2', 'text-[22px] font-bold tracking-[-0.02em] text-[#111827]', 'Users & Roles'));
+        header.appendChild(el('p', 'text-[13px] text-[#6B7280] mt-1', 'Workspace console operators, MPC quorum signers, and access roles.'));
+        container.appendChild(header);
+
+        const tableWrap = el('div', 'mt-6 overflow-x-auto border border-[#EFEFEF] rounded-2xl');
+        const table = el('table', 'w-full text-left border-collapse');
+        const thead = el('thead', 'bg-[#F8F9FA]');
+        const hr = el('tr', 'border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E95A2]');
+        ['OPERATOR NAME', 'EMAIL', 'ROLE', 'QUORUM GROUP', 'STATUS'].forEach(function (h) {
+          hr.appendChild(el('th', 'py-3.5 px-5', h));
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = el('tbody', 'divide-y divide-[#EFEFEF] text-[13.5px]');
+        state.users.forEach(function (u) {
+          const tr = el('tr', 'hover:bg-[#FAFAFA]');
+          tr.appendChild(el('td', 'py-4 px-5 font-semibold text-[#111827]', u.name));
+          tr.appendChild(el('td', 'py-4 px-5 font-mono text-[12.5px] text-[#6B7280]', u.email));
+          tr.appendChild(el('td', 'py-4 px-5 font-semibold text-[#111827]', u.role));
+          tr.appendChild(el('td', 'py-4 px-5 text-[#374151]', u.quorum));
+          const tdSt = el('td', 'py-4 px-5');
+          tdSt.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-semibold', u.status));
+          tr.appendChild(tdSt);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+        container.appendChild(tableWrap);
+      }
+
+      // =========================================================================
+      // MODALS: 2FA AUTHENTICATOR, RESET PASSWORD & LOG OUT
+      // =========================================================================
+      function closeActionModal() {
+        const backdrop = document.getElementById('actionModalBackdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      function open2faModal() {
+        const backdrop = document.getElementById('actionModalBackdrop');
+        document.getElementById('actionModalTitle').textContent = '2FA Authenticator (TOTP)';
+        const body = document.getElementById('actionModalBody');
+        const footer = document.getElementById('actionModalFooter');
+        clearNode(body);
+        clearNode(footer);
+
+        body.appendChild(el('p', 'text-[13px] text-[#6B7280] leading-relaxed', 'Scan or copy this setup key into Google Authenticator, 1Password, or Authy, then enter the 6-digit verification code.'));
+
+        const secretBox = el('div', 'p-4 rounded-2xl bg-[#F8F9FA] border border-[#EFEFEF] flex items-center justify-between gap-3');
+        const secretLeft = el('div');
+        secretLeft.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-[#8E95A2]', 'TOTP Secret Key'));
+        secretLeft.appendChild(el('div', 'font-mono text-[14px] font-bold text-[#111827] mt-0.5', state.twoFactorSecret));
+        secretBox.appendChild(secretLeft);
+
+        const copyBtn = el('button', 'px-3 py-1.5 rounded-full bg-white border border-[#E5E7EB] hover:bg-[#F4F5F7] text-[12px] font-semibold text-[#111827] cursor-pointer', 'Copy');
+        copyBtn.type = 'button';
+        copyBtn.addEventListener('click', function () {
+          copyToClipboard(state.twoFactorSecret.replace(/\s+/g, ''), 'Copied 2FA secret key');
+        });
+        secretBox.appendChild(copyBtn);
+        body.appendChild(secretBox);
+
+        const otpGroup = el('div');
+        otpGroup.appendChild(el('label', 'block text-[12px] font-semibold text-[#111827] mb-1.5', '6-Digit Verification Code'));
+        const otpInput = el('input', 'w-full px-3.5 py-2.5 rounded-xl border border-[#EFEFEF] focus:border-[#111827] outline-none font-mono text-[15px] tracking-[0.25em] text-center');
+        otpInput.type = 'text';
+        otpInput.maxLength = 6;
+        otpInput.placeholder = '000000';
+        otpGroup.appendChild(otpInput);
+        body.appendChild(otpGroup);
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#EFEFEF] bg-white text-[13px] font-medium text-[#111827] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeActionModal);
+
+        const saveBtn = el('button', 'px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-[13px] font-semibold cursor-pointer', 'Verify & Save');
+        saveBtn.type = 'button';
+        saveBtn.addEventListener('click', function () {
+          if (otpInput.value.trim().length !== 6) {
+            showToast('Enter a 6-digit code from your authenticator app');
+            otpInput.focus();
+            return;
+          }
+          state.twoFactorEnabled = true;
+          closeActionModal();
+          showToast('2FA Authenticator verified and active');
+        });
+
+        footer.appendChild(cancelBtn);
+        footer.appendChild(saveBtn);
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function openResetPasswordModal() {
+        const backdrop = document.getElementById('actionModalBackdrop');
+        document.getElementById('actionModalTitle').textContent = 'Reset Password';
+        const body = document.getElementById('actionModalBody');
+        const footer = document.getElementById('actionModalFooter');
+        clearNode(body);
+        clearNode(footer);
+
+        const g1 = el('div');
+        g1.appendChild(el('label', 'block text-[12px] font-semibold text-[#111827] mb-1.5', 'Current Password'));
+        const i1 = el('input', 'w-full px-3.5 py-2.5 rounded-xl border border-[#EFEFEF] focus:border-[#111827] outline-none text-[13.5px]');
+        i1.type = 'password';
+        i1.placeholder = 'Enter current password';
+        g1.appendChild(i1);
+
+        const g2 = el('div');
+        g2.appendChild(el('label', 'block text-[12px] font-semibold text-[#111827] mb-1.5', 'New Password'));
+        const i2 = el('input', 'w-full px-3.5 py-2.5 rounded-xl border border-[#EFEFEF] focus:border-[#111827] outline-none text-[13.5px]');
+        i2.type = 'password';
+        i2.placeholder = 'Minimum 12 characters';
+        g2.appendChild(i2);
+
+        const g3 = el('div');
+        g3.appendChild(el('label', 'block text-[12px] font-semibold text-[#111827] mb-1.5', 'Confirm New Password'));
+        const i3 = el('input', 'w-full px-3.5 py-2.5 rounded-xl border border-[#EFEFEF] focus:border-[#111827] outline-none text-[13.5px]');
+        i3.type = 'password';
+        i3.placeholder = 'Re-enter new password';
+        g3.appendChild(i3);
+
+        body.appendChild(g1);
+        body.appendChild(g2);
+        body.appendChild(g3);
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#EFEFEF] bg-white text-[13px] font-medium text-[#111827] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeActionModal);
+
+        const updateBtn = el('button', 'px-4 py-2 rounded-full bg-[#111827] hover:bg-[#1F2937] text-white text-[13px] font-semibold cursor-pointer', 'Update Password');
+        updateBtn.type = 'button';
+        updateBtn.addEventListener('click', function () {
+          if (!i1.value || i2.value.length < 8) {
+            showToast('Enter your current password and a strong new password');
+            return;
+          }
+          if (i2.value !== i3.value) {
+            showToast('New password and confirmation do not match');
+            return;
+          }
+          state.lastPasswordChanged = 'Just now (18 Nov 2026)';
+          closeActionModal();
+          if (state.activeView === 'Profile') renderWorkspaceContent();
+          showToast('Password updated successfully');
+        });
+
+        footer.appendChild(cancelBtn);
+        footer.appendChild(updateBtn);
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function openLogoutModal() {
+        const backdrop = document.getElementById('actionModalBackdrop');
+        document.getElementById('actionModalTitle').textContent = 'Log out of Coffer';
+        const body = document.getElementById('actionModalBody');
+        const footer = document.getElementById('actionModalFooter');
+        clearNode(body);
+        clearNode(footer);
+
+        body.appendChild(el('p', 'text-[13.5px] text-[#374151] leading-relaxed', 'End your active custody console session for Muhammed Anas kp (anas@coffer.io)? Local enclave signing keys will be locked immediately.'));
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#EFEFEF] bg-white text-[13px] font-medium text-[#111827] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeActionModal);
+
+        const confirmBtn = el('button', 'px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold cursor-pointer', 'Log out');
+        confirmBtn.type = 'button';
+        confirmBtn.addEventListener('click', function () {
+          closeActionModal();
+          showToast('Logged out — Enclave session terminated');
+        });
+
+        footer.appendChild(cancelBtn);
+        footer.appendChild(confirmBtn);
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      document.getElementById('closeActionModalBtn').addEventListener('click', closeActionModal);
+      document.getElementById('actionModalBackdrop').addEventListener('click', function (e) {
+        if (e.target === document.getElementById('actionModalBackdrop')) closeActionModal();
+      });
+
+      // =========================================================================
+      // QUICK SEARCH (⌘K) MODAL
+      // =========================================================================
+      const searchModalBackdrop = document.getElementById('searchModalBackdrop');
+      const cmdKInput = document.getElementById('cmdKInput');
+      const cmdKResults = document.getElementById('cmdKResults');
+
+      function openCmdKModal() {
+        closeSettingsPopover();
+        searchModalBackdrop.classList.remove('hidden');
+        searchModalBackdrop.classList.add('flex');
+        cmdKInput.value = '';
+        renderCmdKResults('');
+        setTimeout(function () { cmdKInput.focus(); }, 20);
+      }
+
+      function closeCmdKModal() {
+        searchModalBackdrop.classList.add('hidden');
+        searchModalBackdrop.classList.remove('flex');
+      }
+
+      function renderCmdKResults(query) {
+        clearNode(cmdKResults);
+        const q = query.trim().toLowerCase();
+        const items = [
+          { title: 'Accounts', sub: 'Segregated MPC custody vaults & balances', view: 'Accounts' },
+          { title: 'Security (TAP Approval)', sub: 'Transaction Authorization Policy rules & thresholds', view: 'Security' },
+          { title: 'Dev Hub', sub: 'REST API v2 credentials & IP controls', view: 'Dev Hub' },
+          { title: 'Profile & Security', sub: 'Muhammed Anas kp • 2FA Authenticator & Password Reset', view: 'Profile' },
+          { title: 'Users & Roles', sub: 'Manage workspace console users & signers', view: 'Users & Roles' },
+          { title: 'Whitelisted addresses', sub: 'Approved external withdrawal destinations', view: 'Whitelisted addresses' }
+        ].filter(function (i) {
+          return !q || i.title.toLowerCase().indexOf(q) !== -1 || i.sub.toLowerCase().indexOf(q) !== -1;
+        });
+
+        items.forEach(function (item) {
+          const row = el('button', 'w-full px-3.5 py-2.5 rounded-xl hover:bg-[#F4F5F7] text-left flex items-center justify-between transition-colors cursor-pointer');
+          row.type = 'button';
+          const left = el('div');
+          left.appendChild(el('div', 'text-[13px] font-semibold text-[#111827]', item.title));
+          left.appendChild(el('div', 'text-[11.5px] text-[#6B7280]', item.sub));
+          row.appendChild(left);
+          row.appendChild(el('span', 'text-[11px] font-medium text-[#8E95A2]', 'Jump'));
+          row.addEventListener('click', function () {
+            state.activeView = item.view;
+            closeCmdKModal();
+            renderSidebarNav();
+            renderWorkspaceContent();
+          });
+          cmdKResults.appendChild(row);
+        });
+      }
+
+      cmdKInput.addEventListener('input', function (e) {
+        renderCmdKResults(e.target.value);
+      });
+
+      searchModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === searchModalBackdrop) closeCmdKModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openCmdKModal();
+        } else if (e.key === 'Escape') {
+          closeCmdKModal();
+          closeSettingsPopover();
+          closeActionModal();
+        }
+      });
+
+      // =========================================================================
+      // SIDEBAR & HEADER CONTROLS WIRING
+      // =========================================================================
+      document.getElementById('sidebarCollapseBtn').addEventListener('click', function () {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        applySidebarCollapseState();
+      });
+
+      document.getElementById('brandLogoBtn').addEventListener('click', function () {
+        if (state.sidebarCollapsed) {
+          state.sidebarCollapsed = false;
+          applySidebarCollapseState();
+        } else {
+          state.activeView = 'Accounts';
+          renderSidebarNav();
+          renderWorkspaceContent();
+        }
+      });
+
+      document.getElementById('sidebarSearchBtn').addEventListener('click', openCmdKModal);
+      document.getElementById('railSearchBtn').addEventListener('click', openCmdKModal);
+
+      document.getElementById('platformSectionToggle').addEventListener('click', function () {
+        state.platformExpanded = !state.platformExpanded;
+        renderSidebarNav();
+      });
+
+      const mobileBackdrop = document.getElementById('mobileSidebarBackdrop');
+      const appSidebar = document.getElementById('appSidebar');
+
+      function openMobileSidebar() {
+        appSidebar.classList.remove('-translate-x-full');
+        mobileBackdrop.classList.remove('hidden');
+      }
+
+      function closeMobileSidebar() {
+        if (1024 > window.innerWidth) {
+          appSidebar.classList.add('-translate-x-full');
+          mobileBackdrop.classList.add('hidden');
+        }
+      }
+
+      if (1024 > window.innerWidth) {
+        appSidebar.classList.add('-translate-x-full');
+      }
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      mobileBackdrop.addEventListener('click', closeMobileSidebar);
+      window.addEventListener('resize', positionSettingsPopover);
+
+      // Workspace switcher
+      document.getElementById('workspaceDropdownBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        document.getElementById('workspaceDropdownMenu').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.ws-option').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.workspaceName = btn.getAttribute('data-ws');
+          document.getElementById('activeWorkspaceName').textContent = state.workspaceName;
+          document.getElementById('sidebarFooterSubtitle').textContent = 'Approver • ' + state.workspaceName;
+          document.getElementById('workspaceDropdownMenu').classList.add('hidden');
+          renderWorkspaceContent();
+          showToast('Switched workspace to ' + state.workspaceName);
+        });
+      });
+
+      document.getElementById('notifBellBtn').addEventListener('click', function () {
+        showToast('1 pending quorum approval: 450,000 USDC outbound');
+      });
+
+      document.getElementById('headerTransferBtn').addEventListener('click', function () {
+        showToast('Initiate Institutional Transfer modal ready');
+      });
+
+      // Initial Render
+      applySidebarCollapseState();
+      renderWorkspaceContent();
+    })();
+  </script>
+</body>
+</html>

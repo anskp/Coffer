@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { X, Copy, Check, ExternalLink, ArrowRight, ShieldCheck, Wallet, ArrowUpRight } from 'lucide-react';
 import { formatBalance, formatUSD } from '../utils/formatters';
+import { AssetIcon } from './CryptoIcons';
 
 export function AssetDetailDrawer({ isOpen, onClose, asset, onTransferClick }) {
   const [copied, setCopied] = useState(false);
@@ -34,9 +35,7 @@ export function AssetDetailDrawer({ isOpen, onClose, asset, onTransferClick }) {
           {/* Drawer Header */}
           <div className="px-6 py-5 border-b border-[#EFEFEF] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#111827] text-white font-bold text-[13px] flex items-center justify-center shrink-0">
-                {asset.assetId?.slice(0, 4) || 'AST'}
-              </div>
+              <AssetIcon symbol={asset.assetId} size={40} />
               <div>
                 <h3 className="text-[16px] font-bold text-[#111827]">{asset.name || asset.assetId}</h3>
                 <span className="text-[12px] text-[#6B7280]">

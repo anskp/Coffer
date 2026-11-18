@@ -7,9 +7,20 @@ const BASE_URL = '/api/console';
 
 function getAuthHeaders() {
   const token = localStorage.getItem('coffer_access_token');
+  const userStr = localStorage.getItem('coffer_user');
+  const wsStr = localStorage.getItem('coffer_workspace');
+  let tenantId = null;
+  let workspaceId = null;
+  try {
+    if (userStr) tenantId = JSON.parse(userStr).tenantId;
+    if (wsStr) workspaceId = JSON.parse(wsStr).id;
+  } catch {}
+
   return {
     'Content-Type': 'application/json',
     ...(token && { Authorization: `Bearer ${token}` }),
+    ...(tenantId && { 'x-tenant-id': tenantId }),
+    ...(workspaceId && { 'x-workspace-id': workspaceId }),
   };
 }
 
@@ -429,6 +440,88 @@ export async function deleteExternalWallet(walletId) {
 }
 
 /* =========================================================================
+   PART 2: CONSOLE WHITELISTED WALLETS & COUNTERPARTIES
+   ========================================================================= */
+export async function fetchWhitelistedWallets() {
+  const res = await fetch(`${BASE_URL}/whitelisted-wallets`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to fetch whitelisted wallets');
+  return res.json();
+}
+
+export async function createWhitelistedWallet(payload) {
+  const res = await fetch(`${BASE_URL}/whitelisted-wallets`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || err.message || 'Failed to create whitelisted wallet');
+  }
+  return res.json();
+}
+
+export async function addWhitelistedWalletAsset(walletId, payload) {
+  const res = await fetch(`${BASE_URL}/whitelisted-wallets/${walletId}/assets`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || err.message || 'Failed to add network address');
+  }
+  return res.json();
+}
+
+export async function deleteWhitelistedWallet(walletId) {
+  const res = await fetch(`${BASE_URL}/whitelisted-wallets/${walletId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to delete whitelisted wallet');
+  return res.json();
+}
+
+export async function deleteWhitelistedWalletAsset(walletId, assetId, address) {
+  const res = await fetch(`${BASE_URL}/whitelisted-wallets/${walletId}/assets/${assetId}/${address}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to remove whitelisted network address');
+  return res.json();
+}
+
+/* =========================================================================
+   PART 2: INSTITUTIONAL NFTS PORTFOLIO
+   ========================================================================= */
+export async function fetchNfts(params = {}) {
+  const q = new URLSearchParams(params).toString();
+  const res = await fetch(`${BASE_URL}/nfts${q ? `?${q}` : ''}`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to fetch institutional NFTs');
+  return res.json();
+}
+
+export async function fetchNftById(id) {
+  const res = await fetch(`${BASE_URL}/nfts/${id}`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to fetch NFT details');
+  return res.json();
+}
+
+export async function transferNft(payload) {
+  const res = await fetch(`${BASE_URL}/nfts/transfer`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || err.message || 'Failed to transfer NFT');
+  }
+  return res.json();
+}
+
+/* =========================================================================
    PART 2: MPC CLUSTER & PARTICIPANT TELEMETRY
    ========================================================================= */
 export async function fetchMpcTelemetry() {
@@ -832,6 +925,40 @@ export async function deleteWebhook(webhookId) {
     headers: getAuthHeaders(),
   });
   if (!res.ok) throw new Error('Failed to delete webhook');
+  return res.json();
+}
+
+export async function fetchDeveloperOverview() {
+  const res = await fetch(`${BASE_URL}/developer/overview`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to fetch developer overview');
+  return res.json();
+}
+
+export async function fetchIpAllowlist() {
+  const res = await fetch(`${BASE_URL}/developer/ip-allowlist`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to fetch IP allowlist');
+  return res.json();
+}
+
+export async function createIpAllowlist(payload) {
+  const res = await fetch(`${BASE_URL}/developer/ip-allowlist`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || 'Failed to add IP allowlist entry');
+  }
+  return res.json();
+}
+
+export async function deleteIpAllowlist(id) {
+  const res = await fetch(`${BASE_URL}/developer/ip-allowlist/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to delete IP allowlist entry');
   return res.json();
 }
 

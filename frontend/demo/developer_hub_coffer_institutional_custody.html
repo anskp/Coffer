@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Hub — Coffer Institutional Custody</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            surface: '#FFFFFF',
+            subtle: '#F8F9FA',
+            pill: '#F4F5F7',
+            border: '#EFEFEF',
+            borderStrong: '#E2E4E9',
+            ink: '#111214',
+            inkSecondary: '#5E6470',
+            inkMuted: '#8E95A2',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      background-color: #FFFFFF;
+      color: #111214;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      margin: 0;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E2E4E9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C9CDD6;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#111214] min-h-screen">
+
+  <!-- Main Workspace Content Container (No sidebar or top navbar) -->
+  <main class="max-w-[1360px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
+
+    <!-- Page Title & Top Workspace Status Strip -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-[#EFEFEF]">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-[22px] sm:text-[24px] font-semibold tracking-[-0.02em] text-[#111214]">Developer Hub</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F4F5F7] text-[#111214]">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            REST API v2
+          </span>
+        </div>
+        <p class="text-[13px] text-[#5E6470] mt-1">
+          Programmatic custody orchestration, automated whitelisting, real-time webhook event streams, and network access controls.
+        </p>
+      </div>
+
+      <!-- Subtle Status Pill with Base URL Copy -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#F4F5F7] border border-[#EFEFEF] text-[12px]">
+          <span class="inline-flex items-center gap-1.5 font-medium text-[#111214]">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Mainnet Sandbox &amp; Production
+          </span>
+          <span class="text-[#C9CDD6]">•</span>
+          <span class="text-[#5E6470]">Base URL:</span>
+          <code class="font-mono text-[12px] text-[#111214] font-medium">https://api.coffer.io/v2</code>
+          <button
+            id="copyBaseUrlBtn"
+            type="button"
+            title="Copy Base URL"
+            class="ml-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E2E4E9] hover:border-[#111214] text-[11px] font-medium text-[#111214] transition-colors cursor-pointer"
+          >
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBaseUrlLabel">Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-Navigation Tabs & Primary Action CTA -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-5 border-b border-[#EFEFEF]">
+      <!-- Clean Tab Navigation Pills -->
+      <div id="tabBar" class="flex flex-wrap items-center gap-1.5" role="tablist">
+        <button
+          type="button"
+          data-tab="keys"
+          class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors cursor-pointer bg-[#111214] text-white"
+        >
+          <span>API Keys</span>
+          <span id="tabCountKeys" class="px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-white/15 text-white">4</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="webhooks"
+          class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors cursor-pointer bg-[#F4F5F7] text-[#5E6470] hover:text-[#111214]"
+        >
+          <span>Webhooks</span>
+          <span id="tabCountWebhooks" class="px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-white text-[#5E6470]">3</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="ip"
+          class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors cursor-pointer bg-[#F4F5F7] text-[#5E6470] hover:text-[#111214]"
+        >
+          <span>IP Whitelisting</span>
+          <span id="tabCountIp" class="px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-white text-[#5E6470]">4</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="logs"
+          class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors cursor-pointer bg-[#F4F5F7] text-[#5E6470] hover:text-[#111214]"
+        >
+          <span>API Logs &amp; Quickstart</span>
+        </button>
+      </div>
+
+      <!-- Primary Action Pill Button -->
+      <div class="flex items-center gap-2.5">
+        <button
+          id="primaryCtaBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#111214] hover:bg-[#26282C] text-white text-[13px] font-medium transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span id="primaryCtaLabel">Create API Key</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: API KEYS                                                     -->
+    <!-- =================================================================== -->
+    <section id="panel-keys" class="tab-panel">
+      <!-- Filter & Summary Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-[#EFEFEF]">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative w-full sm:w-72">
+            <svg class="w-3.5 h-3.5 text-[#8E95A2] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="keySearchInput"
+              type="text"
+              placeholder="Filter keys by name, prefix, or role..."
+              class="w-full pl-9 pr-3.5 py-1.5 rounded-full bg-[#F4F5F7] border border-transparent focus:border-[#111214] focus:bg-white text-[13px] text-[#111214] placeholder-[#8E95A2] outline-none transition-colors"
+            />
+          </div>
+          <div class="inline-flex items-center gap-1 p-0.5 rounded-full bg-[#F4F5F7]">
+            <button type="button" data-key-filter="all" class="key-filter-btn px-3 py-1 rounded-full text-[12px] font-medium bg-white text-[#111214] shadow-2xs cursor-pointer">All</button>
+            <button type="button" data-key-filter="Active" class="key-filter-btn px-3 py-1 rounded-full text-[12px] font-medium text-[#5E6470] hover:text-[#111214] cursor-pointer">Active</button>
+            <button type="button" data-key-filter="Revoked" class="key-filter-btn px-3 py-1 rounded-full text-[12px] font-medium text-[#5E6470] hover:text-[#111214] cursor-pointer">Revoked</button>
+          </div>
+        </div>
+        <div class="text-[12px] text-[#5E6470] flex items-center gap-2">
+          <span>Enforced RSA-4096 / ECDSA P-256 request signing</span>
+          <span class="text-[#C9CDD6]">•</span>
+          <span id="activeKeysSummary" class="font-medium text-[#111214]">3 Active Keys</span>
+        </div>
+      </div>
+
+      <!-- Hairline-Separated API Keys Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E95A2]">
+              <th class="py-3.5 pr-4">Key Name &amp; Role</th>
+              <th class="py-3.5 px-4">Key Prefix &amp; Fingerprint</th>
+              <th class="py-3.5 px-4">Vault Access Scope</th>
+              <th class="py-3.5 px-4">IP Restriction</th>
+              <th class="py-3.5 px-4">Last Used &amp; Rate Limit</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 pl-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="apiKeysTbody" class="divide-y divide-[#EFEFEF] text-[13px]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: WEBHOOKS                                                     -->
+    <!-- =================================================================== -->
+    <section id="panel-webhooks" class="tab-panel hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-[#EFEFEF]">
+        <div class="text-[13px] text-[#5E6470]">
+          Signed <code class="font-mono text-[12px] text-[#111214] bg-[#F4F5F7] px-1.5 py-0.5 rounded">HMAC-SHA256</code> event notifications delivered with automatic exponential backoff retries (up to 72h).
+        </div>
+        <div class="text-[12px] text-[#5E6470] flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Delivery Engine Operational
+          </span>
+          <span class="text-[#C9CDD6]">•</span>
+          <span>99.98% 30d SLA</span>
+        </div>
+      </div>
+
+      <div id="webhooksList" class="divide-y divide-[#EFEFEF]"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: IP WHITELISTING                                              -->
+    <!-- =================================================================== -->
+    <section id="panel-ip" class="tab-panel hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 border-b border-[#EFEFEF]">
+        <div class="flex items-center gap-2.5 text-[13px] text-[#5E6470]">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F5F7] text-[#111214] text-[12px] font-medium">
+            <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            Strict Edge Enforcement Active
+          </span>
+          <span>Requests originating outside allowlisted IPv4 CIDR blocks are rejected with <code class="font-mono text-[12px] text-[#111214]">403 IP_NOT_ALLOWED</code>.</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E95A2]">
+              <th class="py-3.5 pr-4">CIDR / IPv4 Address</th>
+              <th class="py-3.5 px-4">Label / Environment</th>
+              <th class="py-3.5 px-4">Bound API Keys</th>
+              <th class="py-3.5 px-4">Added By &amp; Timestamp</th>
+              <th class="py-3.5 px-4">Status</th>
+              <th class="py-3.5 pl-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ipWhitelistTbody" class="divide-y divide-[#EFEFEF] text-[13px]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: API LOGS & QUICKSTART                                        -->
+    <!-- =================================================================== -->
+    <section id="panel-logs" class="tab-panel hidden">
+      <!-- Quickstart Interactive Snippet Block -->
+      <div class="py-6 border-b border-[#EFEFEF]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+          <div>
+            <h2 class="text-[15px] font-semibold text-[#111214]">Quickstart — Signed Transaction &amp; Whitelist Request</h2>
+            <p class="text-[12px] text-[#5E6470] mt-0.5">Authenticate with <code class="font-mono text-[#111214]">X-API-Key</code> and attach a detached payload signature via <code class="font-mono text-[#111214]">X-Signature</code>.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex items-center gap-1 p-1 rounded-full bg-[#F4F5F7]">
+              <button type="button" data-lang="curl" class="lang-btn px-3 py-1 rounded-full text-[12px] font-medium bg-white text-[#111214] cursor-pointer">cURL</button>
+              <button type="button" data-lang="node" class="lang-btn px-3 py-1 rounded-full text-[12px] font-medium text-[#5E6470] hover:text-[#111214] cursor-pointer">Node.js</button>
+              <button type="button" data-lang="python" class="lang-btn px-3 py-1 rounded-full text-[12px] font-medium text-[#5E6470] hover:text-[#111214] cursor-pointer">Python</button>
+            </div>
+            <button
+              id="copySnippetBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111214] hover:bg-[#26282C] text-white text-[12px] font-medium transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copySnippetLabel">Copy Snippet</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#F8F9FA] border border-[#EFEFEF] p-4 sm:p-5 overflow-x-auto">
+          <pre id="quickstartCodeBlock" class="font-mono text-[12.5px] leading-[1.65] text-[#111214] m-0 whitespace-pre"></pre>
+        </div>
+      </div>
+
+      <!-- Recent API Request Logs -->
+      <div class="pt-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-[15px] font-semibold text-[#111214]">Recent API Request Logs</h2>
+            <p class="text-[12px] text-[#5E6470] mt-0.5">Click any request row to inspect full headers, signed request body, and JSON response payload.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-status-filter="all" class="log-status-btn px-3 py-1 rounded-full text-[12px] font-medium bg-[#111214] text-white cursor-pointer">All Statuses</button>
+            <button type="button" data-status-filter="2xx" class="log-status-btn px-3 py-1 rounded-full text-[12px] font-medium bg-[#F4F5F7] text-[#5E6470] hover:text-[#111214] cursor-pointer">2xx Success</button>
+            <button type="button" data-status-filter="4xx" class="log-status-btn px-3 py-1 rounded-full text-[12px] font-medium bg-[#F4F5F7] text-[#5E6470] hover:text-[#111214] cursor-pointer">4xx Errors</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8E95A2]">
+                <th class="py-3 pr-4">Timestamp (UTC)</th>
+                <th class="py-3 px-4">Method</th>
+                <th class="py-3 px-4">Endpoint Path</th>
+                <th class="py-3 px-4">API Key</th>
+                <th class="py-3 px-4">Source IP</th>
+                <th class="py-3 px-4">HTTP Status</th>
+                <th class="py-3 pl-4 text-right">Latency</th>
+              </tr>
+            </thead>
+            <tbody id="apiLogsTbody" class="divide-y divide-[#EFEFEF] text-[13px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- CENTERED POPUP MODAL OVERLAY                                          -->
+  <!-- ===================================================================== -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
+    <div id="modalDialog" class="bg-white border border-[#EFEFEF] rounded-2xl w-full max-w-[580px] max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#EFEFEF]">
+        <div>
+          <span id="modalEyebrow" class="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8E95A2] block"></span>
+          <h3 id="modalTitle" class="text-[17px] font-semibold text-[#111214] mt-0.5"></h3>
+        </div>
+        <button id="modalCloseBtn" type="button" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E2E4E9] flex items-center justify-center text-[#5E6470] hover:text-[#111214] transition-colors cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Dynamic Body -->
+      <div id="modalBody" class="px-6 py-5 overflow-y-auto space-y-4 text-[13px]"></div>
+
+      <!-- Modal Dynamic Footer -->
+      <div id="modalFooter" class="px-6 py-4 border-t border-[#EFEFEF] bg-[#F8F9FA] flex items-center justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#111214] text-white text-[12.5px] font-medium shadow-lg">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Copied to clipboard</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STATE & INSTITUTIONAL MOCK DATA
+      // =========================================================================
+      const state = {
+        activeTab: 'keys',
+        keySearch: '',
+        keyStatusFilter: 'all',
+        quickstartLang: 'curl',
+        logStatusFilter: 'all',
+        revealedWebhookIds: {},
+
+        apiKeys: [
+          {
+            id: 'key_01',
+            name: 'prod-treasury-bot',
+            role: 'Admin Signer',
+            prefix: 'cfr_live_98a4...f12c',
+            fullPrefix: 'cfr_live_98a47e10b4c94d2f12c',
+            fingerprint: 'SHA256:9f82:c41b:03a8:77e1:d902',
+            vaultScope: 'All Workspace Vaults',
+            vaultIds: ['All Workspace Vaults (12)'],
+            ipRestriction: 'Restricted (3 IPs)',
+            ipRestricted: true,
+            lastUsed: '2 mins ago',
+            rateLimit: '600 req/min',
+            status: 'Active',
+            createdAt: '2026-08-14 09:22 UTC',
+            createdBy: 'A. Menon (Workspace Admin)',
+            signingAlgo: 'ECDSA P-256 (HSM Backed)'
+          },
+          {
+            id: 'key_02',
+            name: 'whitelisting-automation-service',
+            role: 'Editor / Whitelist Manager',
+            prefix: 'cfr_live_41d9...8b0e',
+            fullPrefix: 'cfr_live_41d9c302e8175a68b0e',
+            fingerprint: 'SHA256:4b19:e820:51f4:33c9:a104',
+            vaultScope: '3 Selected Vaults',
+            vaultIds: ['vlt_prime_eth_01', 'vlt_treasury_usdc', 'vlt_otc_settlement'],
+            ipRestriction: 'Restricted (2 IPs)',
+            ipRestricted: true,
+            lastUsed: '14 mins ago',
+            rateLimit: '300 req/min',
+            status: 'Active',
+            createdAt: '2026-09-03 16:40 UTC',
+            createdBy: 'R. Kulkarni (Security Ops)',
+            signingAlgo: 'RSA-4096 PSS'
+          },
+          {
+            id: 'key_03',
+            name: 'accounting-read-only',
+            role: 'Viewer / Read-Only',
+            prefix: 'cfr_live_73e2...19a5',
+            fullPrefix: 'cfr_live_73e2a984d1027c319a5',
+            fingerprint: 'SHA256:71c0:88a2:94d5:12b7:f508',
+            vaultScope: 'All Workspace Vaults',
+            vaultIds: ['All Workspace Vaults (12)'],
+            ipRestriction: 'Unrestricted',
+            ipRestricted: false,
+            lastUsed: '1 hr ago',
+            rateLimit: '1,200 req/min',
+            status: 'Active',
+            createdAt: '2026-07-19 11:05 UTC',
+            createdBy: 'S. Iyer (Finance Controller)',
+            signingAlgo: 'ECDSA P-256'
+          },
+          {
+            id: 'key_04',
+            name: 'staging-settlement-worker',
+            role: 'Transaction Signer',
+            prefix: 'cfr_test_19b7...64d1',
+            fullPrefix: 'cfr_test_19b7f440a2918e564d1',
+            fingerprint: 'SHA256:10e4:55b9:62a1:89d3:c721',
+            vaultScope: '2 Selected Vaults',
+            vaultIds: ['vlt_sandbox_sepolia', 'vlt_qa_cold_02'],
+            ipRestriction: 'Restricted (1 IP)',
+            ipRestricted: true,
+            lastUsed: '18 days ago',
+            rateLimit: '120 req/min',
+            status: 'Revoked',
+            createdAt: '2026-05-11 14:18 UTC',
+            createdBy: 'A. Menon (Workspace Admin)',
+            signingAlgo: 'RSA-4096 PSS'
+          }
+        ],
+
+        webhooks: [
+          {
+            id: 'wh_01',
+            url: 'https://api.acme-treasury.io/webhooks/coffer',
+            description: 'Primary production settlement & ledger reconciliation listener',
+            events: [
+              'transaction.created',
+              'transaction.completed',
+              'transaction.failed',
+              'whitelist.address.approved'
+            ],
+            secret: 'whsec_94c8e71a2f094d3b8e110c4a7f29b6d5',
+            successRate: '99.98%',
+            deliveries: '14,209 deliveries',
+            status: 'Active',
+            lastDelivery: '38 secs ago (200 OK • 42ms)'
+          },
+          {
+            id: 'wh_02',
+            url: 'https://compliance-engine.acme.internal/v2/coffer-events',
+            description: 'KYT & travel-rule policy audit sink for vault & whitelist mutations',
+            events: [
+              'vault.wallet.added',
+              'whitelist.address.approved',
+              'transaction.created'
+            ],
+            secret: 'whsec_31f0a82d9c441e7b6a552f9c0d83e4a1',
+            successRate: '100.0%',
+            deliveries: '6,842 deliveries',
+            status: 'Active',
+            lastDelivery: '4 mins ago (200 OK • 29ms)'
+          },
+          {
+            id: 'wh_03',
+            url: 'https://hooks.slack.com/services/T0491A8C/B0922F1E/x9KpL2mQ',
+            description: 'Ops risk desk real-time failure & high-value alert feed',
+            events: [
+              'transaction.failed',
+              'whitelist.address.approved'
+            ],
+            secret: 'whsec_77b2d50e4a189c3f2d661b8e5a04c9f7',
+            successRate: '99.40%',
+            deliveries: '1,104 deliveries',
+            status: 'Paused',
+            lastDelivery: '2 days ago (200 OK • 118ms)'
+          }
+        ],
+
+        ipAllowlist: [
+          {
+            id: 'ip_01',
+            cidr: '203.0.113.42/32',
+            label: 'AWS eu-west-1 Production NAT',
+            boundKeys: 'All API Keys',
+            addedBy: 'A. Menon',
+            timestamp: '2026-08-14 09:20 UTC',
+            status: 'Enforced'
+          },
+          {
+            id: 'ip_02',
+            cidr: '198.51.100.14/32',
+            label: 'Treasury Signer Node 01',
+            boundKeys: 'prod-treasury-bot',
+            addedBy: 'A. Menon',
+            timestamp: '2026-08-15 11:42 UTC',
+            status: 'Enforced'
+          },
+          {
+            id: 'ip_03',
+            cidr: '198.51.100.15/32',
+            label: 'Whitelist Automation Worker',
+            boundKeys: 'whitelisting-automation-service',
+            addedBy: 'R. Kulkarni',
+            timestamp: '2026-09-03 16:38 UTC',
+            status: 'Enforced'
+          },
+          {
+            id: 'ip_04',
+            cidr: '192.0.2.0/24',
+            label: 'Corporate VPN Gateway',
+            boundKeys: 'All API Keys',
+            addedBy: 'R. Kulkarni',
+            timestamp: '2026-10-01 08:15 UTC',
+            status: 'Enforced'
+          }
+        ],
+
+        apiLogs: [
+          {
+            id: 'req_994821',
+            timestamp: '2026-11-17 02:33:18',
+            method: 'POST',
+            path: '/v2/transactions',
+            keyName: 'prod-treasury-bot',
+            sourceIp: '198.51.100.14',
+            status: 201,
+            latency: '84 ms',
+            headers: {
+              'X-API-Key': 'cfr_live_98a4...f12c',
+              'X-Signature': 'ecdsa-p256:MEUCIQDx91a8f0c3...9b21',
+              'X-Timestamp': '1794882798',
+              'Idempotency-Key': 'tx_batch_20261117_0094'
+            },
+            requestBody: {
+              vault_id: 'vlt_prime_eth_01',
+              asset: 'USDC',
+              network: 'ethereum-mainnet',
+              amount: '250000.00',
+              destination_address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+              note: 'Q4 Institutional Liquidity Sweep'
+            },
+            responseBody: {
+              transaction_id: 'txn_01jcx98a2m4k90p1v7',
+              status: 'PENDING_MPC_QUORUM',
+              policy_rule_matched: 'Treasury_Tier1_AutoSign',
+              created_at: '2026-11-17T02:33:18.412Z'
+            }
+          },
+          {
+            id: 'req_994820',
+            timestamp: '2026-11-17 02:31:04',
+            method: 'POST',
+            path: '/v2/whitelist/addresses',
+            keyName: 'whitelisting-automation-service',
+            sourceIp: '198.51.100.15',
+            status: 200,
+            latency: '61 ms',
+            headers: {
+              'X-API-Key': 'cfr_live_41d9...8b0e',
+              'X-Signature': 'rsa-pss:a491f0c82e7b...110e',
+              'X-Timestamp': '1794882664'
+            },
+            requestBody: {
+              label: 'Coinbase Prime Custody Settlement #09',
+              asset_network: 'ETHEREUM',
+              address: '0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc',
+              counterparty_vasp: 'Coinbase Custody Trust'
+            },
+            responseBody: {
+              whitelist_id: 'wl_01jcx94e8r2n11q4z8',
+              approval_state: 'APPROVED',
+              kyt_risk_score: 0.02
+            }
+          },
+          {
+            id: 'req_994819',
+            timestamp: '2026-11-17 02:28:49',
+            method: 'GET',
+            path: '/v2/vaults/vlt_prime_eth_01/balances',
+            keyName: 'accounting-read-only',
+            sourceIp: '203.0.113.42',
+            status: 200,
+            latency: '23 ms',
+            headers: {
+              'X-API-Key': 'cfr_live_73e2...19a5',
+              'X-Signature': 'ecdsa-p256:MEYCIQCa8210...44d9',
+              'X-Timestamp': '1794882529'
+            },
+            requestBody: null,
+            responseBody: {
+              vault_id: 'vlt_prime_eth_01',
+              as_of: '2026-11-17T02:28:49.019Z',
+              balances: [
+                { asset: 'ETH', available: '4120.5500', locked: '0.0000' },
+                { asset: 'USDC', available: '18450000.00', locked: '250000.00' }
+              ]
+            }
+          },
+          {
+            id: 'req_994818',
+            timestamp: '2026-11-17 02:19:11',
+            method: 'POST',
+            path: '/v2/transactions',
+            keyName: 'staging-settlement-worker',
+            sourceIp: '203.0.113.42',
+            status: 401,
+            latency: '9 ms',
+            headers: {
+              'X-API-Key': 'cfr_test_19b7...64d1',
+              'X-Signature': 'rsa-pss:7720b1e4...90aa',
+              'X-Timestamp': '1794881951'
+            },
+            requestBody: {
+              vault_id: 'vlt_sandbox_sepolia',
+              asset: 'ETH',
+              amount: '1.50'
+            },
+            responseBody: {
+              error: {
+                code: 'API_KEY_REVOKED',
+                message: 'The supplied API key was revoked by workspace administrator and can no longer sign requests.',
+                request_id: 'req_994818'
+              }
+            }
+          },
+          {
+            id: 'req_994817',
+            timestamp: '2026-11-17 02:14:37',
+            method: 'GET',
+            path: '/v2/transactions?limit=50',
+            keyName: 'accounting-read-only',
+            sourceIp: '192.0.2.88',
+            status: 429,
+            latency: '6 ms',
+            headers: {
+              'X-API-Key': 'cfr_live_73e2...19a5',
+              'X-Signature': 'ecdsa-p256:MEUCIQC4190a...88f1',
+              'X-Timestamp': '1794881677'
+            },
+            requestBody: null,
+            responseBody: {
+              error: {
+                code: 'RATE_LIMIT_EXCEEDED',
+                message: 'Burst quota of 1,200 req/min exceeded. Retry after 4 seconds.',
+                retry_after_sec: 4
+              }
+            }
+          }
+        ]
+      };
+
+      const quickstartSnippets = {
+        curl: [
+          'curl -X POST https://api.coffer.io/v2/transactions \\',
+          '  -H "Content-Type: application/json" \\',
+          '  -H "X-API-Key: cfr_live_98a47e10b4c94d2f12c" \\',
+          '  -H "X-Timestamp: 1794882798" \\',
+          '  -H "X-Signature: ecdsa-p256:MEUCIQDx91a8f0c3a92b71e409b21" \\',
+          '  -H "Idempotency-Key: tx_batch_20261117_0094" \\',
+          '  -d \'{',
+          '    "vault_id": "vlt_prime_eth_01",',
+          '    "asset": "USDC",',
+          '    "network": "ethereum-mainnet",',
+          '    "amount": "250000.00",',
+          '    "destination_address": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"',
+          '  }\''
+        ].join('\n'),
+
+        node: [
+          'import crypto from "node:crypto";',
+          '',
+          'const apiKey = process.env.COFFER_API_KEY;',
+          'const privateSigningKey = process.env.COFFER_SIGNING_PRIVATE_KEY;',
+          'const timestamp = Math.floor(Date.now() / 1000).toString();',
+          '',
+          'const payload = JSON.stringify({',
+          '  vault_id: "vlt_prime_eth_01",',
+          '  asset: "USDC",',
+          '  network: "ethereum-mainnet",',
+          '  amount: "250000.00",',
+          '  destination_address: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"',
+          '});',
+          '',
+          '// Sign canonical string: timestamp + method + path + body',
+          'const canonical = `${timestamp}POST/v2/transactions${payload}`;',
+          'const signature = crypto.sign("sha256", Buffer.from(canonical), privateSigningKey).toString("base64");',
+          '',
+          'const res = await fetch("https://api.coffer.io/v2/transactions", {',
+          '  method: "POST",',
+          '  headers: {',
+          '    "Content-Type": "application/json",',
+          '    "X-API-Key": apiKey,',
+          '    "X-Timestamp": timestamp,',
+          '    "X-Signature": `ecdsa-p256:${signature}`',
+          '  },',
+          '  body: payload',
+          '});',
+          'console.log(await res.json());'
+        ].join('\n'),
+
+        python: [
+          'import time, json, base64, requests',
+          'from cryptography.hazmat.primitives import hashes, serialization',
+          'from cryptography.hazmat.primitives.asymmetric import ec',
+          '',
+          'api_key = "cfr_live_98a47e10b4c94d2f12c"',
+          'timestamp = str(int(time.time()))',
+          'body = json.dumps({',
+          '    "vault_id": "vlt_prime_eth_01",',
+          '    "asset": "USDC",',
+          '    "network": "ethereum-mainnet",',
+          '    "amount": "250000.00",',
+          '    "destination_address": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"',
+          '}, separators=(",", ":"))',
+          '',
+          'canonical = f"{timestamp}POST/v2/transactions{body}".encode()',
+          'sig_b64 = base64.b64encode(private_key.sign(canonical, ec.ECDSA(hashes.SHA256()))).decode()',
+          '',
+          'resp = requests.post(',
+          '    "https://api.coffer.io/v2/transactions",',
+          '    headers={',
+          '        "X-API-Key": api_key,',
+          '        "X-Timestamp": timestamp,',
+          '        "X-Signature": f"ecdsa-p256:{sig_b64}"',
+          '    },',
+          '    data=body',
+          ')',
+          'print(resp.status_code, resp.json())'
+        ].join('\n')
+      };
+
+      // =========================================================================
+      // SAFE DOM & CLIPBOARD HELPERS (Zero raw HTML strings or '<' characters)
+      // =========================================================================
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const banner = document.getElementById('toastBanner');
+        const msgEl = document.getElementById('toastMessage');
+        msgEl.textContent = message;
+        banner.classList.remove('hidden');
+        banner.classList.add('inline-flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.add('hidden');
+          banner.classList.remove('inline-flex');
+        }, 2600);
+      }
+
+      function copyToClipboard(text, label) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(label || 'Copied to clipboard');
+        } catch (err) {
+          showToast('Unable to copy automatically');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      function createCopyIconSvg() {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('class', 'w-3.5 h-3.5');
+
+        const rect = document.createElementNS(svgNS, 'rect');
+        rect.setAttribute('x', '9');
+        rect.setAttribute('y', '9');
+        rect.setAttribute('width', '13');
+        rect.setAttribute('height', '13');
+        rect.setAttribute('rx', '2');
+        rect.setAttribute('ry', '2');
+
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1');
+
+        svg.appendChild(rect);
+        svg.appendChild(path);
+        return svg;
+      }
+
+      function randomHex(len) {
+        const chars = '0123456789abcdef';
+        let out = '';
+        while (out.length !== len) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out;
+      }
+
+      // =========================================================================
+      // MODAL CONTROLLER
+      // =========================================================================
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalEyebrow = document.getElementById('modalEyebrow');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalFooter = document.getElementById('modalFooter');
+
+      function openModal(opts) {
+        modalEyebrow.textContent = opts.eyebrow || '';
+        modalTitle.textContent = opts.title || '';
+        clearNode(modalBody);
+        clearNode(modalFooter);
+
+        if (opts.bodyNodes) {
+          opts.bodyNodes.forEach(function (n) {
+            if (n) modalBody.appendChild(n);
+          });
+        }
+        if (opts.footerNodes) {
+          opts.footerNodes.forEach(function (n) {
+            if (n) modalFooter.appendChild(n);
+          });
+        }
+
+        modalBackdrop.classList.remove('hidden');
+        modalBackdrop.classList.add('flex');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.add('hidden');
+        modalBackdrop.classList.remove('flex');
+      }
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      function makeKeyValueRow(label, valueNodeOrText) {
+        const row = el('div', 'flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-2.5 border-b border-[#EFEFEF]');
+        const lbl = el('span', 'text-[12px] text-[#5E6470]', label);
+        row.appendChild(lbl);
+        if (typeof valueNodeOrText === 'string') {
+          row.appendChild(el('span', 'text-[13px] font-medium text-[#111214]', valueNodeOrText));
+        } else {
+          row.appendChild(valueNodeOrText);
+        }
+        return row;
+      }
+
+      // =========================================================================
+      // TAB & COUNT SYNCHRONIZATION
+      // =========================================================================
+      function updateCounts() {
+        document.getElementById('tabCountKeys').textContent = String(state.apiKeys.length);
+        document.getElementById('tabCountWebhooks').textContent = String(state.webhooks.length);
+        document.getElementById('tabCountIp').textContent = String(state.ipAllowlist.length);
+
+        const activeCount = state.apiKeys.filter(function (k) { return k.status === 'Active'; }).length;
+        document.getElementById('activeKeysSummary').textContent = activeCount + ' Active Keys';
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+
+        // Update tab pills
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          const isTarget = btn.getAttribute('data-tab') === tabName;
+          const badge = btn.querySelector('span:nth-child(2)');
+          if (isTarget) {
+            btn.className = 'tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors cursor-pointer bg-[#111214] text-white';
+            if (badge) badge.className = 'px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-white/15 text-white';
+          } else {
+            btn.className = 'tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors cursor-pointer bg-[#F4F5F7] text-[#5E6470] hover:text-[#111214]';
+            if (badge) badge.className = 'px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-white text-[#5E6470]';
+          }
+        });
+
+        // Toggle panels
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          if (panel.id === 'panel-' + tabName) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.add('hidden');
+          }
+        });
+
+        // Update primary CTA label & visibility
+        const ctaBtn = document.getElementById('primaryCtaBtn');
+        const ctaLabel = document.getElementById('primaryCtaLabel');
+        if (tabName === 'keys') {
+          ctaBtn.classList.remove('hidden');
+          ctaLabel.textContent = 'Create API Key';
+        } else if (tabName === 'webhooks') {
+          ctaBtn.classList.remove('hidden');
+          ctaLabel.textContent = 'Add Webhook';
+        } else if (tabName === 'ip') {
+          ctaBtn.classList.remove('hidden');
+          ctaLabel.textContent = 'Whitelist IP';
+        } else {
+          ctaBtn.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // TAB 1 RENDERING & INTERACTIONS: API KEYS
+      // =========================================================================
+      function renderApiKeys() {
+        const tbody = document.getElementById('apiKeysTbody');
+        clearNode(tbody);
+
+        const q = state.keySearch.trim().toLowerCase();
+        const filtered = state.apiKeys.filter(function (item) {
+          const statusOk = state.keyStatusFilter === 'all' || item.status === state.keyStatusFilter;
+          const queryOk = !q ||
+            item.name.toLowerCase().indexOf(q) !== -1 ||
+            item.role.toLowerCase().indexOf(q) !== -1 ||
+            item.prefix.toLowerCase().indexOf(q) !== -1;
+          return statusOk && queryOk;
+        });
+
+        if (filtered.length === 0) {
+          const emptyRow = el('tr');
+          const td = el('td', 'py-10 text-center text-[13px] text-[#8E95A2]', 'No API keys match the current filter.');
+          td.setAttribute('colspan', '7');
+          emptyRow.appendChild(td);
+          tbody.appendChild(emptyRow);
+          return;
+        }
+
+        filtered.forEach(function (key) {
+          const tr = el('tr', 'hover:bg-[#F8F9FA] transition-colors cursor-pointer');
+          tr.addEventListener('click', function () {
+            openApiKeyDetailModal(key);
+          });
+
+          // Col 1: Key Name & Role
+          const tdName = el('td', 'py-4 pr-4');
+          tdName.appendChild(el('div', 'font-semibold text-[#111214]', key.name));
+          tdName.appendChild(el('div', 'text-[12px] text-[#5E6470] mt-0.5', key.role));
+          tr.appendChild(tdName);
+
+          // Col 2: Key Prefix & Fingerprint
+          const tdPrefix = el('td', 'py-4 px-4');
+          const prefixRow = el('div', 'inline-flex items-center gap-1.5');
+          prefixRow.appendChild(el('code', 'font-mono text-[12px] px-2 py-0.5 rounded bg-[#F4F5F7] text-[#111214]', key.prefix));
+          const copyBtn = el('button', 'p-1 rounded-full hover:bg-[#EFEFEF] text-[#5E6470] hover:text-[#111214] transition-colors cursor-pointer');
+          copyBtn.type = 'button';
+          copyBtn.title = 'Copy Key Prefix';
+          copyBtn.appendChild(createCopyIconSvg());
+          copyBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            copyToClipboard(key.fullPrefix, 'API key prefix copied');
+          });
+          prefixRow.appendChild(copyBtn);
+          tdPrefix.appendChild(prefixRow);
+          tdPrefix.appendChild(el('div', 'font-mono text-[11px] text-[#8E95A2] mt-1', key.fingerprint));
+          tr.appendChild(tdPrefix);
+
+          // Col 3: Vault Access Scope
+          const tdVault = el('td', 'py-4 px-4');
+          tdVault.appendChild(el('span', 'inline-flex items-center px-2.5 py-1 rounded-full bg-[#F4F5F7] text-[#111214] text-[12px] font-medium', key.vaultScope));
+          tr.appendChild(tdVault);
+
+          // Col 4: IP Restriction
+          const tdIp = el('td', 'py-4 px-4');
+          const ipBadgeClass = key.ipRestricted
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-medium'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[12px] font-medium';
+          const ipBadge = el('span', ipBadgeClass);
+          const dot = el('span', key.ipRestricted ? 'w-1.5 h-1.5 rounded-full bg-emerald-500' : 'w-1.5 h-1.5 rounded-full bg-amber-500');
+          ipBadge.appendChild(dot);
+          ipBadge.appendChild(document.createTextNode(key.ipRestriction));
+          tdIp.appendChild(ipBadge);
+          tr.appendChild(tdIp);
+
+          // Col 5: Last Used & Rate Limit
+          const tdUsage = el('td', 'py-4 px-4 tabular-nums');
+          tdUsage.appendChild(el('div', 'text-[#111214] font-medium', key.lastUsed));
+          tdUsage.appendChild(el('div', 'text-[12px] text-[#8E95A2] mt-0.5', key.rateLimit));
+          tr.appendChild(tdUsage);
+
+          // Col 6: Status
+          const tdStatus = el('td', 'py-4 px-4');
+          const isActive = key.status === 'Active';
+          const statusPill = el(
+            'span',
+            isActive
+              ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-medium'
+              : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F5F7] text-[#8E95A2] text-[12px] font-medium'
+          );
+          statusPill.appendChild(el('span', isActive ? 'w-1.5 h-1.5 rounded-full bg-emerald-500' : 'w-1.5 h-1.5 rounded-full bg-[#8E95A2]'));
+          statusPill.appendChild(document.createTextNode(key.status));
+          tdStatus.appendChild(statusPill);
+          tr.appendChild(tdStatus);
+
+          // Col 7: Actions
+          const tdActions = el('td', 'py-4 pl-4 text-right');
+          const actionsWrap = el('div', 'inline-flex items-center justify-end gap-1.5');
+          const detailsBtn = el('button', 'px-2.5 py-1 rounded-full border border-[#E2E4E9] hover:border-[#111214] bg-white text-[12px] font-medium text-[#111214] transition-colors cursor-pointer', 'Details');
+          detailsBtn.type = 'button';
+          detailsBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            openApiKeyDetailModal(key);
+          });
+          actionsWrap.appendChild(detailsBtn);
+
+          if (isActive) {
+            const revokeBtn = el('button', 'px-2.5 py-1 rounded-full bg-[#F4F5F7] hover:bg-rose-50 text-[12px] font-medium text-[#5E6470] hover:text-rose-600 transition-colors cursor-pointer', 'Revoke');
+            revokeBtn.type = 'button';
+            revokeBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              openRevokeKeyConfirmModal(key);
+            });
+            actionsWrap.appendChild(revokeBtn);
+          }
+          tdActions.appendChild(actionsWrap);
+          tr.appendChild(tdActions);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function openApiKeyDetailModal(key) {
+        const bodyNodes = [];
+
+        const topCard = el('div', 'p-4 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF] flex items-center justify-between gap-3');
+        const leftInfo = el('div');
+        leftInfo.appendChild(el('div', 'text-[11px] uppercase tracking-wider text-[#8E95A2] font-semibold', 'Key Identifier'));
+        leftInfo.appendChild(el('code', 'font-mono text-[13px] text-[#111214] font-medium mt-0.5 block', key.fullPrefix));
+        topCard.appendChild(leftInfo);
+
+        const copyFullBtn = el('button', 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E4E9] hover:border-[#111214] text-[12px] font-medium text-[#111214] cursor-pointer');
+        copyFullBtn.type = 'button';
+        copyFullBtn.appendChild(createCopyIconSvg());
+        copyFullBtn.appendChild(document.createTextNode('Copy ID'));
+        copyFullBtn.addEventListener('click', function () {
+          copyToClipboard(key.fullPrefix, 'API key identifier copied');
+        });
+        topCard.appendChild(copyFullBtn);
+        bodyNodes.push(topCard);
+
+        const detailsList = el('div', 'divide-y divide-[#EFEFEF]');
+        detailsList.appendChild(makeKeyValueRow('Permission Role', key.role));
+        detailsList.appendChild(makeKeyValueRow('Signing Algorithm', key.signingAlgo));
+        detailsList.appendChild(makeKeyValueRow('Public Key Fingerprint', el('code', 'font-mono text-[12px] text-[#111214]', key.fingerprint)));
+        detailsList.appendChild(makeKeyValueRow('Vault Scope', key.vaultIds.join(', ')));
+        detailsList.appendChild(makeKeyValueRow('IP Restriction Policy', key.ipRestriction));
+        detailsList.appendChild(makeKeyValueRow('Rate Limit Quota', key.rateLimit));
+        detailsList.appendChild(makeKeyValueRow('Created By', key.createdBy + ' • ' + key.createdAt));
+        detailsList.appendChild(makeKeyValueRow('Status', key.status));
+        bodyNodes.push(detailsList);
+
+        const footerNodes = [];
+        if (key.status === 'Active') {
+          const rotateBtn = el('button', 'px-4 py-2 rounded-full border border-[#E2E4E9] hover:border-[#111214] bg-white text-[13px] font-medium text-[#111214] cursor-pointer', 'Rotate Signing Keypair');
+          rotateBtn.type = 'button';
+          rotateBtn.addEventListener('click', function () {
+            key.fingerprint = 'SHA256:' + randomHex(4) + ':' + randomHex(4) + ':' + randomHex(4) + ':' + randomHex(4) + ':' + randomHex(4);
+            renderApiKeys();
+            showToast('Signing keypair rotated for ' + key.name);
+            openApiKeyDetailModal(key);
+          });
+          footerNodes.push(rotateBtn);
+
+          const revokeBtn = el('button', 'px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium cursor-pointer', 'Revoke Key');
+          revokeBtn.type = 'button';
+          revokeBtn.addEventListener('click', function () {
+            openRevokeKeyConfirmModal(key);
+          });
+          footerNodes.push(revokeBtn);
+        }
+
+        const doneBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] hover:bg-[#26282C] text-white text-[13px] font-medium cursor-pointer', 'Close');
+        doneBtn.type = 'button';
+        doneBtn.addEventListener('click', closeModal);
+        footerNodes.push(doneBtn);
+
+        openModal({
+          eyebrow: 'API Key Credentials',
+          title: key.name,
+          bodyNodes: bodyNodes,
+          footerNodes: footerNodes
+        });
+      }
+
+      function openRevokeKeyConfirmModal(key) {
+        const warnBox = el('div', 'p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-[13px] leading-relaxed');
+        warnBox.textContent = 'Revoking "' + key.name + '" (' + key.prefix + ') immediately invalidates all incoming requests signed with this key. Automated treasury or whitelisting jobs relying on this key will fail with 401 API_KEY_REVOKED.';
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#E2E4E9] bg-white text-[13px] font-medium text-[#111214] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeModal);
+
+        const confirmBtn = el('button', 'px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium cursor-pointer', 'Confirm Revocation');
+        confirmBtn.type = 'button';
+        confirmBtn.addEventListener('click', function () {
+          key.status = 'Revoked';
+          renderApiKeys();
+          updateCounts();
+          closeModal();
+          showToast('API key "' + key.name + '" revoked');
+        });
+
+        openModal({
+          eyebrow: 'Security Action',
+          title: 'Revoke API Key?',
+          bodyNodes: [warnBox],
+          footerNodes: [cancelBtn, confirmBtn]
+        });
+      }
+
+      function openCreateApiKeyModal() {
+        const formWrap = el('div', 'space-y-4');
+
+        // Key Name
+        const nameGroup = el('div');
+        nameGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'Key Name'));
+        const nameInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none text-[13px]');
+        nameInput.type = 'text';
+        nameInput.placeholder = 'e.g., treasury-rebalancer-eu';
+        nameGroup.appendChild(nameInput);
+        formWrap.appendChild(nameGroup);
+
+        // Role / Permissions
+        const roleGroup = el('div');
+        roleGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'Role & Permission Scope'));
+        const roleSelect = el('select', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none text-[13px] bg-white');
+        ['Viewer / Read-Only', 'Editor / Whitelist Manager', 'Transaction Signer', 'Co-Signer / Admin'].forEach(function (r) {
+          const opt = el('option', '', r);
+          opt.value = r;
+          roleSelect.appendChild(opt);
+        });
+        roleSelect.value = 'Transaction Signer';
+        roleGroup.appendChild(roleSelect);
+        formWrap.appendChild(roleGroup);
+
+        // Vault Access Scope
+        const vaultGroup = el('div');
+        vaultGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'Vault Access Scope'));
+        const vaultSelect = el('select', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none text-[13px] bg-white');
+        ['All Workspace Vaults', 'Selected Vaults (vlt_prime_eth_01, vlt_treasury_usdc)'].forEach(function (v) {
+          const opt = el('option', '', v);
+          opt.value = v;
+          vaultSelect.appendChild(opt);
+        });
+        vaultGroup.appendChild(vaultSelect);
+        formWrap.appendChild(vaultGroup);
+
+        // Keypair Generation Mode
+        const keypairGroup = el('div');
+        keypairGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'Asymmetric Request Signing Keypair'));
+        const modeSelect = el('select', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none text-[13px] bg-white');
+        ['Auto-generate ECDSA P-256 Keypair (Recommended)', 'Auto-generate RSA-4096 Keypair', 'Upload Custom Public CSR / PEM'].forEach(function (m) {
+          const opt = el('option', '', m);
+          opt.value = m;
+          modeSelect.appendChild(opt);
+        });
+        keypairGroup.appendChild(modeSelect);
+
+        const csrInput = el('textarea', 'hidden mt-2.5 w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none font-mono text-[11.5px] h-24');
+        csrInput.placeholder = '-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE...\n-----END PUBLIC KEY-----';
+        keypairGroup.appendChild(csrInput);
+
+        modeSelect.addEventListener('change', function () {
+          if (modeSelect.value.indexOf('Upload') !== -1) {
+            csrInput.classList.remove('hidden');
+          } else {
+            csrInput.classList.add('hidden');
+          }
+        });
+        formWrap.appendChild(keypairGroup);
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#E2E4E9] bg-white text-[13px] font-medium text-[#111214] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeModal);
+
+        const generateBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] hover:bg-[#26282C] text-white text-[13px] font-medium cursor-pointer', 'Generate API Key');
+        generateBtn.type = 'button';
+        generateBtn.addEventListener('click', function () {
+          const rawName = nameInput.value.trim();
+          if (!rawName) {
+            nameInput.focus();
+            showToast('Please enter an API key name');
+            return;
+          }
+
+          const head = randomHex(4);
+          const tail = randomHex(4);
+          const fullKey = 'cfr_live_' + head + randomHex(12) + tail;
+          const shortPrefix = 'cfr_live_' + head + '...' + tail;
+          const fingerprint = 'SHA256:' + randomHex(4) + ':' + randomHex(4) + ':' + randomHex(4) + ':' + randomHex(4) + ':' + randomHex(4);
+          const isAllVaults = vaultSelect.value === 'All Workspace Vaults';
+
+          const newKey = {
+            id: 'key_' + randomHex(4),
+            name: rawName,
+            role: roleSelect.value,
+            prefix: shortPrefix,
+            fullPrefix: fullKey,
+            fingerprint: fingerprint,
+            vaultScope: isAllVaults ? 'All Workspace Vaults' : '2 Selected Vaults',
+            vaultIds: isAllVaults ? ['All Workspace Vaults (12)'] : ['vlt_prime_eth_01', 'vlt_treasury_usdc'],
+            ipRestriction: 'Restricted (2 IPs)',
+            ipRestricted: true,
+            lastUsed: 'Just now',
+            rateLimit: '600 req/min',
+            status: 'Active',
+            createdAt: '2026-11-17 02:35 UTC',
+            createdBy: 'Current Operator',
+            signingAlgo: modeSelect.value.indexOf('RSA') !== -1 ? 'RSA-4096 PSS' : 'ECDSA P-256'
+          };
+
+          state.apiKeys.unshift(newKey);
+          renderApiKeys();
+          updateCounts();
+          showGeneratedCredentialsModal(newKey, fullKey);
+        });
+
+        openModal({
+          eyebrow: 'Programmatic Access',
+          title: 'Create Institutional API Key',
+          bodyNodes: [formWrap],
+          footerNodes: [cancelBtn, generateBtn]
+        });
+      }
+
+      function showGeneratedCredentialsModal(keyObj, fullApiKey) {
+        const mockPem = [
+          '-----BEGIN EC PRIVATE KEY-----',
+          'MHcCAQEEI' + randomHex(24) + 'oAoGCCqGSM49',
+          'AwEHoUQDQgAE' + randomHex(28),
+          '-----END EC PRIVATE KEY-----'
+        ].join('\n');
+
+        const notice = el('div', 'p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[12.5px] leading-relaxed');
+        notice.textContent = 'Store both the API Key Secret and Private Signing Key in your HSM or KMS immediately. For security compliance, Coffer will never display the private signing key again.';
+
+        // API Key Box
+        const apiKeyBox = el('div', 'p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF]');
+        const apiHeader = el('div', 'flex items-center justify-between mb-1.5');
+        apiHeader.appendChild(el('span', 'text-[11px] font-semibold uppercase tracking-wider text-[#5E6470]', 'X-API-Key Secret'));
+        const copyApiBtn = el('button', 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E2E4E9] hover:border-[#111214] text-[11px] font-medium text-[#111214] cursor-pointer');
+        copyApiBtn.type = 'button';
+        copyApiBtn.appendChild(createCopyIconSvg());
+        copyApiBtn.appendChild(document.createTextNode('Copy API Key'));
+        copyApiBtn.addEventListener('click', function () {
+          copyToClipboard(fullApiKey, 'X-API-Key copied to clipboard');
+        });
+        apiHeader.appendChild(copyApiBtn);
+        apiKeyBox.appendChild(apiHeader);
+        apiKeyBox.appendChild(el('code', 'font-mono text-[12.5px] text-[#111214] break-all block', fullApiKey));
+
+        // Private Signing Key Box
+        const pemBox = el('div', 'p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF]');
+        const pemHeader = el('div', 'flex items-center justify-between mb-1.5');
+        pemHeader.appendChild(el('span', 'text-[11px] font-semibold uppercase tracking-wider text-[#5E6470]', 'Private Signing Key (PEM)'));
+        const copyPemBtn = el('button', 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E2E4E9] hover:border-[#111214] text-[11px] font-medium text-[#111214] cursor-pointer');
+        copyPemBtn.type = 'button';
+        copyPemBtn.appendChild(createCopyIconSvg());
+        copyPemBtn.appendChild(document.createTextNode('Copy PEM'));
+        copyPemBtn.addEventListener('click', function () {
+          copyToClipboard(mockPem, 'Private signing PEM copied');
+        });
+        pemHeader.appendChild(copyPemBtn);
+        pemBox.appendChild(pemHeader);
+        pemBox.appendChild(el('pre', 'font-mono text-[11.5px] text-[#111214] m-0 whitespace-pre-wrap', mockPem));
+
+        const ackBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] hover:bg-[#26282C] text-white text-[13px] font-medium cursor-pointer', 'I have securely stored these credentials');
+        ackBtn.type = 'button';
+        ackBtn.addEventListener('click', function () {
+          closeModal();
+          showToast('API key "' + keyObj.name + '" is now active');
+        });
+
+        openModal({
+          eyebrow: 'One-Time Credential Issuance',
+          title: 'Secret Key & Signing Key Generated',
+          bodyNodes: [notice, apiKeyBox, pemBox],
+          footerNodes: [ackBtn]
+        });
+      }
+
+      // =========================================================================
+      // TAB 2 RENDERING & INTERACTIONS: WEBHOOKS
+      // =========================================================================
+      function renderWebhooks() {
+        const container = document.getElementById('webhooksList');
+        clearNode(container);
+
+        state.webhooks.forEach(function (wh) {
+          const row = el('div', 'py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#F8F9FA]/60 px-2 rounded-xl transition-colors');
+
+          // Left Block: URL, Description, Event Pills
+          const left = el('div', 'space-y-2.5 max-w-2xl');
+          const urlRow = el('div', 'flex flex-wrap items-center gap-2');
+          const isActive = wh.status === 'Active';
+          const statusBadge = el(
+            'span',
+            isActive
+              ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11.5px] font-medium'
+              : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[#5E6470] text-[11.5px] font-medium'
+          );
+          statusBadge.appendChild(el('span', isActive ? 'w-1.5 h-1.5 rounded-full bg-emerald-500' : 'w-1.5 h-1.5 rounded-full bg-[#8E95A2]'));
+          statusBadge.appendChild(document.createTextNode(wh.status));
+          urlRow.appendChild(statusBadge);
+
+          const urlLink = el('code', 'font-mono text-[13px] font-medium text-[#111214] break-all cursor-pointer hover:underline', wh.url);
+          urlLink.addEventListener('click', function () {
+            openWebhookDetailModal(wh);
+          });
+          urlRow.appendChild(urlLink);
+          left.appendChild(urlRow);
+
+          left.appendChild(el('p', 'text-[12.5px] text-[#5E6470]', wh.description));
+
+          // Subscribed Events Pills
+          const eventsWrap = el('div', 'flex flex-wrap items-center gap-1.5 pt-0.5');
+          wh.events.forEach(function (ev) {
+            eventsWrap.appendChild(el('span', 'font-mono text-[11px] px-2 py-0.5 rounded-md bg-[#F4F5F7] text-[#111214] border border-[#EFEFEF]', ev));
+          });
+          left.appendChild(eventsWrap);
+          row.appendChild(left);
+
+          // Right Block: Signing Secret, Delivery Metrics, Actions
+          const right = el('div', 'flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center lg:items-end xl:items-center gap-4 shrink-0');
+
+          // Signing Secret Mask / Reveal
+          const isRevealed = Boolean(state.revealedWebhookIds[wh.id]);
+          const secretBox = el('div', 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F5F7] border border-[#EFEFEF]');
+          const maskedText = isRevealed ? wh.secret : 'whsec_' + wh.secret.slice(6, 10) + '••••••••••••';
+          secretBox.appendChild(el('code', 'font-mono text-[11.5px] text-[#111214]', maskedText));
+
+          const toggleRevealBtn = el('button', 'text-[11px] font-medium text-[#5E6470] hover:text-[#111214] px-1.5 cursor-pointer', isRevealed ? 'Hide' : 'Reveal');
+          toggleRevealBtn.type = 'button';
+          toggleRevealBtn.addEventListener('click', function () {
+            state.revealedWebhookIds[wh.id] = !isRevealed;
+            renderWebhooks();
+          });
+          secretBox.appendChild(toggleRevealBtn);
+
+          const copySecBtn = el('button', 'p-1 rounded-full hover:bg-white text-[#5E6470] hover:text-[#111214] cursor-pointer');
+          copySecBtn.type = 'button';
+          copySecBtn.title = 'Copy Signing Secret';
+          copySecBtn.appendChild(createCopyIconSvg());
+          copySecBtn.addEventListener('click', function () {
+            copyToClipboard(wh.secret, 'Webhook signing secret copied');
+          });
+          secretBox.appendChild(copySecBtn);
+          right.appendChild(secretBox);
+
+          // Delivery Rate
+          const metrics = el('div', 'text-left sm:text-right tabular-nums');
+          metrics.appendChild(el('div', 'text-[12.5px] font-semibold text-[#111214]', wh.successRate + ' • ' + wh.deliveries));
+          metrics.appendChild(el('div', 'text-[11.5px] text-[#8E95A2]', wh.lastDelivery));
+          right.appendChild(metrics);
+
+          // Buttons
+          const btnGroup = el('div', 'flex items-center gap-1.5');
+          const testBtn = el('button', 'px-3 py-1.5 rounded-full border border-[#E2E4E9] hover:border-[#111214] bg-white text-[12px] font-medium text-[#111214] transition-colors cursor-pointer', 'Send Test Event');
+          testBtn.type = 'button';
+          testBtn.addEventListener('click', function () {
+            openWebhookTestResultModal(wh);
+          });
+          btnGroup.appendChild(testBtn);
+
+          const inspectBtn = el('button', 'px-3 py-1.5 rounded-full bg-[#F4F5F7] hover:bg-[#E2E4E9] text-[12px] font-medium text-[#111214] transition-colors cursor-pointer', 'Manage');
+          inspectBtn.type = 'button';
+          inspectBtn.addEventListener('click', function () {
+            openWebhookDetailModal(wh);
+          });
+          btnGroup.appendChild(inspectBtn);
+
+          right.appendChild(btnGroup);
+          row.appendChild(right);
+          container.appendChild(row);
+        });
+      }
+
+      function openWebhookTestResultModal(wh) {
+        const sampleEvent = wh.events[0] || 'transaction.completed';
+        const samplePayload = JSON.stringify({
+          id: 'evt_' + randomHex(16),
+          type: sampleEvent,
+          created_at: '2026-11-17T02:35:00.184Z',
+          workspace_id: 'ws_acme_institutional_01',
+          data: {
+            transaction_id: 'txn_01jcx98a2m4k90p1v7',
+            vault_id: 'vlt_prime_eth_01',
+            asset: 'USDC',
+            amount: '250000.00',
+            tx_hash: '0x88f4c12d9a03b7e4110f92c8a3d5e70192b4c6f8a1d3e5b7c9f0a2d4e6b8c0a1',
+            status: 'COMPLETED'
+          }
+        }, null, 2);
+
+        const banner = el('div', 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between');
+        banner.appendChild(el('span', 'text-[13px] font-semibold text-emerald-800', '200 OK — Endpoint Acknowledged Delivery'));
+        banner.appendChild(el('span', 'font-mono text-[12px] text-emerald-700', 'Latency: 38 ms'));
+
+        const meta = el('div', 'space-y-1 text-[12px] text-[#5E6470]');
+        meta.appendChild(el('div', '', 'Target URL: ' + wh.url));
+        meta.appendChild(el('div', '', 'X-Coffer-Signature: t=1794882900,v1=' + randomHex(32)));
+
+        const codeWrap = el('div', 'rounded-xl bg-[#F8F9FA] border border-[#EFEFEF] p-3.5 overflow-x-auto');
+        codeWrap.appendChild(el('pre', 'font-mono text-[11.5px] text-[#111214] m-0 whitespace-pre', samplePayload));
+
+        const closeBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] text-white text-[13px] font-medium cursor-pointer', 'Done');
+        closeBtn.type = 'button';
+        closeBtn.addEventListener('click', closeModal);
+
+        openModal({
+          eyebrow: 'Webhook Delivery Simulation',
+          title: 'Test Event Dispatched',
+          bodyNodes: [banner, meta, codeWrap],
+          footerNodes: [closeBtn]
+        });
+      }
+
+      function openWebhookDetailModal(wh) {
+        const list = el('div', 'divide-y divide-[#EFEFEF]');
+        list.appendChild(makeKeyValueRow('Endpoint URL', el('code', 'font-mono text-[12px] text-[#111214] break-all', wh.url)));
+        list.appendChild(makeKeyValueRow('Description', wh.description));
+        list.appendChild(makeKeyValueRow('Signing Secret', el('code', 'font-mono text-[12px] text-[#111214]', wh.secret)));
+        list.appendChild(makeKeyValueRow('Delivery Metrics', wh.successRate + ' (' + wh.deliveries + ')'));
+        list.appendChild(makeKeyValueRow('Last Delivery', wh.lastDelivery));
+        list.appendChild(makeKeyValueRow('Subscribed Events', wh.events.join(', ')));
+
+        const toggleBtn = el(
+          'button',
+          'px-4 py-2 rounded-full border border-[#E2E4E9] hover:border-[#111214] bg-white text-[13px] font-medium text-[#111214] cursor-pointer',
+          wh.status === 'Active' ? 'Pause Endpoint' : 'Resume Endpoint'
+        );
+        toggleBtn.type = 'button';
+        toggleBtn.addEventListener('click', function () {
+          wh.status = wh.status === 'Active' ? 'Paused' : 'Active';
+          renderWebhooks();
+          closeModal();
+          showToast('Webhook status updated to ' + wh.status);
+        });
+
+        const deleteBtn = el('button', 'px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium cursor-pointer', 'Remove Endpoint');
+        deleteBtn.type = 'button';
+        deleteBtn.addEventListener('click', function () {
+          state.webhooks = state.webhooks.filter(function (item) { return item.id !== wh.id; });
+          renderWebhooks();
+          updateCounts();
+          closeModal();
+          showToast('Webhook endpoint removed');
+        });
+
+        const closeBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] text-white text-[13px] font-medium cursor-pointer', 'Close');
+        closeBtn.type = 'button';
+        closeBtn.addEventListener('click', closeModal);
+
+        openModal({
+          eyebrow: 'Webhook Configuration',
+          title: 'Endpoint Details',
+          bodyNodes: [list],
+          footerNodes: [toggleBtn, deleteBtn, closeBtn]
+        });
+      }
+
+      function openAddWebhookModal() {
+        const allEvents = [
+          'transaction.created',
+          'transaction.completed',
+          'transaction.failed',
+          'vault.wallet.added',
+          'whitelist.address.approved'
+        ];
+        const generatedSecret = 'whsec_' + randomHex(32);
+
+        const form = el('div', 'space-y-4');
+
+        // Endpoint URL
+        const urlGroup = el('div');
+        urlGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'HTTPS Endpoint URL'));
+        const urlInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none font-mono text-[12.5px]');
+        urlInput.type = 'url';
+        urlInput.placeholder = 'https://api.your-institution.io/webhooks/coffer';
+        urlGroup.appendChild(urlInput);
+        form.appendChild(urlGroup);
+
+        // Description
+        const descGroup = el('div');
+        descGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'Description'));
+        const descInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none text-[13px]');
+        descInput.type = 'text';
+        descInput.placeholder = 'e.g., Treasury ERP settlement ingestion';
+        descGroup.appendChild(descInput);
+        form.appendChild(descGroup);
+
+        // Event Checkboxes
+        const evGroup = el('div');
+        const evHeader = el('div', 'flex items-center justify-between mb-2');
+        evHeader.appendChild(el('label', 'text-[12px] font-medium text-[#111214]', 'Subscribed Events'));
+        const selectAllBtn = el('button', 'text-[11.5px] font-medium text-[#5E6470] hover:text-[#111214] cursor-pointer', 'Select All');
+        selectAllBtn.type = 'button';
+        evHeader.appendChild(selectAllBtn);
+        evGroup.appendChild(evHeader);
+
+        const checkboxes = [];
+        const listWrap = el('div', 'grid grid-cols-1 sm:grid-cols-2 gap-2');
+        allEvents.forEach(function (evName) {
+          const label = el('label', 'flex items-center gap-2.5 p-2.5 rounded-xl border border-[#EFEFEF] hover:bg-[#F8F9FA] cursor-pointer');
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = evName;
+          cb.checked = true;
+          cb.className = 'accent-[#111214] w-3.5 h-3.5';
+          checkboxes.push(cb);
+          label.appendChild(cb);
+          label.appendChild(el('code', 'font-mono text-[11.5px] text-[#111214]', evName));
+          listWrap.appendChild(label);
+        });
+        evGroup.appendChild(listWrap);
+
+        selectAllBtn.addEventListener('click', function () {
+          const anyUnchecked = checkboxes.some(function (c) { return !c.checked; });
+          checkboxes.forEach(function (c) { c.checked = anyUnchecked; });
+        });
+        form.appendChild(evGroup);
+
+        // Signing Secret Preview
+        const secPreview = el('div', 'p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF]');
+        secPreview.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-[#8E95A2] mb-1', 'Auto-Generated HMAC Signing Secret'));
+        secPreview.appendChild(el('code', 'font-mono text-[12px] text-[#111214] break-all', generatedSecret));
+        form.appendChild(secPreview);
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#E2E4E9] bg-white text-[13px] font-medium text-[#111214] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeModal);
+
+        const saveBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] hover:bg-[#26282C] text-white text-[13px] font-medium cursor-pointer', 'Create Endpoint');
+        saveBtn.type = 'button';
+        saveBtn.addEventListener('click', function () {
+          const urlVal = urlInput.value.trim();
+          if (!urlVal || urlVal.indexOf('https://') !== 0) {
+            urlInput.focus();
+            showToast('Please enter a valid HTTPS endpoint URL');
+            return;
+          }
+          const chosenEvents = checkboxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+          if (chosenEvents.length === 0) {
+            showToast('Select at least one webhook event');
+            return;
+          }
+
+          state.webhooks.unshift({
+            id: 'wh_' + randomHex(4),
+            url: urlVal,
+            description: descInput.value.trim() || 'Custom institutional webhook listener',
+            events: chosenEvents,
+            secret: generatedSecret,
+            successRate: '100.0%',
+            deliveries: '0 deliveries',
+            status: 'Active',
+            lastDelivery: 'Awaiting first event'
+          });
+          renderWebhooks();
+          updateCounts();
+          closeModal();
+          showToast('Webhook endpoint added');
+        });
+
+        openModal({
+          eyebrow: 'Event Streaming',
+          title: 'Add Webhook Endpoint',
+          bodyNodes: [form],
+          footerNodes: [cancelBtn, saveBtn]
+        });
+      }
+
+      // =========================================================================
+      // TAB 3 RENDERING & INTERACTIONS: IP WHITELISTING
+      // =========================================================================
+      function renderIpAllowlist() {
+        const tbody = document.getElementById('ipWhitelistTbody');
+        clearNode(tbody);
+
+        state.ipAllowlist.forEach(function (entry) {
+          const tr = el('tr', 'hover:bg-[#F8F9FA] transition-colors');
+
+          // CIDR / IPv4
+          const tdCidr = el('td', 'py-4 pr-4');
+          const wrap = el('div', 'inline-flex items-center gap-2');
+          wrap.appendChild(el('code', 'font-mono text-[13px] font-medium px-2.5 py-0.5 rounded bg-[#F4F5F7] text-[#111214]', entry.cidr));
+          const copyBtn = el('button', 'p-1 rounded-full hover:bg-[#EFEFEF] text-[#5E6470] hover:text-[#111214] cursor-pointer');
+          copyBtn.type = 'button';
+          copyBtn.title = 'Copy CIDR';
+          copyBtn.appendChild(createCopyIconSvg());
+          copyBtn.addEventListener('click', function () {
+            copyToClipboard(entry.cidr, 'CIDR copied: ' + entry.cidr);
+          });
+          wrap.appendChild(copyBtn);
+          tdCidr.appendChild(wrap);
+          tr.appendChild(tdCidr);
+
+          // Label
+          tr.appendChild(el('td', 'py-4 px-4 font-medium text-[#111214]', entry.label));
+
+          // Bound Keys
+          const tdBound = el('td', 'py-4 px-4');
+          tdBound.appendChild(el('span', 'inline-flex items-center px-2.5 py-1 rounded-full bg-[#F4F5F7] text-[#111214] text-[12px] font-medium', entry.boundKeys));
+          tr.appendChild(tdBound);
+
+          // Added By & Timestamp
+          const tdMeta = el('td', 'py-4 px-4 tabular-nums');
+          tdMeta.appendChild(el('div', 'text-[#111214]', entry.addedBy));
+          tdMeta.appendChild(el('div', 'text-[12px] text-[#8E95A2]', entry.timestamp));
+          tr.appendChild(tdMeta);
+
+          // Status
+          const tdStatus = el('td', 'py-4 px-4');
+          const badge = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[12px] font-medium');
+          badge.appendChild(el('span', 'w-1.5 h-1.5 rounded-full bg-emerald-500'));
+          badge.appendChild(document.createTextNode(entry.status));
+          tdStatus.appendChild(badge);
+          tr.appendChild(tdStatus);
+
+          // Actions
+          const tdAct = el('td', 'py-4 pl-4 text-right');
+          const delBtn = el('button', 'px-3 py-1 rounded-full bg-[#F4F5F7] hover:bg-rose-50 text-[12px] font-medium text-[#5E6470] hover:text-rose-600 transition-colors cursor-pointer', 'Remove');
+          delBtn.type = 'button';
+          delBtn.addEventListener('click', function () {
+            openRemoveIpConfirmModal(entry);
+          });
+          tdAct.appendChild(delBtn);
+          tr.appendChild(tdAct);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function openRemoveIpConfirmModal(entry) {
+        const msg = el('div', 'p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[13px] leading-relaxed');
+        msg.textContent = 'Removing ' + entry.cidr + ' (' + entry.label + ') will immediately block API requests originating from this IP range for ' + entry.boundKeys + '.';
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#E2E4E9] bg-white text-[13px] font-medium text-[#111214] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeModal);
+
+        const removeBtn = el('button', 'px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-medium cursor-pointer', 'Remove IP Range');
+        removeBtn.type = 'button';
+        removeBtn.addEventListener('click', function () {
+          state.ipAllowlist = state.ipAllowlist.filter(function (i) { return i.id !== entry.id; });
+          renderIpAllowlist();
+          updateCounts();
+          closeModal();
+          showToast('Removed ' + entry.cidr + ' from allowlist');
+        });
+
+        openModal({
+          eyebrow: 'Network Access Control',
+          title: 'Remove Allowlisted IP / CIDR?',
+          bodyNodes: [msg],
+          footerNodes: [cancelBtn, removeBtn]
+        });
+      }
+
+      function openAddIpModal() {
+        const form = el('div', 'space-y-4');
+
+        // IPv4 / CIDR input
+        const ipGroup = el('div');
+        ipGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'IPv4 Address or CIDR Block'));
+        const ipInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none font-mono text-[13px]');
+        ipInput.type = 'text';
+        ipInput.placeholder = 'e.g., 203.0.113.88/32';
+        ipGroup.appendChild(ipInput);
+        ipGroup.appendChild(el('p', 'text-[11.5px] text-[#8E95A2] mt-1', 'Single IPs without a mask automatically normalize to /32.'));
+        form.appendChild(ipGroup);
+
+        // Label
+        const labelGroup = el('div');
+        labelGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'Label / Infrastructure Environment'));
+        const labelInput = el('input', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none text-[13px]');
+        labelInput.type = 'text';
+        labelInput.placeholder = 'e.g., GCP us-east1 Egress Proxy';
+        labelGroup.appendChild(labelInput);
+        form.appendChild(labelGroup);
+
+        // Bound API Keys
+        const bindGroup = el('div');
+        bindGroup.appendChild(el('label', 'block text-[12px] font-medium text-[#111214] mb-1.5', 'Bind to API Keys'));
+        const bindSelect = el('select', 'w-full px-3.5 py-2 rounded-xl border border-[#E2E4E9] focus:border-[#111214] outline-none text-[13px] bg-white');
+        const allOpt = el('option', '', 'All API Keys');
+        allOpt.value = 'All API Keys';
+        bindSelect.appendChild(allOpt);
+        state.apiKeys.forEach(function (k) {
+          const opt = el('option', '', k.name);
+          opt.value = k.name;
+          bindSelect.appendChild(opt);
+        });
+        bindGroup.appendChild(bindSelect);
+        form.appendChild(bindGroup);
+
+        const cancelBtn = el('button', 'px-4 py-2 rounded-full border border-[#E2E4E9] bg-white text-[13px] font-medium text-[#111214] cursor-pointer', 'Cancel');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', closeModal);
+
+        const addBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] hover:bg-[#26282C] text-white text-[13px] font-medium cursor-pointer', 'Enforce IP Rule');
+        addBtn.type = 'button';
+        addBtn.addEventListener('click', function () {
+          let val = ipInput.value.trim();
+          const ipv4CidrRegex = /^(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)\.(25[0-5]|2[0-4]\d|[01]?\d\d?)(\/([0-9]|[1-2][0-9]|3[0-2]))?$/;
+          if (!ipv4CidrRegex.test(val)) {
+            ipInput.focus();
+            showToast('Enter a valid IPv4 address or CIDR (e.g. 203.0.113.88/32)');
+            return;
+          }
+          if (val.indexOf('/') === -1) {
+            val = val + '/32';
+          }
+
+          state.ipAllowlist.unshift({
+            id: 'ip_' + randomHex(4),
+            cidr: val,
+            label: labelInput.value.trim() || 'Institutional Egress Node',
+            boundKeys: bindSelect.value,
+            addedBy: 'Current Operator',
+            timestamp: '2026-11-17 02:35 UTC',
+            status: 'Enforced'
+          });
+          renderIpAllowlist();
+          updateCounts();
+          closeModal();
+          showToast('Whitelisted ' + val);
+        });
+
+        openModal({
+          eyebrow: 'Edge Firewall Allowlist',
+          title: 'Whitelist IPv4 / CIDR Block',
+          bodyNodes: [form],
+          footerNodes: [cancelBtn, addBtn]
+        });
+      }
+
+      // =========================================================================
+      // TAB 4 RENDERING & INTERACTIONS: API LOGS & QUICKSTART
+      // =========================================================================
+      function renderQuickstart() {
+        const pre = document.getElementById('quickstartCodeBlock');
+        pre.textContent = quickstartSnippets[state.quickstartLang] || quickstartSnippets.curl;
+
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-lang') === state.quickstartLang;
+          btn.className = active
+            ? 'lang-btn px-3 py-1 rounded-full text-[12px] font-medium bg-white text-[#111214] cursor-pointer'
+            : 'lang-btn px-3 py-1 rounded-full text-[12px] font-medium text-[#5E6470] hover:text-[#111214] cursor-pointer';
+        });
+      }
+
+      function renderApiLogs() {
+        const tbody = document.getElementById('apiLogsTbody');
+        clearNode(tbody);
+
+        const filtered = state.apiLogs.filter(function (log) {
+          if (state.logStatusFilter === '2xx') {
+            return log.status >= 200 && log.status !== 401 && log.status !== 429;
+          }
+          if (state.logStatusFilter === '4xx') {
+            return log.status >= 400;
+          }
+          return true;
+        });
+
+        filtered.forEach(function (log) {
+          const tr = el('tr', 'hover:bg-[#F8F9FA] transition-colors cursor-pointer');
+          tr.addEventListener('click', function () {
+            openLogInspectionModal(log);
+          });
+
+          // Timestamp
+          tr.appendChild(el('td', 'py-3.5 pr-4 font-mono text-[12px] text-[#5E6470] tabular-nums', log.timestamp));
+
+          // Method badge
+          const tdMethod = el('td', 'py-3.5 px-4');
+          const methodBadge = el(
+            'span',
+            log.method === 'POST'
+              ? 'font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[#111214] text-white'
+              : 'font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[#F4F5F7] text-[#111214]'
+          );
+          methodBadge.textContent = log.method;
+          tdMethod.appendChild(methodBadge);
+          tr.appendChild(tdMethod);
+
+          // Endpoint path
+          tr.appendChild(el('td', 'py-3.5 px-4 font-mono text-[12.5px] text-[#111214]', log.path));
+
+          // API Key
+          tr.appendChild(el('td', 'py-3.5 px-4 text-[#5E6470]', log.keyName));
+
+          // Source IP
+          tr.appendChild(el('td', 'py-3.5 px-4 font-mono text-[12px] text-[#5E6470]', log.sourceIp));
+
+          // HTTP Status
+          const tdStatus = el('td', 'py-3.5 px-4');
+          const isOk = log.status >= 200 && log.status !== 401 && log.status !== 429;
+          const stBadge = el(
+            'span',
+            isOk
+              ? 'font-mono text-[11.5px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700'
+              : 'font-mono text-[11.5px] font-medium px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700'
+          );
+          stBadge.textContent = String(log.status) + (isOk ? ' OK' : ' ERR');
+          tdStatus.appendChild(stBadge);
+          tr.appendChild(tdStatus);
+
+          // Latency
+          tr.appendChild(el('td', 'py-3.5 pl-4 text-right font-mono text-[12px] text-[#5E6470] tabular-nums', log.latency));
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function openLogInspectionModal(log) {
+        const summary = el('div', 'p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF] flex flex-wrap items-center justify-between gap-2');
+        const leftMeta = el('div', 'flex items-center gap-2');
+        leftMeta.appendChild(el('span', 'font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[#111214] text-white', log.method));
+        leftMeta.appendChild(el('code', 'font-mono text-[12.5px] text-[#111214] font-medium', log.path));
+        summary.appendChild(leftMeta);
+        summary.appendChild(el('span', 'font-mono text-[12px] text-[#5E6470]', 'HTTP ' + log.status + ' • ' + log.latency));
+
+        // Headers Section
+        const hdrSection = el('div');
+        hdrSection.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-[#8E95A2] mb-1.5', 'Request Headers'));
+        const hdrPre = el('pre', 'font-mono text-[11.5px] text-[#111214] p-3 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF] m-0 overflow-x-auto whitespace-pre');
+        hdrPre.textContent = JSON.stringify(log.headers, null, 2);
+        hdrSection.appendChild(hdrPre);
+
+        // Request Body Section
+        const reqSection = el('div');
+        reqSection.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-[#8E95A2] mb-1.5', 'Request Payload'));
+        const reqPre = el('pre', 'font-mono text-[11.5px] text-[#111214] p-3 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF] m-0 overflow-x-auto whitespace-pre');
+        reqPre.textContent = log.requestBody ? JSON.stringify(log.requestBody, null, 2) : '// Empty body (GET request)';
+        reqSection.appendChild(reqPre);
+
+        // Response Body Section
+        const resSection = el('div');
+        resSection.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-[#8E95A2] mb-1.5', 'Response Payload'));
+        const resPre = el('pre', 'font-mono text-[11.5px] text-[#111214] p-3 rounded-xl bg-[#F8F9FA] border border-[#EFEFEF] m-0 overflow-x-auto whitespace-pre');
+        resPre.textContent = JSON.stringify(log.responseBody, null, 2);
+        resSection.appendChild(resPre);
+
+        const copyCurlBtn = el('button', 'px-4 py-2 rounded-full border border-[#E2E4E9] bg-white text-[13px] font-medium text-[#111214] cursor-pointer', 'Copy Request ID');
+        copyCurlBtn.type = 'button';
+        copyCurlBtn.addEventListener('click', function () {
+          copyToClipboard(log.id, 'Request ID copied: ' + log.id);
+        });
+
+        const closeBtn = el('button', 'px-4 py-2 rounded-full bg-[#111214] text-white text-[13px] font-medium cursor-pointer', 'Close');
+        closeBtn.type = 'button';
+        closeBtn.addEventListener('click', closeModal);
+
+        openModal({
+          eyebrow: 'API Audit Trace • ' + log.id,
+          title: log.timestamp + ' UTC',
+          bodyNodes: [summary, hdrSection, reqSection, resSection],
+          footerNodes: [copyCurlBtn, closeBtn]
+        });
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS & BOOTSTRAP
+      // =========================================================================
+      document.getElementById('copyBaseUrlBtn').addEventListener('click', function () {
+        copyToClipboard('https://api.coffer.io/v2', 'Base URL copied to clipboard');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.getElementById('primaryCtaBtn').addEventListener('click', function () {
+        if (state.activeTab === 'keys') {
+          openCreateApiKeyModal();
+        } else if (state.activeTab === 'webhooks') {
+          openAddWebhookModal();
+        } else if (state.activeTab === 'ip') {
+          openAddIpModal();
+        }
+      });
+
+      document.getElementById('keySearchInput').addEventListener('input', function (e) {
+        state.keySearch = e.target.value;
+        renderApiKeys();
+      });
+
+      document.querySelectorAll('.key-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.keyStatusFilter = btn.getAttribute('data-key-filter');
+          document.querySelectorAll('.key-filter-btn').forEach(function (b) {
+            const isSel = b === btn;
+            b.className = isSel
+              ? 'key-filter-btn px-3 py-1 rounded-full text-[12px] font-medium bg-white text-[#111214] shadow-2xs cursor-pointer'
+              : 'key-filter-btn px-3 py-1 rounded-full text-[12px] font-medium text-[#5E6470] hover:text-[#111214] cursor-pointer';
+          });
+          renderApiKeys();
+        });
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.quickstartLang = btn.getAttribute('data-lang');
+          renderQuickstart();
+        });
+      });
+
+      document.getElementById('copySnippetBtn').addEventListener('click', function () {
+        copyToClipboard(quickstartSnippets[state.quickstartLang], 'Quickstart code snippet copied');
+      });
+
+      document.querySelectorAll('.log-status-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.logStatusFilter = btn.getAttribute('data-status-filter');
+          document.querySelectorAll('.log-status-btn').forEach(function (b) {
+            const active = b === btn;
+            b.className = active
+              ? 'log-status-btn px-3 py-1 rounded-full text-[12px] font-medium bg-[#111214] text-white cursor-pointer'
+              : 'log-status-btn px-3 py-1 rounded-full text-[12px] font-medium bg-[#F4F5F7] text-[#5E6470] hover:text-[#111214] cursor-pointer';
+          });
+          renderApiLogs();
+        });
+      });
+
+      // Initial render
+      updateCounts();
+      renderApiKeys();
+      renderWebhooks();
+      renderIpAllowlist();
+      renderQuickstart();
+      renderApiLogs();
+    })();
+  </script>
+</body>
+</html>

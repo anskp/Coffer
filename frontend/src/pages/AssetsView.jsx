@@ -23,39 +23,49 @@ import {
 import { fetchAssets, syncBalances } from '../services/api';
 import { formatBalance, formatUSD } from '../utils/formatters';
 import { AssetDetailDrawer } from '../components/AssetDetailDrawer';
+import { AssetIcon, ChainIcon } from '../components/CryptoIcons';
+import { dataCache } from '../services/dataCache';
+import { MetricStripSkeleton, TableRowsSkeleton } from '../components/Skeleton';
 
 export function AssetsView({ onTransferClick, onNavigateToVaults }) {
-  const [assets, setAssets] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cachedAssets = dataCache.getAssets();
+  const [assets, setAssets] = useState(() => cachedAssets || []);
+  const [loading, setLoading] = useState(() => !cachedAssets);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [selectedChainFilter, setSelectedChainFilter] = useState('ALL');
   const [selectedVaultFilter, setSelectedVaultFilter] = useState('ALL');
   const [copiedAddress, setCopiedAddress] = useState(null);
   const [drawerAsset, setDrawerAsset] = useState(null);
 
-  const loadAssets = async () => {
+  const loadAssets = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!assets.length && !silent) {
+        setLoading(true);
+      }
+      setError(null);
       const data = await fetchAssets();
-      setAssets(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      setAssets(list);
+      dataCache.setAssets(list);
     } catch (err) {
       console.error('Failed to load assets:', err);
-      setAssets([]);
+      setError(err.message || 'Failed to query tenant assets');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadAssets();
+    loadAssets(Boolean(cachedAssets));
   }, []);
 
   const handleSyncBalances = async () => {
     try {
       setIsSyncing(true);
       await syncBalances();
-      await loadAssets();
+      await loadAssets(true);
     } catch (err) {
       console.warn('Balance sync notice:', err.message);
     } finally {
@@ -87,20 +97,38 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
     return {
       uniqueChains: Array.from(chainsSet),
       uniqueVaults: Array.from(vaultsSet),
-      totalValuationUsd: totalUsd > 0 ? totalUsd : 14820450,
-      totalVaultsCount: vaultsSet.size > 0 ? vaultsSet.size : 3,
+      totalValuationUsd: totalUsd,
+      totalVaultsCount: vaultsSet.size,
     };
   }, [assets]);
+
+  const chainFilterTabs = [
+    { id: 'ALL', label: 'All Chains', isAll: true },
+    { id: 'ETH', label: 'Ethereum', chainKey: 'ethereum', matchKeys: ['eth', 'ethereum', 'sepolia'] },
+    { id: 'BTC', label: 'Bitcoin', chainKey: 'bitcoin', matchKeys: ['btc', 'bitcoin'] },
+    { id: 'BNB', label: 'BNB Chain', chainKey: 'bnb', matchKeys: ['bnb', 'binance', 'bsc'] },
+    { id: 'SOL', label: 'Solana', chainKey: 'solana', matchKeys: ['sol', 'solana', 'devnet'] },
+    { id: 'POL', label: 'Polygon', chainKey: 'polygon', matchKeys: ['pol', 'polygon', 'matic', 'amoy'] },
+    { id: 'TRX', label: 'TRON', chainKey: 'tron', matchKeys: ['trx', 'tron', 'nile'] },
+    { id: 'ARB', label: 'Arbitrum', chainKey: 'arbitrum', matchKeys: ['arb', 'arbitrum'] },
+    { id: 'AVAX', label: 'Avalanche', chainKey: 'avalanche', matchKeys: ['avax', 'avalanche', 'fuji'] },
+  ];
 
   // Filtered Assets list
   const filteredAssets = useMemo(() => {
     return assets.filter((a) => {
       // Chain filter
       if (selectedChainFilter !== 'ALL') {
-        const chainMatch =
-          a.chain?.toLowerCase().includes(selectedChainFilter.toLowerCase()) ||
-          a.assetId?.toLowerCase().includes(selectedChainFilter.toLowerCase());
-        if (!chainMatch) return false;
+        const tab = chainFilterTabs.find((t) => t.id === selectedChainFilter);
+        if (tab && !tab.isAll) {
+          const chainStr = (a.chain || '').toLowerCase();
+          const assetStr = (a.assetId || '').toLowerCase();
+          const nameStr = (a.name || '').toLowerCase();
+          const matches = tab.matchKeys.some((k) =>
+            chainStr.includes(k) || assetStr.includes(k) || nameStr.includes(k)
+          );
+          if (!matches) return false;
+        }
       }
 
       // Vault filter
@@ -124,10 +152,40 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
     });
   }, [assets, selectedChainFilter, selectedVaultFilter, search]);
 
-  const chainFilterTabs = ['ALL', 'Ethereum', 'Bitcoin', 'Solana', 'Polygon', 'TRON'];
+  // Initial Skeleton Loading State
+  if (loading && assets.length === 0) {
+    return (
+      <div className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-8 space-y-6">
+        <MetricStripSkeleton />
+        <TableRowsSkeleton rows={6} />
+      </div>
+    );
+  }
+
+  // Error State when no cached data exists
+  if (error && assets.length === 0) {
+    return (
+      <div className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-16 text-center">
+        <div className="max-w-md mx-auto border border-red-200 bg-red-50/50 rounded-2xl p-8 shadow-xs">
+          <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3">
+            <Coins className="w-6 h-6" />
+          </div>
+          <h3 className="text-sm font-bold text-red-900 mb-1">Asset Data Unavailable</h3>
+          <p className="text-xs text-red-700 mb-4">{error}</p>
+          <button
+            onClick={() => loadAssets()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold transition cursor-pointer shadow-xs"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry Connection</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-8 select-none">
+    <div className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-8">
       {/* 1. Top Horizontal Hairline-Separated Metrics Strip (3 Columns) */}
       <div className="pb-6 border-b border-[#EFEFEF] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#EFEFEF]">
         {/* Metric 1: Total Asset Value */}
@@ -173,7 +231,7 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
             <div className="text-[12.5px] font-medium text-[#6B7280]">Connected Chains</div>
             <div className="flex items-baseline gap-2.5 mt-0.5">
               <span className="text-[22px] font-bold tracking-tight text-[#111827]">
-                {uniqueChains.length > 0 ? uniqueChains.length : 5} Networks
+                {uniqueChains.length} Networks
               </span>
               <span className="text-[11.5px] font-semibold text-emerald-600">All nodes synced</span>
             </div>
@@ -183,21 +241,28 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
 
       {/* 2. Filter & Search Toolbar */}
       <div className="pt-6 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-        {/* Chain Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {chainFilterTabs.map((ch) => {
-            const isActive = selectedChainFilter === ch;
+        {/* Chain Filter Pills with Icons */}
+        <div className="flex flex-wrap items-center gap-2">
+          {chainFilterTabs.map((tab) => {
+            const isActive = selectedChainFilter === tab.id;
             return (
               <button
-                key={ch}
-                onClick={() => setSelectedChainFilter(ch)}
-                className={`asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] transition cursor-pointer ${
+                key={tab.id}
+                onClick={() => setSelectedChainFilter(tab.id)}
+                title={tab.label}
+                className={`asset-chain-pill flex items-center justify-center h-8 px-3 rounded-full text-[12.5px] transition cursor-pointer ${
                   isActive
-                    ? 'font-semibold bg-[#111827] text-white'
-                    : 'font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827]'
+                    ? 'font-semibold bg-[#111827] text-white ring-2 ring-[#111827]/20 shadow-xs'
+                    : 'font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] hover:bg-[#EAECEF]'
                 }`}
               >
-                {ch === 'ALL' ? 'All Chains' : ch}
+                {tab.isAll ? (
+                  <span className="font-semibold text-xs px-1">All</span>
+                ) : (
+                  <div className="flex items-center gap-1.5" title={tab.label}>
+                    <ChainIcon chainKey={tab.chainKey} size={18} />
+                  </div>
+                )}
               </button>
             );
           })}
@@ -246,16 +311,8 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
         </div>
       </div>
 
-      {/* Loading State */}
-      {loading && (
-        <div className="py-20 text-center text-[#9CA3AF]">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
-          <span className="text-xs font-mono">Querying tenant MPC vault balances...</span>
-        </div>
-      )}
-
       {/* Empty State */}
-      {!loading && filteredAssets.length === 0 && (
+      {filteredAssets.length === 0 && (
         <div className="border border-dashed border-[#E5E7EB] rounded-2xl p-14 text-center bg-[#F9FAFB] my-6">
           <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E7EB] flex items-center justify-center text-[#6B7280] mx-auto mb-3 shadow-2xs">
             <Coins className="w-6 h-6" />
@@ -278,17 +335,16 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
       )}
 
       {/* 3. Card-Free Hairline-Separated Assets Table */}
-      {!loading && filteredAssets.length > 0 && (
+      {filteredAssets.length > 0 && (
         <div className="border-t border-[#EFEFEF] overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[780px]">
+          <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr className="border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
                 <th className="py-3.5 pr-4">Asset</th>
                 <th className="py-3.5 px-3">Vault Account</th>
                 <th className="py-3.5 px-3">Chain</th>
                 <th className="py-3.5 px-3">Address</th>
-                <th className="py-3.5 px-3 text-right">Available Balance</th>
-                <th className="py-3.5 px-3 text-right">Total Balance</th>
+                <th className="py-3.5 px-3 text-right">Balance</th>
                 <th className="py-3.5 pl-3 text-right">Action</th>
               </tr>
             </thead>
@@ -296,6 +352,8 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
               {filteredAssets.map((asset) => {
                 const isCopied = copiedAddress === asset.address;
                 const addr = asset.address || 'Pending Derivation';
+                const cleanAssetId = (asset.assetId || '').replace(/_SEPOLIA|_TEST\d*|_DEVNET/gi, '');
+                const cleanAssetName = (asset.name || asset.assetId || '').replace(/_SEPOLIA|_TEST\d*|_DEVNET/gi, '');
 
                 return (
                   <tr
@@ -306,15 +364,13 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
                     {/* Asset */}
                     <td className="py-3.5 pr-4 font-semibold text-[#111827]">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-[#0B132B] text-white font-bold text-[11px] flex items-center justify-center shrink-0">
-                          {asset.assetId?.slice(0, 3)}
-                        </div>
+                        <AssetIcon symbol={asset.assetId} size={30} />
                         <div>
                           <div className="font-bold text-[#111827] group-hover:text-blue-600 transition-colors">
-                            {asset.assetId}
+                            {cleanAssetId}
                           </div>
                           <div className="text-[11px] text-[#6B7280] font-normal">
-                            {asset.name || asset.assetId}
+                            {cleanAssetName}
                           </div>
                         </div>
                       </div>
@@ -331,11 +387,11 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
                       </span>
                     </td>
 
-                    {/* Chain */}
+                    {/* Chain Icon */}
                     <td className="py-3.5 px-3">
-                      <span className="font-mono text-[11px] text-[#4B5563] bg-[#F4F5F7] px-2 py-0.5 rounded-md">
-                        {asset.chain}
-                      </span>
+                      <div className="inline-flex items-center" title={asset.chain?.replace(/_/g, ' ')}>
+                        <ChainIcon chainKey={asset.chain} size={24} />
+                      </div>
                     </td>
 
                     {/* Address */}
@@ -360,16 +416,11 @@ export function AssetsView({ onTransferClick, onNavigateToVaults }) {
                       </div>
                     </td>
 
-                    {/* Available Balance */}
+                    {/* Unified Balance */}
                     <td className="py-3.5 px-3 text-right font-mono font-bold text-[#111827]">
-                      {asset.availableBalance}{' '}
-                      <span className="font-normal text-[#9CA3AF]">{asset.assetId}</span>
-                    </td>
-
-                    {/* Total Balance */}
-                    <td className="py-3.5 px-3 text-right font-mono text-[#6B7280]">
                       {asset.balance}{' '}
-                      <span className="font-normal text-[#9CA3AF]">{asset.assetId}</span>
+                      <span className="font-semibold text-blue-600">{cleanAssetId}</span>
+                      <span className="text-[11.5px] font-normal text-[#6B7280] ml-2">({asset.usdVal})</span>
                     </td>
 
                     {/* Action */}

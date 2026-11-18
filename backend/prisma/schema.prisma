@@ -253,6 +253,7 @@ model VaultAccount {
   workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   wallets       Wallet[]
   intents       TransactionIntent[]
+  nftAssets     NftAsset[]
 
   @@unique([workspaceId, name])
   @@index([customerRefId])
@@ -460,6 +461,12 @@ model ExternalWallet {
   workspaceId   String?
   name          String
   customerRefId String?
+  entityType    String?               @default("External Wallet") // External Wallet, Internal Wallet, Contract
+  source        String?               @default("UI")              // UI, API
+  apiKeyName    String?
+  beneficiary   String?
+  vasp          String?
+  country       String?
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 
@@ -481,6 +488,35 @@ model ExternalWalletAsset {
 
   @@unique([externalWalletId, assetId, address])
   @@index([address])
+}
+
+model NftAsset {
+  id               String        @id @default(uuid())
+  tenantId         String
+  workspaceId      String?
+  vaultAccountId   String
+  walletId         String?
+  name             String        // e.g. "CryptoPunk #4821"
+  collection       String        // e.g. "CryptoPunks"
+  tokenStandard    String        @default("ERC-721") // "ERC-721", "ERC-1155", "SPL"
+  tokenId          String        // "#4821"
+  contractAddress  String
+  chain            String        // "Ethereum", "Polygon", "Solana", "Base"
+  ownerAddress     String
+  imageUrl         String?       @db.Text
+  floorPriceNative Float         @default(0)
+  floorPriceSymbol String        @default("ETH") // "ETH", "SOL", "POL"
+  floorPriceUsd    Float         @default(0)
+  status           String        @default("ACTIVE") // "ACTIVE", "COLD_STORAGE"
+  traits           Json?         // Array of { trait_type, value, rarity }
+  provenance       Json?         // Array of { event, from, to, date, txHash }
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @default(now()) @updatedAt
+
+  vaultAccount     VaultAccount  @relation(fields: [vaultAccountId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, vaultAccountId])
+  @@index([chain, contractAddress])
 }
 
 model KeyOperation {

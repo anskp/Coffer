@@ -253,8 +253,11 @@ async function createAssetWallet({ vaultId, assetId, tenantId }) {
   let chainKey = 'ETH_SEPOLIA';
   if (assetId === 'BTC') chainKey = 'BTC_TESTNET';
   else if (assetId === 'SOL') chainKey = 'SOL_DEVNET';
-  else if (assetId === 'MATIC') chainKey = 'POLYGON_AMOY';
+  else if (assetId === 'MATIC' || assetId === 'POL') chainKey = 'POLYGON_AMOY';
   else if (assetId === 'BNB') chainKey = 'BNB_TESTNET';
+  else if (assetId === 'TRX') chainKey = 'TRON_NILE';
+  else if (assetId === 'ARB') chainKey = 'ARBITRUM_SEPOLIA';
+  else if (assetId === 'AVAX') chainKey = 'AVALANCHE_FUJI';
 
   // Call Signer Gateway for distributed key generation
   const keyRef = await signerGateway.createKey({

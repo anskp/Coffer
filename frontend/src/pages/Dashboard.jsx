@@ -19,6 +19,8 @@ import {
   Building2,
 } from 'lucide-react';
 import { fetchDashboard } from '../services/api';
+import { dataCache } from '../services/dataCache';
+import { Skeleton } from '../components/Skeleton';
 
 function formatAmount(amountStr, assetId = '') {
   if (!amountStr || amountStr === '0') return '0.00';
@@ -53,15 +55,19 @@ function formatAmount(amountStr, assetId = '') {
 }
 
 export function Dashboard({ onNavigate }) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cachedDashboard = dataCache.getDashboard();
+  const [data, setData] = useState(() => cachedDashboard);
+  const [loading, setLoading] = useState(() => !cachedDashboard);
   const [error, setError] = useState(null);
 
-  const loadData = async () => {
+  const loadData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!data && !silent) {
+        setLoading(true);
+      }
       const res = await fetchDashboard();
       setData(res);
+      dataCache.setDashboard(res);
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -71,16 +77,42 @@ export function Dashboard({ onNavigate }) {
   };
 
   useEffect(() => {
-    loadData();
-    const timer = setInterval(loadData, 6000);
+    loadData(Boolean(cachedDashboard));
+    const timer = setInterval(() => loadData(true), 8000);
     return () => clearInterval(timer);
   }, []);
 
   if (loading && !data) {
     return (
-      <div className="flex items-center justify-center py-20 text-[#64748B] font-mono text-xs">
-        <RefreshCw className="w-5 h-5 animate-spin mr-2 text-blue-600" />
-        Loading Institutional Custody Metrics...
+      <div className="p-8 space-y-6 max-w-7xl mx-auto">
+        {/* Banner Skeleton */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-64" />
+            <Skeleton className="h-4 w-96" />
+          </div>
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-9 w-32 rounded-lg" />
+            <Skeleton className="h-9 w-36 rounded-lg" />
+          </div>
+        </div>
+
+        {/* 4 Cards Skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="p-5 bg-white border border-[#E5E7EB] rounded-xl space-y-3">
+              <Skeleton className="h-3.5 w-32" />
+              <Skeleton className="h-7 w-24" />
+              <Skeleton className="h-3 w-40" />
+            </div>
+          ))}
+        </div>
+
+        {/* Big Container Skeleton */}
+        <div className="bg-white border border-[#E5E7EB] rounded-xl p-6 space-y-4">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-32 w-full rounded-lg" />
+        </div>
       </div>
     );
   }
@@ -88,7 +120,7 @@ export function Dashboard({ onNavigate }) {
   const { metrics, mpcCluster, recentTransactions } = data || {};
 
   return (
-    <div className="p-8 space-y-6 max-w-7xl mx-auto select-none">
+    <div className="p-8 space-y-6 max-w-7xl mx-auto">
       {/* Top Banner Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
         <div>

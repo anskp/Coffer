@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>coffer — Institutional Crypto Custody</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D1D5DB;
+    }
+
+    /* Smooth row fade-in */
+    @keyframes rowFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-row {
+      animation: rowFadeIn 0.22s ease-out forwards;
+    }
+
+    /* 3D Isometric Vault Icon Animations */
+    .vault-3d-wrapper {
+      perspective: 500px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vault-3d-box {
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: vaultFloat 4.2s ease-in-out infinite;
+    }
+    .vault-row-group:hover .vault-3d-box {
+      transform: rotateY(-16deg) rotateX(10deg) scale(1.08);
+      animation-play-state: paused;
+    }
+    .vault-wheel-spin {
+      transform-origin: 24px 25px;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .vault-row-group:hover .vault-wheel-spin {
+      transform: rotate(135deg);
+    }
+    @keyframes vaultFloat {
+      0%, 100% { transform: translateY(0px) rotateY(0deg); }
+      50% { transform: translateY(-2.5px) rotateY(-8deg); }
+    }
+  </style>
+</head>
+<body class="bg-white text-[#111827] font-sans antialiased selection:bg-[#0B132B] selection:text-white">
+
+  <div class="min-h-screen flex bg-white">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 z-30 bg-black/25 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. LEFT NAVIGATION SIDEBAR                                            -->
+    <!-- ===================================================================== -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[240px] shrink-0 bg-white border-r border-[#EFEFEF] flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div>
+        <!-- Brand Header ("coffer") -->
+        <div class="h-[68px] px-6 flex items-center justify-between border-b border-[#EFEFEF]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-[#0B132B] text-white flex items-center justify-center shadow-xs">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="12" cy="12" r="3.5" />
+                <path d="M12 8.5V6M12 18v-2.5M8.5 12H6M18 12h-2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="text-[18px] font-extrabold tracking-tight text-[#111827]">coffer</span>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F4F5F7] cursor-pointer" aria-label="Close Sidebar">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="px-3.5 py-5 space-y-1">
+          <button onclick="switchPage('accounts')" data-nav="accounts" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-medium text-[#6B7280] hover:text-[#111827] hover:bg-[#F4F5F7]/70 transition cursor-pointer">
+            <i data-lucide="shield" class="w-4 h-4 stroke-[1.8]"></i>
+            <span>Accounts</span>
+          </button>
+
+          <button onclick="switchPage('assets')" data-nav="assets" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-bold text-[#111827] bg-[#F4F5F7] transition cursor-pointer">
+            <i data-lucide="coins" class="w-4 h-4 stroke-[2]"></i>
+            <span>Assets</span>
+          </button>
+
+          <button onclick="switchPage('transactions')" data-nav="transactions" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-medium text-[#6B7280] hover:text-[#111827] hover:bg-[#F4F5F7]/70 transition cursor-pointer">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 stroke-[1.8]"></i>
+            <span>Transactions</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Workspace Status Indicator -->
+      <div class="px-4 py-5 border-t border-[#EFEFEF]">
+        <div class="px-3.5 py-3 rounded-2xl bg-[#F9FAFB] border border-[#EFEFEF]">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-[12px] font-bold text-[#111827]">MPC Quorum Active • 3-of-5</span>
+          </div>
+          <p class="text-[11px] text-[#6B7280] mt-1 leading-relaxed">Hardware-enforced multi-party signing node online.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN WORKSPACE SHELL (TOP HEADER + SWITCHABLE PAGES)                  -->
+    <!-- ===================================================================== -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- 2. TOP HEADER BAR -->
+      <header class="sticky top-0 z-20 h-[68px] bg-white/95 backdrop-blur-xs border-b border-[#EFEFEF] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
+        <!-- Left: Mobile Menu + Dynamic Page Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 -ml-2 rounded-xl text-[#4B5563] hover:bg-[#F4F5F7] cursor-pointer" aria-label="Open Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="headerPageTitle" class="text-[18px] sm:text-[19px] font-bold tracking-tight text-[#111827] leading-tight">Assets</h1>
+            <p id="headerPageSubtitle" class="hidden sm:block text-[11.5px] text-[#6B7280] mt-0.5">Unified cross-vault custody balances, addresses &amp; MPC transfers</p>
+          </div>
+        </div>
+
+        <!-- Right: Workspace Selector, Notification Bell, Transfer +, Panel Toggle -->
+        <div class="flex items-center gap-4 sm:gap-5">
+          <!-- Workspace Selector Dropdown -->
+          <div class="relative">
+            <button onclick="toggleWorkspaceMenu(event)" class="text-right group cursor-pointer focus:outline-none">
+              <div class="text-[10.5px] font-medium text-[#9CA3AF] leading-tight">Workspace</div>
+              <div class="flex items-center justify-end gap-1.5 text-[13px] font-semibold text-[#111827] mt-0.5">
+                <span id="currentWorkspaceName">copym - anas kp</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6B7280] group-hover:text-[#111827] transition"></i>
+              </div>
+            </button>
+
+            <div id="workspaceDropdown" class="hidden absolute right-0 mt-2.5 w-60 bg-white rounded-2xl shadow-xl border border-[#EFEFEF] py-2 z-30 animate-row">
+              <div class="px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]">Switch Workspace</div>
+              <button onclick="selectWorkspace('copym - anas kp')" class="w-full px-3.5 py-2 text-left text-[13px] font-semibold text-[#111827] hover:bg-[#F4F5F7] flex items-center justify-between cursor-pointer">
+                <span>copym - anas kp</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </button>
+              <button onclick="selectWorkspace('coffer - Treasury Prod')" class="w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#4B5563] hover:bg-[#F4F5F7] flex items-center justify-between cursor-pointer">
+                <span>coffer - Treasury Prod</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Notification Bell with Red Badge "1" -->
+          <div class="relative">
+            <button onclick="toggleNotifications(event)" class="relative p-2 rounded-full text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer" aria-label="Notifications">
+              <i data-lucide="bell" class="w-[19px] h-[19px] stroke-[1.8]"></i>
+              <span id="notifBadge" class="absolute top-1 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center leading-none">1</span>
+            </button>
+
+            <div id="notifPopover" class="hidden absolute right-0 mt-2.5 w-80 bg-white rounded-2xl shadow-xl border border-[#EFEFEF] p-4 z-30 animate-row">
+              <div class="flex items-center justify-between pb-2.5 border-b border-[#EFEFEF]">
+                <span class="text-[13px] font-bold text-[#111827]">Pending MPC Approvals</span>
+                <button onclick="clearNotifBadge()" class="text-[11.5px] font-medium text-[#3B82F6] hover:underline cursor-pointer">Dismiss</button>
+              </div>
+              <div class="pt-3 flex items-start gap-3">
+                <span class="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+                <div>
+                  <p class="text-[12.5px] font-semibold text-[#111827]">Pending MPC Transfer Approval</p>
+                  <p class="text-[11.5px] text-[#6B7280] mt-0.5">25,000 USDC outbound settlement on VLT-8492-AX awaiting final signer.</p>
+                  <span class="text-[10.5px] text-[#9CA3AF] mt-1 block">4 mins ago • Quorum 2/3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Dark Pill Button: Transfer + -->
+          <button onclick="openTransferModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-[#0B132B] hover:bg-[#1E293B] text-white text-[13px] font-semibold shadow-xs transition cursor-pointer">
+            <span>Transfer</span>
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.2]"></i>
+          </button>
+
+          <!-- Right Panel Toggle Icon Button (Toggles Fireblocks-Style Recent Activity Drawer) -->
+          <button id="headerActivityToggleBtn" onclick="toggleActivityDrawer()" class="p-2 rounded-xl text-[#6B7280] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer" title="Toggle Live Transactions Feed">
+            <i data-lucide="panel-right" class="w-[19px] h-[19px] stroke-[1.75]"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 1: ASSETS VIEW (ACTIVE BY DEFAULT)                             -->
+      <!-- =================================================================== -->
+      <main id="assetsPageView" class="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-8">
+
+        <!-- Top Horizontal Hairline-Separated Metrics Strip (3 Columns) -->
+        <div class="pb-6 border-b border-[#EFEFEF] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#EFEFEF]">
+          <!-- Metric 1: Total Asset Value -->
+          <div class="flex items-center gap-4 md:pr-8">
+            <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+              <i data-lucide="dollar-sign" class="w-5 h-5 stroke-[1.9]"></i>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-medium text-[#6B7280]">Total Asset Value</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="assetsMetricTotalUsd" class="text-[22px] font-bold tracking-tight text-[#111827] font-mono">$14,820,450.00</span>
+                <span class="text-[11.5px] font-semibold text-emerald-600">+4.68%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 2: Active Positions -->
+          <div class="flex items-center gap-4 md:px-8">
+            <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-5 h-5 stroke-[1.8]"></i>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-medium text-[#6B7280]">Active Positions</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="assetsMetricPositions" class="text-[22px] font-bold tracking-tight text-[#111827]">8 Positions</span>
+                <span id="assetsMetricVaultSub" class="text-[11.5px] font-medium text-[#6B7280]">across 3 vaults</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 3: Connected Chains -->
+          <div class="flex items-center gap-4 md:pl-8">
+            <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+              <i data-lucide="globe" class="w-5 h-5 stroke-[1.8]"></i>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-medium text-[#6B7280]">Connected Chains</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="assetsMetricChains" class="text-[22px] font-bold tracking-tight text-[#111827]">5 Networks</span>
+                <span class="text-[11.5px] font-semibold text-emerald-600">All nodes synced</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="pt-6 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+          <!-- Chain Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setAssetChainFilter('ALL')" data-chain="ALL" class="asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold bg-[#111827] text-white transition cursor-pointer">All Chains</button>
+            <button onclick="setAssetChainFilter('Bitcoin')" data-chain="Bitcoin" class="asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Bitcoin</button>
+            <button onclick="setAssetChainFilter('Ethereum')" data-chain="Ethereum" class="asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Ethereum</button>
+            <button onclick="setAssetChainFilter('Solana')" data-chain="Solana" class="asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Solana</button>
+            <button onclick="setAssetChainFilter('Polygon')" data-chain="Polygon" class="asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Polygon</button>
+            <button onclick="setAssetChainFilter('Arbitrum')" data-chain="Arbitrum" class="asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Arbitrum</button>
+          </div>
+
+          <!-- Vault Filter Dropdown & Search Input -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <select id="assetsVaultFilter" onchange="renderAssetsTable()" class="appearance-none bg-[#F4F5F7] hover:bg-[#EAECEF] text-[#111827] text-[12.5px] font-medium pl-3.5 pr-8 py-1.5 rounded-full cursor-pointer focus:outline-none transition">
+                <option value="ALL">All Vaults</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6B7280] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+
+            <div class="relative flex-1 sm:flex-initial">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                type="text"
+                id="assetsSearchInput"
+                oninput="renderAssetsTable()"
+                placeholder="Search asset, vault ID, address..."
+                class="w-full sm:w-60 pl-9 pr-3.5 py-1.5 text-[12.5px] bg-[#F4F5F7] rounded-full text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15 transition"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card-Free Hairline-Separated Assets Table -->
+        <div class="border-t border-[#EFEFEF] overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                <th class="py-3.5 pr-4">Asset</th>
+                <th class="py-3.5 px-3">Vault Account</th>
+                <th class="py-3.5 px-3">Chain</th>
+                <th class="py-3.5 px-3">Address</th>
+                <th class="py-3.5 px-3 text-right">Total Balance</th>
+                <th class="py-3.5 pl-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="assetsTableBody" class="divide-y divide-[#EFEFEF] text-[13.5px]">
+              <!-- Populated safely via DOM builders -->
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 2: ACCOUNTS VIEW (VAULTS & WALLETS DIRECTORY)                  -->
+      <!-- =================================================================== -->
+      <main id="accountsPageView" class="hidden flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-8">
+
+        <!-- 1. Top Horizontal Hairline-Separated Summary Metrics Strip -->
+        <div class="pb-7 border-b border-[#EFEFEF] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#EFEFEF]">
+          <!-- Metric 1: Total Custody Balance -->
+          <div class="flex items-center gap-4 md:pr-8">
+            <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-5 h-5 stroke-[1.8]"></i>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-medium text-[#6B7280]">Total Custody Balance</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="metricTotalBalance" class="text-[22px] font-bold tracking-tight text-[#111827] font-mono">$14,820,450.00</span>
+                <span class="text-[11.5px] font-semibold text-emerald-600">+4.68%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 2: Active Vaults -->
+          <div class="flex items-center gap-4 md:px-8">
+            <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5 stroke-[1.8]"></i>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-medium text-[#6B7280]">Active Vaults</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="metricTotalVaults" class="text-[22px] font-bold tracking-tight text-[#111827]">3</span>
+                <span id="metricVaultsDelta" class="text-[11.5px] font-semibold text-emerald-600">All operational</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 3: Managed Wallets -->
+          <div class="flex items-center gap-4 md:pl-8">
+            <div class="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
+              <i data-lucide="key-round" class="w-5 h-5 stroke-[1.8]"></i>
+            </div>
+            <div>
+              <div class="text-[12.5px] font-medium text-[#6B7280]">Managed Wallets</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span id="metricTotalWallets" class="text-[22px] font-bold tracking-tight text-[#111827]">8</span>
+                <span class="text-[11.5px] font-medium text-[#6B7280]">across 5 chains</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Custody Valuation Interactive Dual-Spline Chart -->
+        <section class="py-7 border-b border-[#EFEFEF]">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-[16px] font-bold text-[#111827]">Custody Valuation</h2>
+              <p class="text-[12px] text-[#6B7280] mt-0.5">7-day institutional treasury balance trajectory (hover or click points)</p>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F5F7] text-[12px] font-medium text-[#111827]">
+              <span>01–07 Nov</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6B7280]"></i>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[210px] select-none">
+            <svg id="valuationSvg" viewBox="0 0 820 200" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="blueAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.14" />
+                  <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Horizontal Hairline Grid -->
+              <g stroke="#F3F4F6" stroke-width="1">
+                <line x1="48" y1="22" x2="800" y2="22" />
+                <line x1="48" y1="58" x2="800" y2="58" />
+                <line x1="48" y1="94" x2="800" y2="94" />
+                <line x1="48" y1="130" x2="800" y2="130" />
+                <line x1="48" y1="166" x2="800" y2="166" />
+              </g>
+
+              <!-- Y-Axis Labels -->
+              <g fill="#9CA3AF" font-size="11" font-family="Plus Jakarta Sans, sans-serif">
+                <text x="0" y="26">$15M</text>
+                <text x="0" y="62">$14M</text>
+                <text x="0" y="98">$13M</text>
+                <text x="0" y="134">$12M</text>
+                <text x="0" y="170">$11M</text>
+              </g>
+
+              <!-- Previous Period Orange Spline -->
+              <path
+                d="M 65 92 C 120 112, 145 108, 190 98 C 235 88, 260 124, 305 112 C 350 100, 385 115, 430 118 C 475 121, 510 92, 555 96 C 600 100, 640 132, 680 128 C 720 124, 755 98, 790 104"
+                fill="none"
+                stroke="#F59E0B"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+
+              <!-- Current Period Blue Area & Spline -->
+              <path
+                d="M 65 110 C 115 96, 150 92, 190 102 C 230 112, 265 122, 305 82 C 345 48, 385 74, 430 78 C 475 82, 515 62, 555 68 C 595 74, 635 104, 680 96 C 725 88, 755 72, 790 66 L 790 166 L 65 166 Z"
+                fill="url(#blueAreaGrad)"
+              />
+              <path
+                d="M 65 110 C 115 96, 150 92, 190 102 C 230 112, 265 122, 305 82 C 345 48, 385 74, 430 78 C 475 82, 515 62, 555 68 C 595 74, 635 104, 680 96 C 725 88, 755 72, 790 66"
+                fill="none"
+                stroke="#3B82F6"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+
+              <!-- Vertical Indicator Line -->
+              <line id="chartGuideLine" x1="305" y1="22" x2="305" y2="166" stroke="#D1D5DB" stroke-width="1.2" stroke-dasharray="4 4" />
+
+              <!-- Active Data Point Circle -->
+              <circle id="chartActiveDot" cx="305" cy="82" r="4.5" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.5" />
+
+              <!-- Interactive Hit Zones & X-Axis Labels -->
+              <g id="chartXLabels" font-size="11" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle"></g>
+              <g id="chartHitZones"></g>
+            </svg>
+
+            <!-- Floating Dark Tooltip (#111827) -->
+            <div id="chartTooltip" style="left: 39%; top: 18px;" class="pointer-events-none absolute bg-[#111827] text-white rounded-2xl px-4 py-3 shadow-lg text-[11.5px] min-w-[164px] transition-all duration-200">
+              <div id="tooltipDate" class="font-semibold text-white mb-2">03 Nov 2026</div>
+              <div class="flex items-center justify-between gap-4 mb-1">
+                <span class="flex items-center gap-1.5 text-gray-300">
+                  <span class="w-0.5 h-3 bg-[#3B82F6] rounded-full"></span>
+                  This week
+                </span>
+                <span id="tooltipCurr" class="font-bold font-mono text-white">$13.94M</span>
+              </div>
+              <div class="flex items-center justify-between gap-4">
+                <span class="flex items-center gap-1.5 text-gray-300">
+                  <span class="w-0.5 h-3 bg-[#F59E0B] rounded-full"></span>
+                  Last week
+                </span>
+                <span id="tooltipPrev" class="font-bold font-mono text-white">$12.60M</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Vaults & Wallets Directory (Card-Free Hairline-Separated List) -->
+        <section class="pt-7">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 mb-4">
+            <div class="flex items-center gap-3">
+              <h2 class="text-[18px] font-bold text-[#111827]">Vaults &amp; Wallets</h2>
+              <span class="text-gray-300">|</span>
+              <span id="directorySummaryText" class="text-[13px] font-medium text-[#6B7280]">3 Vaults • 8 Wallets</span>
+            </div>
+
+            <!-- Search Pill, Chain Filter & + Add Vault Button -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 sm:flex-initial">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="accountsSearchInput"
+                  oninput="renderVaults()"
+                  placeholder="Search vault ID, asset, address..."
+                  class="w-full sm:w-56 pl-9 pr-3.5 py-1.5 text-[12.5px] bg-[#F4F5F7] rounded-full text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15 transition"
+                />
+              </div>
+
+              <div class="relative">
+                <select id="accountsChainFilter" onchange="renderVaults()" class="appearance-none bg-[#F4F5F7] hover:bg-[#EAECEF] text-[#111827] text-[12.5px] font-medium pl-3.5 pr-8 py-1.5 rounded-full cursor-pointer focus:outline-none transition">
+                  <option value="ALL">All Chains</option>
+                  <option value="Bitcoin">Bitcoin</option>
+                  <option value="Ethereum">Ethereum</option>
+                  <option value="Solana">Solana</option>
+                  <option value="Polygon">Polygon</option>
+                  <option value="Arbitrum">Arbitrum</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#6B7280] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+
+              <button onclick="openVaultModal()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0B132B] hover:bg-[#1E293B] text-white text-[12.5px] font-semibold transition cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Vault</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hairline-Separated Vaults Container -->
+          <div id="vaultsListContainer" class="divide-y divide-[#EFEFEF] border-t border-[#EFEFEF]">
+            <!-- Populated safely via DOM builders -->
+          </div>
+        </section>
+      </main>
+
+      <!-- =================================================================== -->
+      <!-- PAGE 3: TRANSACTIONS VIEW (TRANSFER HISTORY LOG)                    -->
+      <!-- =================================================================== -->
+      <main id="transactionsPageView" class="hidden flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#EFEFEF]">
+          <div>
+            <h2 class="text-[17px] font-bold text-[#111827]">MPC Transfer Ledger</h2>
+            <p class="text-[12.5px] text-[#6B7280] mt-0.5">Audit trail of external settlements and internal vault rebalances</p>
+          </div>
+          <button onclick="openTransferModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B132B] hover:bg-[#1E293B] text-white text-[12.5px] font-semibold transition cursor-pointer self-start sm:self-auto">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>New Transfer</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="border-b border-[#EFEFEF] text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                <th class="py-3.5 pr-4">Transfer Type</th>
+                <th class="py-3.5 px-3">Source Vault</th>
+                <th class="py-3.5 px-3">Destination</th>
+                <th class="py-3.5 px-3 text-right">Amount</th>
+                <th class="py-3.5 px-3 text-right">USD Value</th>
+                <th class="py-3.5 pl-3 text-right">Status &amp; Time</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody" class="divide-y divide-[#EFEFEF] text-[13.5px]">
+              <!-- Populated safely via DOM builders -->
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: ASSET DETAILS                                      -->
+  <!-- ===================================================================== -->
+  <div id="assetDetailBackdrop" onclick="closeAssetDrawer()" class="fixed inset-0 z-40 bg-black/25 backdrop-blur-xs hidden"></div>
+  <aside id="assetDetailDrawer" class="fixed top-0 right-0 z-50 h-screen w-full max-w-[460px] bg-white border-l border-[#EFEFEF] shadow-2xl flex flex-col justify-between translate-x-full transition-transform duration-250 ease-out">
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 border-b border-[#EFEFEF] flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div id="drawerAssetBadge" class="w-10 h-10 rounded-full bg-[#111827] text-white font-bold text-[13px] flex items-center justify-center shrink-0">BTC</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="drawerAssetName" class="text-[17px] font-bold text-[#111827]">Bitcoin</h3>
+            <span id="drawerAssetTicker" class="text-[12px] font-mono font-semibold text-[#6B7280]">BTC</span>
+          </div>
+          <p id="drawerUnitPrice" class="text-[12px] text-[#6B7280] font-mono">$92,000.00 / BTC</p>
+        </div>
+      </div>
+      <button onclick="closeAssetDrawer()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer" aria-label="Close Details">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+      <!-- Total Value & Native Balance -->
+      <div class="pb-5 border-b border-[#EFEFEF]">
+        <div class="text-[11.5px] font-medium text-[#6B7280]">Total Position Value</div>
+        <div id="drawerTotalUsd" class="text-[26px] font-bold font-mono tracking-tight text-[#111827] mt-1">$0.00</div>
+        <div id="drawerNativeBalance" class="text-[13.5px] font-mono font-medium text-[#4B5563] mt-0.5">0.0000 BTC</div>
+      </div>
+
+      <!-- Vault Account, Chain, Address & Quorum Metadata -->
+      <div class="space-y-3.5 pb-5 border-b border-[#EFEFEF] text-[13px]">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[#6B7280]">Vault Account</span>
+          <div class="flex items-center gap-2">
+            <span id="drawerVaultName" class="font-semibold text-[#111827]">Corporate Treasury</span>
+            <button id="drawerCopyVaultIdBtn" class="px-2.5 py-0.5 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] font-mono text-[11px] text-[#374151] inline-flex items-center gap-1 cursor-pointer transition">
+              <span id="drawerVaultId">VLT-8492-AX</span>
+              <i data-lucide="copy" class="w-2.5 h-2.5 text-[#6B7280]"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[#6B7280]">Blockchain Network</span>
+          <span id="drawerChainName" class="px-2.5 py-0.5 rounded-full bg-[#F4F5F7] font-medium text-[#111827] text-[12px]">Bitcoin</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[#6B7280]">Custody Policy</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold text-[11.5px] inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            3-of-5 MPC Hardware Quorum
+          </span>
+        </div>
+
+        <div class="pt-1">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[#6B7280]">Full Wallet Address</span>
+            <button id="drawerCopyAddressBtn" class="text-[11.5px] font-semibold text-[#3B82F6] hover:underline flex items-center gap-1 cursor-pointer">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              <span>Copy Address</span>
+            </button>
+          </div>
+          <div id="drawerFullAddress" class="p-3 rounded-2xl bg-[#F4F5F7] font-mono text-[11.5px] text-[#111827] break-all select-all">
+            bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transfer History for Asset -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF] mb-2.5">Recent Transfer History</div>
+        <div id="drawerTxHistory" class="divide-y divide-[#EFEFEF] border-t border-[#EFEFEF]">
+          <!-- Populated safely via DOM builders -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Footer Action -->
+    <div class="px-6 py-4 border-t border-[#EFEFEF] bg-white flex items-center gap-3">
+      <button id="drawerTransferBtn" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full bg-[#0B132B] hover:bg-[#1E293B] text-white text-[13.5px] font-semibold transition cursor-pointer">
+        <span>Transfer Asset</span>
+        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+      </button>
+      <button onclick="closeAssetDrawer()" class="px-4 py-2.5 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#111827] text-[13px] font-semibold transition cursor-pointer">
+        Close
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: FIREBLOCKS-STYLE RECENT ACTIVITY / LIVE FEED       -->
+  <!-- ===================================================================== -->
+  <div id="activityDrawerBackdrop" onclick="closeActivityDrawer()" class="fixed inset-0 z-40 bg-black/20 backdrop-blur-xs hidden"></div>
+  <aside id="activityFeedDrawer" class="fixed top-0 right-0 z-50 h-screen w-full max-w-[440px] bg-white border-l border-[#EFEFEF] shadow-2xl flex flex-col justify-between translate-x-full transition-transform duration-250 ease-out">
+    <!-- Top Header + Filter Tabs -->
+    <div class="px-6 pt-5 pb-3.5 border-b border-[#EFEFEF]">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-[17px] font-bold text-[#111827]">Recent Activity</h3>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live Feed
+          </span>
+        </div>
+        <button onclick="closeActivityDrawer()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer" aria-label="Close Recent Activity">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Filter Tabs: All / Pending / Completed -->
+      <div class="mt-4 flex items-center gap-1.5">
+        <button onclick="setActivityFilter('ALL')" data-act-filter="ALL" class="act-filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#111827] text-white transition cursor-pointer">All</button>
+        <button onclick="setActivityFilter('PENDING')" data-act-filter="PENDING" class="act-filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Pending</button>
+        <button onclick="setActivityFilter('COMPLETED')" data-act-filter="COMPLETED" class="act-filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer">Completed</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Fireblocks-Style Feed List -->
+    <div id="activityFeedList" class="flex-1 overflow-y-auto divide-y divide-[#EFEFEF] px-6">
+      <!-- Populated safely via DOM builders -->
+    </div>
+
+    <!-- Footer: View all in Transactions -->
+    <div class="px-6 py-4 border-t border-[#EFEFEF] bg-white flex items-center justify-between">
+      <span id="activityFooterCount" class="text-[12px] text-[#6B7280]">Showing recent MPC events</span>
+      <button onclick="openFullTransactionsFromDrawer()" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#111827] hover:text-[#3B82F6] transition cursor-pointer">
+        <span>View all in Transactions</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TRANSFER ASSET MODAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="transferModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-xs" onclick="closeTransferModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#EFEFEF] animate-row" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-4 border-b border-[#EFEFEF]">
+        <div>
+          <h3 class="text-[18px] font-bold text-[#111827]">Transfer Asset</h3>
+          <p class="text-[12.5px] text-[#6B7280] mt-0.5">Submit an outbound or inter-vault transaction for MPC signing</p>
+        </div>
+        <button onclick="closeTransferModal()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="transferForm" onsubmit="handleExecuteTransfer(event)" class="mt-5 space-y-4">
+        <!-- Source Vault & Asset Selector -->
+        <div>
+          <label for="transferSourceSelect" class="block text-[12px] font-semibold text-[#111827] mb-1.5">
+            Source Vault &amp; Asset <span class="text-rose-500">*</span>
+          </label>
+          <select id="transferSourceSelect" onchange="updateTransferSourceInfo()" class="w-full px-4 py-2.5 text-[13px] bg-[#F4F5F7] rounded-2xl text-[#111827] font-medium focus:outline-none focus:ring-2 focus:ring-[#111827]/15">
+            <!-- Populated safely -->
+          </select>
+          <div class="flex items-center justify-between mt-1.5 px-1 text-[11.5px] text-[#6B7280]">
+            <span>Available: <strong id="transferAvailNative" class="font-mono text-[#111827]">0.0000</strong></span>
+            <span>USD Value: <strong id="transferAvailUsd" class="font-mono text-[#111827]">$0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- Destination Type Toggle -->
+        <div>
+          <label class="block text-[12px] font-semibold text-[#111827] mb-1.5">Destination Type</label>
+          <div class="grid grid-cols-2 p-1 rounded-full bg-[#F4F5F7]">
+            <button type="button" id="destTypeExternalBtn" onclick="setTransferDestType('external')" class="py-1.5 rounded-full text-[12.5px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer">
+              External Address
+            </button>
+            <button type="button" id="destTypeInternalBtn" onclick="setTransferDestType('internal')" class="py-1.5 rounded-full text-[12.5px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer">
+              Internal Vault Transfer
+            </button>
+          </div>
+        </div>
+
+        <!-- External Recipient Address Input -->
+        <div id="externalDestWrapper">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="transferDestInput" class="block text-[12px] font-semibold text-[#111827]">
+              Recipient Address <span class="text-rose-500">*</span>
+            </label>
+            <button type="button" onclick="fillWhitelistedAddress()" class="text-[11.5px] font-medium text-[#3B82F6] hover:underline cursor-pointer">
+              Fill Whitelisted Address
+            </button>
+          </div>
+          <input
+            type="text"
+            id="transferDestInput"
+            placeholder="0x... or bc1q... destination wallet address"
+            class="w-full px-4 py-2.5 text-[13px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+          />
+        </div>
+
+        <!-- Internal Vault Selector -->
+        <div id="internalDestWrapper" class="hidden">
+          <label for="transferDestVaultSelect" class="block text-[12px] font-semibold text-[#111827] mb-1.5">
+            Destination Vault Account <span class="text-rose-500">*</span>
+          </label>
+          <select id="transferDestVaultSelect" class="w-full px-4 py-2.5 text-[13px] bg-[#F4F5F7] rounded-2xl text-[#111827] font-medium focus:outline-none focus:ring-2 focus:ring-[#111827]/15">
+            <!-- Populated safely -->
+          </select>
+        </div>
+
+        <!-- Amount Input with Native/USD Toggle + Max Button -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <label for="transferAmountInput" class="block text-[12px] font-semibold text-[#111827]">Amount</label>
+              <button type="button" id="amountUnitToggleBtn" onclick="toggleTransferAmountUnit()" class="px-2 py-0.5 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[11px] font-mono font-semibold text-[#111827] cursor-pointer transition">
+                Unit: <span id="transferUnitBadge">BTC</span>
+              </button>
+            </div>
+            <span id="transferConversionPreview" class="text-[11.5px] font-mono text-[#6B7280]">≈ $0.00 USD</span>
+          </div>
+          <div class="relative flex items-center">
+            <input
+              type="number"
+              id="transferAmountInput"
+              step="any"
+              min="0.000001"
+              required
+              oninput="updateTransferConversion()"
+              placeholder="0.00"
+              class="w-full pl-4 pr-16 py-2.5 text-[14px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+            />
+            <button type="button" onclick="setTransferMaxAmount()" class="absolute right-2.5 px-2.5 py-1 rounded-full bg-white hover:bg-[#0B132B] text-[#111827] hover:text-white text-[11px] font-bold shadow-2xs transition cursor-pointer">
+              Max
+            </button>
+          </div>
+        </div>
+
+        <!-- Estimated Gas Fee & Quorum Info -->
+        <div class="p-3.5 rounded-2xl bg-[#F9FAFB] border border-[#EFEFEF] flex items-center justify-between text-[12px]">
+          <span class="text-[#6B7280]">Est. Network Gas Fee</span>
+          <span id="transferGasFeeLabel" class="font-mono font-semibold text-[#111827]">~$3.80 (0.00004 BTC)</span>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EFEFEF]">
+          <button type="button" onclick="closeTransferModal()" class="px-4 py-2 rounded-full text-[13px] font-medium text-[#6B7280] hover:bg-[#F4F5F7] transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-full text-[13px] font-semibold text-white bg-[#0B132B] hover:bg-[#1E293B] transition cursor-pointer">
+            Submit for MPC Signing
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADD NEW VAULT (Accounts View)                                -->
+  <!-- ===================================================================== -->
+  <div id="addVaultModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-xs" onclick="closeVaultModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EFEFEF] animate-row" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-4 border-b border-[#EFEFEF]">
+        <div>
+          <h3 class="text-[18px] font-bold text-[#111827]">Create New Vault</h3>
+          <p class="text-[12.5px] text-[#6B7280] mt-0.5">Provision a segregated MPC custody account</p>
+        </div>
+        <button onclick="closeVaultModal()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="addVaultForm" onsubmit="handleCreateVault(event)" class="mt-5 space-y-4">
+        <div>
+          <label for="vaultNameInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">
+            Vault Name <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="vaultNameInput"
+            required
+            placeholder="e.g., European Liquidity Reserve"
+            class="w-full px-4 py-2.5 text-[13.5px] bg-[#F4F5F7] rounded-2xl text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="vaultIdInput" class="block text-[12px] font-semibold text-[#111827]">
+              Vault ID <span class="text-rose-500">*</span>
+            </label>
+            <button type="button" onclick="regenerateVaultId()" class="text-[11.5px] font-medium text-[#3B82F6] hover:underline flex items-center gap-1 cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>Regenerate</span>
+            </button>
+          </div>
+          <input
+            type="text"
+            id="vaultIdInput"
+            required
+            class="w-full px-4 py-2.5 text-[13.5px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+          />
+        </div>
+
+        <div>
+          <label for="vaultStatusInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">Governance Policy</label>
+          <select id="vaultStatusInput" class="w-full px-4 py-2.5 text-[13.5px] bg-[#F4F5F7] rounded-2xl text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111827]/15">
+            <option value="Active">Active (3-of-5 MPC Quorum)</option>
+            <option value="Cold Storage">Cold Storage (Air-Gapped 4-of-5)</option>
+          </select>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EFEFEF]">
+          <button type="button" onclick="closeVaultModal()" class="px-4 py-2 rounded-full text-[13px] font-medium text-[#6B7280] hover:bg-[#F4F5F7] transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-full text-[13px] font-semibold text-white bg-[#0B132B] hover:bg-[#1E293B] transition cursor-pointer">
+            Create Vault
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ADD WALLET TO VAULT (Accounts View)                          -->
+  <!-- ===================================================================== -->
+  <div id="addWalletModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-xs" onclick="closeWalletModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EFEFEF] animate-row" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-4 border-b border-[#EFEFEF]">
+        <div>
+          <h3 class="text-[18px] font-bold text-[#111827]">Add Wallet to Vault</h3>
+          <p id="walletModalSubtitle" class="text-[12.5px] text-[#6B7280] mt-0.5">Target Vault: VLT-8492-AX</p>
+        </div>
+        <button onclick="closeWalletModal()" class="w-8 h-8 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] text-[#6B7280] flex items-center justify-center transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="addWalletForm" onsubmit="handleCreateWallet(event)" class="mt-5 space-y-4">
+        <input type="hidden" id="targetVaultIdInput" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="walletAssetInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">Asset <span class="text-rose-500">*</span></label>
+            <select id="walletAssetInput" onchange="autoFillWalletAddress()" class="w-full px-3.5 py-2.5 text-[13px] bg-[#F4F5F7] rounded-2xl text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111827]/15">
+              <option value="BTC">BTC — Bitcoin</option>
+              <option value="ETH">ETH — Ethereum</option>
+              <option value="USDC">USDC — USD Coin</option>
+              <option value="SOL">SOL — Solana</option>
+              <option value="MATIC">MATIC — Polygon</option>
+              <option value="ARB">ARB — Arbitrum</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="walletChainInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">Chain <span class="text-rose-500">*</span></label>
+            <select id="walletChainInput" onchange="autoFillWalletAddress()" class="w-full px-3.5 py-2.5 text-[13px] bg-[#F4F5F7] rounded-2xl text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111827]/15">
+              <option value="Bitcoin">Bitcoin</option>
+              <option value="Ethereum">Ethereum</option>
+              <option value="Solana">Solana</option>
+              <option value="Polygon">Polygon</option>
+              <option value="Arbitrum">Arbitrum</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="walletAddressInput" class="block text-[12px] font-semibold text-[#111827]">Wallet Address <span class="text-rose-500">*</span></label>
+            <button type="button" onclick="autoFillWalletAddress(true)" class="text-[11.5px] font-medium text-[#3B82F6] hover:underline flex items-center gap-1 cursor-pointer">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span>Generate MPC Address</span>
+            </button>
+          </div>
+          <input
+            type="text"
+            id="walletAddressInput"
+            required
+            class="w-full px-4 py-2.5 text-[13px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+          />
+        </div>
+
+        <div>
+          <label for="walletBalanceInput" class="block text-[12px] font-semibold text-[#111827] mb-1.5">Initial Balance (USD) <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#6B7280] font-mono text-[13.5px]">$</span>
+            <input
+              type="number"
+              id="walletBalanceInput"
+              step="0.01"
+              min="0"
+              required
+              placeholder="250000.00"
+              class="w-full pl-8 pr-4 py-2.5 text-[13.5px] font-mono bg-[#F4F5F7] rounded-2xl text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#111827]/15"
+            />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#EFEFEF]">
+          <button type="button" onclick="closeWalletModal()" class="px-4 py-2 rounded-full text-[13px] font-medium text-[#6B7280] hover:bg-[#F4F5F7] transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-full text-[13px] font-semibold text-white bg-[#0B132B] hover:bg-[#1E293B] transition cursor-pointer">
+            Add Wallet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION PILL                                               -->
+  <!-- ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (ZERO UNESCAPED CLOSING HTML TAGS IN STRINGS)       -->
+  <!-- ===================================================================== -->
+  <script>
+    const UNIT_PRICES = {
+      BTC: 92000,
+      ETH: 3250,
+      USDC: 1,
+      SOL: 210,
+      MATIC: 0.65,
+      ARB: 0.95
+    };
+
+    const ASSET_24H_CHANGE = {
+      BTC: '+3.42%',
+      ETH: '+5.18%',
+      USDC: '0.00%',
+      SOL: '+8.74%',
+      MATIC: '+2.35%',
+      ARB: '-1.14%'
+    };
+
+    const ASSET_META = {
+      BTC: { name: 'Bitcoin', badgeClass: 'bg-amber-500 text-white' },
+      ETH: { name: 'Ethereum', badgeClass: 'bg-indigo-600 text-white' },
+      USDC: { name: 'USD Coin', badgeClass: 'bg-sky-600 text-white' },
+      SOL: { name: 'Solana', badgeClass: 'bg-emerald-600 text-white' },
+      MATIC: { name: 'Polygon', badgeClass: 'bg-purple-600 text-white' },
+      ARB: { name: 'Arbitrum', badgeClass: 'bg-blue-600 text-white' }
+    };
+
+    let vaultsData = [
+      {
+        id: 'VLT-8492-AX',
+        name: 'Corporate Treasury',
+        status: 'Active',
+        expanded: true,
+        wallets: [
+          {
+            id: 'w-101',
+            asset: 'BTC',
+            chain: 'Bitcoin',
+            address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+            nativeQty: 42.5,
+            balance: 3910000.00
+          },
+          {
+            id: 'w-102',
+            asset: 'ETH',
+            chain: 'Ethereum',
+            address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+            nativeQty: 640.0,
+            balance: 2080000.00
+          },
+          {
+            id: 'w-103',
+            asset: 'USDC',
+            chain: 'Ethereum',
+            address: '0x94aB8E2c1F349D0192b84aE51092C8193b4F31fC',
+            nativeQty: 1450000.0,
+            balance: 1450000.00
+          }
+        ]
+      },
+      {
+        id: 'VLT-3019-CS',
+        name: 'Cold Reserve Vault',
+        status: 'Cold Storage',
+        expanded: true,
+        wallets: [
+          {
+            id: 'w-201',
+            asset: 'BTC',
+            chain: 'Bitcoin',
+            address: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+            nativeQty: 50.0,
+            balance: 4600000.00
+          },
+          {
+            id: 'w-202',
+            asset: 'ETH',
+            chain: 'Arbitrum',
+            address: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+            nativeQty: 360.0,
+            balance: 1170000.00
+          }
+        ]
+      },
+      {
+        id: 'VLT-5571-DF',
+        name: 'DeFi & Staking Operations',
+        status: 'Active',
+        expanded: true,
+        wallets: [
+          {
+            id: 'w-301',
+            asset: 'SOL',
+            chain: 'Solana',
+            address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+            nativeQty: 4500.0,
+            balance: 945000.00
+          },
+          {
+            id: 'w-302',
+            asset: 'USDC',
+            chain: 'Polygon',
+            address: '0x2546BcD3c84621e976D8185a91A922aE77ECEc30',
+            nativeQty: 470450.0,
+            balance: 470450.00
+          },
+          {
+            id: 'w-303',
+            asset: 'MATIC',
+            chain: 'Polygon',
+            address: '0xbDA5747bFD65F08deb54cb465eB87D40e51B197E',
+            nativeQty: 300000.0,
+            balance: 195000.00
+          }
+        ]
+      }
+    ];
+
+    let transferHistory = [
+      {
+        id: 'tx-1000',
+        walletId: 'w-103',
+        direction: 'outgoing',
+        type: 'External Settlement',
+        vaultLabel: 'Corporate Treasury (VLT-8492-AX)',
+        sourceShort: 'Corporate Treasury',
+        destination: '0x991f...3c02',
+        nativeStr: '-25,000.00 USDC',
+        usdStr: '$25,000.00',
+        status: 'Pending Signature (2/3)',
+        statusCategory: 'PENDING',
+        txHash: '0x9f2c4e81d7a03b5519c284e01b774a9d881a',
+        time: '4 mins ago'
+      },
+      {
+        id: 'tx-1001',
+        walletId: 'w-101',
+        direction: 'outgoing',
+        type: 'External Settlement',
+        vaultLabel: 'Corporate Treasury (VLT-8492-AX)',
+        sourceShort: 'Corporate Treasury',
+        destination: 'bc1q89vza2e...k49p',
+        nativeStr: '-1.5000 BTC',
+        usdStr: '$138,000.00',
+        status: 'Completed',
+        statusCategory: 'COMPLETED',
+        txHash: '0x4b18e90c3f21a6d87e549012c88b3f19d20e',
+        time: '10:15 AM'
+      },
+      {
+        id: 'tx-1002',
+        walletId: 'w-102',
+        direction: 'internal',
+        type: 'Internal Vault Transfer',
+        vaultLabel: 'Corporate Treasury (VLT-8492-AX)',
+        sourceShort: 'Corporate Treasury',
+        destination: 'Cold Reserve Vault',
+        nativeStr: '40.0000 ETH',
+        usdStr: '$130,000.00',
+        status: 'Completed',
+        statusCategory: 'COMPLETED',
+        txHash: '0x7d30a15f98c44e2b10a9673d5e821c04f91b',
+        time: 'Yesterday'
+      },
+      {
+        id: 'tx-1003',
+        walletId: 'w-301',
+        direction: 'incoming',
+        type: 'Custody Deposit',
+        vaultLabel: 'DeFi & Staking Operations (VLT-5571-DF)',
+        sourceShort: '9WzDXwBbmkg...AWWM',
+        destination: 'DeFi & Staking Operations',
+        nativeStr: '+250.0000 SOL',
+        usdStr: '$52,500.00',
+        status: 'Broadcasting',
+        statusCategory: 'PENDING',
+        txHash: '0x2e61c88b04d97f3a11e5029c8a446b71e30c',
+        time: '28 mins ago'
+      }
+    ];
+
+    let activeAssetChainFilter = 'ALL';
+    let activeActivityFilter = 'ALL';
+    let selectedDrawerWalletId = 'w-101';
+    let transferDestType = 'external';
+    let transferAmountUnit = 'NATIVE';
+
+    // --- Helpers ---
+    function formatUSD(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount || 0);
+    }
+
+    function truncateAddress(addr) {
+      if (!addr || addr.length <= 14) return addr || '';
+      return addr.slice(0, 7) + '...' + addr.slice(-5);
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function createLucideIcon(name, className) {
+      const icon = document.createElement('i');
+      icon.setAttribute('data-lucide', name);
+      if (className) icon.className = className;
+      return icon;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = el('div', 'pointer-events-auto flex items-center gap-2.5 bg-[#0B132B] text-white px-4 py-2.5 rounded-full shadow-lg text-[12.5px] font-medium animate-row');
+      toast.appendChild(createLucideIcon('check-circle-2', 'w-4 h-4 text-emerald-400 shrink-0'));
+      toast.appendChild(el('span', '', message));
+      container.appendChild(toast);
+      lucide.createIcons({ root: toast });
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function copyText(text, label) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(label + ': ' + truncateAddress(text));
+      } catch (err) {
+        showToast('Unable to copy');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function getFlattenedAssets() {
+      const list = [];
+      vaultsData.forEach(vault => {
+        vault.wallets.forEach(wallet => {
+          const unitPrice = UNIT_PRICES[wallet.asset] || 1;
+          const nativeQty = typeof wallet.nativeQty === 'number'
+            ? wallet.nativeQty
+            : (wallet.balance / unitPrice);
+          list.push({
+            ...wallet,
+            nativeQty,
+            unitPrice,
+            vaultId: vault.id,
+            vaultName: vault.name,
+            vaultStatus: vault.status
+          });
+        });
+      });
+      return list;
+    }
+
+    // --- Page Switching & Header Controls ---
+    function switchPage(page) {
+      const assetsView = document.getElementById('assetsPageView');
+      const accountsView = document.getElementById('accountsPageView');
+      const txView = document.getElementById('transactionsPageView');
+      const titleEl = document.getElementById('headerPageTitle');
+      const subtitleEl = document.getElementById('headerPageSubtitle');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === page;
+        if (isTarget) {
+          btn.classList.add('font-bold', 'text-[#111827]', 'bg-[#F4F5F7]');
+          btn.classList.remove('font-medium', 'text-[#6B7280]');
+        } else {
+          btn.classList.remove('font-bold', 'text-[#111827]', 'bg-[#F4F5F7]');
+          btn.classList.add('font-medium', 'text-[#6B7280]');
+        }
+      });
+
+      assetsView.classList.add('hidden');
+      accountsView.classList.add('hidden');
+      txView.classList.add('hidden');
+
+      if (page === 'accounts') {
+        accountsView.classList.remove('hidden');
+        titleEl.textContent = 'Accounts';
+        subtitleEl.textContent = 'Segregated MPC vaults, multi-chain wallets & custody valuation';
+        renderVaults();
+      } else if (page === 'transactions') {
+        txView.classList.remove('hidden');
+        titleEl.textContent = 'Transactions';
+        subtitleEl.textContent = 'MPC-signed outbound settlements & internal vault transfers';
+        renderTransactionsTable();
+      } else {
+        assetsView.classList.remove('hidden');
+        titleEl.textContent = 'Assets';
+        subtitleEl.textContent = 'Unified cross-vault custody balances, addresses & MPC transfers';
+        renderAssetsTable();
+      }
+
+      const sidebar = document.getElementById('appSidebar');
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('appSidebar');
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function toggleWorkspaceMenu(e) {
+      e.stopPropagation();
+      document.getElementById('notifPopover').classList.add('hidden');
+      document.getElementById('workspaceDropdown').classList.toggle('hidden');
+    }
+
+    function selectWorkspace(name) {
+      document.getElementById('currentWorkspaceName').textContent = name;
+      document.getElementById('workspaceDropdown').classList.add('hidden');
+      showToast('Switched workspace to ' + name);
+    }
+
+    function toggleNotifications(e) {
+      e.stopPropagation();
+      document.getElementById('workspaceDropdown').classList.add('hidden');
+      document.getElementById('notifPopover').classList.toggle('hidden');
+    }
+
+    function clearNotifBadge() {
+      document.getElementById('notifBadge').classList.add('hidden');
+      document.getElementById('notifPopover').classList.add('hidden');
+      showToast('Notification dismissed');
+    }
+
+    document.addEventListener('click', () => {
+      document.getElementById('workspaceDropdown').classList.add('hidden');
+      document.getElementById('notifPopover').classList.add('hidden');
+    });
+
+    // --- 3. ASSETS PAGE RENDERING (SAFE DOM BUILDERS) ---
+    function setAssetChainFilter(chain) {
+      activeAssetChainFilter = chain;
+      document.querySelectorAll('.asset-chain-pill').forEach(pill => {
+        const isActive = pill.getAttribute('data-chain') === chain;
+        pill.className = isActive
+          ? 'asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-semibold bg-[#111827] text-white transition cursor-pointer'
+          : 'asset-chain-pill px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer';
+      });
+      renderAssetsTable();
+    }
+
+    function populateAssetsVaultDropdown() {
+      const select = document.getElementById('assetsVaultFilter');
+      const current = select.value || 'ALL';
+      select.replaceChildren();
+
+      const allOpt = el('option', '', 'All Vaults');
+      allOpt.value = 'ALL';
+      select.appendChild(allOpt);
+
+      vaultsData.forEach(v => {
+        const opt = el('option', '', v.name + ' (' + v.id + ')');
+        opt.value = v.id;
+        select.appendChild(opt);
+      });
+
+      select.value = vaultsData.some(v => v.id === current) ? current : 'ALL';
+    }
+
+    function renderAssetsTable() {
+      populateAssetsVaultDropdown();
+
+      const tbody = document.getElementById('assetsTableBody');
+      tbody.replaceChildren();
+
+      const allAssets = getFlattenedAssets();
+      const totalUsd = allAssets.reduce((sum, item) => sum + Number(item.balance || 0), 0);
+      const uniqueChains = new Set(allAssets.map(item => item.chain));
+
+      document.getElementById('assetsMetricTotalUsd').textContent = formatUSD(totalUsd);
+      document.getElementById('assetsMetricPositions').textContent = allAssets.length + ' Position' + (allAssets.length === 1 ? '' : 's');
+      document.getElementById('assetsMetricVaultSub').textContent = 'across ' + vaultsData.length + ' vault' + (vaultsData.length === 1 ? '' : 's');
+      document.getElementById('assetsMetricChains').textContent = uniqueChains.size + ' Network' + (uniqueChains.size === 1 ? '' : 's');
+
+      const searchQ = (document.getElementById('assetsSearchInput').value || '').trim().toLowerCase();
+      const vaultFilter = document.getElementById('assetsVaultFilter').value || 'ALL';
+
+      const filtered = allAssets.filter(item => {
+        const meta = ASSET_META[item.asset] || { name: item.asset };
+        const chainMatch = activeAssetChainFilter === 'ALL' || item.chain === activeAssetChainFilter;
+        const vaultMatch = vaultFilter === 'ALL' || item.vaultId === vaultFilter;
+        const searchMatch = !searchQ ||
+          item.asset.toLowerCase().includes(searchQ) ||
+          meta.name.toLowerCase().includes(searchQ) ||
+          item.vaultName.toLowerCase().includes(searchQ) ||
+          item.vaultId.toLowerCase().includes(searchQ) ||
+          item.chain.toLowerCase().includes(searchQ) ||
+          item.address.toLowerCase().includes(searchQ);
+        return chainMatch && vaultMatch && searchMatch;
+      });
+
+      if (filtered.length === 0) {
+        const emptyTr = el('tr');
+        const emptyTd = el('td', 'py-14 text-center');
+        emptyTd.colSpan = 6;
+        emptyTd.appendChild(el('p', 'text-[14px] font-semibold text-[#111827]', 'No matching assets found'));
+        emptyTd.appendChild(el('p', 'text-[12.5px] text-[#6B7280] mt-1', 'Adjust your chain, vault, or search filters to view positions.'));
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const meta = ASSET_META[item.asset] || { name: item.asset, badgeClass: 'bg-[#111827] text-white' };
+        const changeStr = ASSET_24H_CHANGE[item.asset] || '+1.40%';
+        const isNegative = changeStr.startsWith('-');
+
+        const tr = el('tr', 'hover:bg-[#F9FAFB] transition cursor-pointer group animate-row');
+        tr.addEventListener('click', () => openAssetDrawer(item.id));
+
+        // Col 1: Asset
+        const tdAsset = el('td', 'py-4 pr-4');
+        const assetWrap = el('div', 'flex items-center gap-3');
+        assetWrap.appendChild(el('span', 'w-8 h-8 rounded-full ' + meta.badgeClass + ' text-[11px] font-bold flex items-center justify-center shrink-0', item.asset.slice(0, 3)));
+        const assetText = el('div');
+        assetText.appendChild(el('div', 'font-bold text-[#111827] leading-tight', meta.name));
+        assetText.appendChild(el('div', 'text-[11.5px] font-mono text-[#6B7280] mt-0.5', item.asset + ' • ' + formatUSD(item.unitPrice)));
+        assetWrap.appendChild(assetText);
+        tdAsset.appendChild(assetWrap);
+        tr.appendChild(tdAsset);
+
+        // Col 2: Vault Account
+        const tdVault = el('td', 'py-4 px-3');
+        tdVault.appendChild(el('div', 'font-semibold text-[#111827] text-[13px]', item.vaultName));
+        tdVault.appendChild(el('span', 'inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#F4F5F7] font-mono text-[11px] text-[#4B5563]', item.vaultId));
+        tr.appendChild(tdVault);
+
+        // Col 3: Chain
+        const tdChain = el('td', 'py-4 px-3 whitespace-nowrap');
+        const chainBadge = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F5F7] text-[#111827] text-[12px] font-medium');
+        chainBadge.appendChild(el('span', 'w-1.5 h-1.5 rounded-full bg-[#111827]'));
+        chainBadge.appendChild(el('span', '', item.chain));
+        tdChain.appendChild(chainBadge);
+        tr.appendChild(tdChain);
+
+        // Col 4: Address
+        const tdAddr = el('td', 'py-4 px-3 whitespace-nowrap');
+        tdAddr.addEventListener('click', e => e.stopPropagation());
+        const copyBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-[#F4F5F7] font-mono text-[12px] text-[#4B5563] hover:text-[#111827] transition cursor-pointer');
+        copyBtn.title = item.address;
+        copyBtn.appendChild(el('span', '', truncateAddress(item.address)));
+        copyBtn.appendChild(createLucideIcon('copy', 'w-3 h-3 text-[#9CA3AF]'));
+        copyBtn.addEventListener('click', () => copyText(item.address, 'Address copied'));
+        tdAddr.appendChild(copyBtn);
+        tr.appendChild(tdAddr);
+
+        // Col 5: Total Balance (Native + USD + 24h change)
+        const tdBal = el('td', 'py-4 px-3 text-right whitespace-nowrap');
+        const nativeFormatted = item.nativeQty.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ' + item.asset;
+        tdBal.appendChild(el('div', 'font-mono font-bold text-[#111827]', nativeFormatted));
+        const subBal = el('div', 'flex items-center justify-end gap-1.5 mt-0.5 text-[11.5px] font-mono');
+        subBal.appendChild(el('span', 'text-[#6B7280]', formatUSD(item.balance)));
+        subBal.appendChild(el('span', 'font-sans font-semibold ' + (isNegative ? 'text-rose-600' : 'text-emerald-600'), changeStr));
+        tdBal.appendChild(subBal);
+        tr.appendChild(tdBal);
+
+        // Col 6: Action ("Transfer")
+        const tdAction = el('td', 'py-4 pl-3 text-right whitespace-nowrap');
+        tdAction.addEventListener('click', e => e.stopPropagation());
+        const actionWrap = el('div', 'inline-flex items-center gap-1.5');
+        const transferBtn = el('button', 'px-3.5 py-1.5 rounded-full bg-[#F4F5F7] hover:bg-[#0B132B] text-[#111827] hover:text-white text-[12px] font-semibold transition cursor-pointer', 'Transfer');
+        transferBtn.addEventListener('click', () => openTransferModal(item.id));
+        actionWrap.appendChild(transferBtn);
+        actionWrap.appendChild(createLucideIcon('chevron-right', 'w-4 h-4 text-[#9CA3AF] group-hover:text-[#111827] transition'));
+        tdAction.appendChild(actionWrap);
+        tr.appendChild(tdAction);
+
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons({ root: tbody });
+    }
+
+    // --- Asset Details Slide-Over Drawer ---
+    function openAssetDrawer(walletId) {
+      const assets = getFlattenedAssets();
+      const item = assets.find(a => a.id === walletId) || assets[0];
+      if (!item) return;
+
+      selectedDrawerWalletId = item.id;
+      const meta = ASSET_META[item.asset] || { name: item.asset, badgeClass: 'bg-[#111827] text-white' };
+
+      const badge = document.getElementById('drawerAssetBadge');
+      badge.className = 'w-10 h-10 rounded-full ' + meta.badgeClass + ' font-bold text-[13px] flex items-center justify-center shrink-0';
+      badge.textContent = item.asset.slice(0, 3);
+
+      document.getElementById('drawerAssetName').textContent = meta.name;
+      document.getElementById('drawerAssetTicker').textContent = item.asset;
+      document.getElementById('drawerUnitPrice').textContent = formatUSD(item.unitPrice) + ' / ' + item.asset;
+      document.getElementById('drawerTotalUsd').textContent = formatUSD(item.balance);
+      document.getElementById('drawerNativeBalance').textContent =
+        item.nativeQty.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ' + item.asset;
+
+      document.getElementById('drawerVaultName').textContent = item.vaultName;
+      document.getElementById('drawerVaultId').textContent = item.vaultId;
+      document.getElementById('drawerChainName').textContent = item.chain;
+      document.getElementById('drawerFullAddress').textContent = item.address;
+
+      document.getElementById('drawerCopyVaultIdBtn').onclick = () => copyText(item.vaultId, 'Vault ID copied');
+      document.getElementById('drawerCopyAddressBtn').onclick = () => copyText(item.address, 'Address copied');
+      document.getElementById('drawerTransferBtn').onclick = () => {
+        closeAssetDrawer();
+        openTransferModal(item.id);
+      };
+
+      // Render Recent Transfer History for this asset
+      const historyList = document.getElementById('drawerTxHistory');
+      historyList.replaceChildren();
+      const txs = transferHistory.filter(t => t.walletId === item.id);
+
+      if (txs.length === 0) {
+        historyList.appendChild(el('div', 'py-4 text-[12.5px] text-[#9CA3AF]', 'No recent transfers recorded for this asset position.'));
+      } else {
+        txs.forEach(tx => {
+          const row = el('div', 'py-3 flex items-center justify-between gap-3');
+          const left = el('div');
+          left.appendChild(el('div', 'text-[13px] font-semibold text-[#111827]', tx.type));
+          left.appendChild(el('div', 'text-[11px] font-mono text-[#6B7280] mt-0.5', 'To ' + tx.destination + ' • ' + tx.time));
+          const right = el('div', 'text-right');
+          right.appendChild(el('div', 'text-[13px] font-mono font-bold text-[#111827]', tx.nativeStr));
+          right.appendChild(el('div', 'text-[11px] font-mono text-[#6B7280]', tx.usdStr));
+          row.appendChild(left);
+          row.appendChild(right);
+          historyList.appendChild(row);
+        });
+      }
+
+      document.getElementById('assetDetailBackdrop').classList.remove('hidden');
+      document.getElementById('assetDetailDrawer').classList.remove('translate-x-full');
+      lucide.createIcons({ root: document.getElementById('assetDetailDrawer') });
+    }
+
+    function closeAssetDrawer() {
+      document.getElementById('assetDetailBackdrop').classList.add('hidden');
+      document.getElementById('assetDetailDrawer').classList.add('translate-x-full');
+    }
+
+    // --- Fireblocks-Style Recent Activity Drawer ---
+    function setActivityFilter(filter) {
+      activeActivityFilter = filter;
+      document.querySelectorAll('.act-filter-pill').forEach(pill => {
+        const isActive = pill.getAttribute('data-act-filter') === filter;
+        pill.className = isActive
+          ? 'act-filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#111827] text-white transition cursor-pointer'
+          : 'act-filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-[#F4F5F7] text-[#4B5563] hover:text-[#111827] transition cursor-pointer';
+      });
+      renderActivityDrawer();
+    }
+
+    function renderActivityDrawer() {
+      const container = document.getElementById('activityFeedList');
+      if (!container) return;
+      container.replaceChildren();
+
+      const filtered = transferHistory.filter(tx => {
+        if (activeActivityFilter === 'PENDING') {
+          return tx.statusCategory === 'PENDING' || tx.status.includes('Pending') || tx.status === 'Broadcasting';
+        }
+        if (activeActivityFilter === 'COMPLETED') {
+          return tx.statusCategory === 'COMPLETED' || tx.status === 'Completed' || tx.status === 'Confirmed' || tx.status === 'MPC Signed';
+        }
+        return true;
+      });
+
+      document.getElementById('activityFooterCount').textContent =
+        'Showing ' + filtered.length + ' transaction' + (filtered.length === 1 ? '' : 's');
+
+      if (filtered.length === 0) {
+        const empty = el('div', 'py-14 text-center');
+        empty.appendChild(el('p', 'text-[13.5px] font-semibold text-[#111827]', 'No transactions in this filter'));
+        empty.appendChild(el('p', 'text-[12px] text-[#6B7280] mt-1', 'Switch filter tabs or submit a new transfer.'));
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(tx => {
+        const item = el('div', 'py-4 flex items-start gap-3.5 animate-row');
+
+        // Direction Icon Badge
+        let iconName = 'arrow-up-right';
+        let iconWrapClass = 'bg-[#F4F5F7] text-[#111827]';
+        if (tx.direction === 'incoming') {
+          iconName = 'arrow-down-left';
+          iconWrapClass = 'bg-emerald-50 text-emerald-600';
+        } else if (tx.direction === 'internal') {
+          iconName = 'arrow-left-right';
+          iconWrapClass = 'bg-blue-50 text-blue-600';
+        }
+        const iconCircle = el('div', 'w-9 h-9 rounded-full ' + iconWrapClass + ' flex items-center justify-center shrink-0 mt-0.5');
+        iconCircle.appendChild(createLucideIcon(iconName, 'w-4 h-4 stroke-[2]'));
+        item.appendChild(iconCircle);
+
+        // Main Content Column
+        const body = el('div', 'flex-1 min-w-0');
+
+        // Top Line: Amount + USD + Timestamp
+        const topRow = el('div', 'flex items-baseline justify-between gap-2');
+        const amountWrap = el('div', 'truncate');
+        const amtColor = tx.direction === 'incoming' ? 'text-emerald-600' : 'text-[#111827]';
+        amountWrap.appendChild(el('span', 'font-mono font-bold text-[13.5px] ' + amtColor, tx.nativeStr));
+        amountWrap.appendChild(el('span', 'font-mono text-[12px] text-[#6B7280] ml-1.5', '(' + tx.usdStr + ')'));
+        topRow.appendChild(amountWrap);
+        topRow.appendChild(el('span', 'text-[11px] text-[#9CA3AF] shrink-0', tx.time));
+        body.appendChild(topRow);
+
+        // Middle Line: Source -> Destination Route
+        const routeRow = el('div', 'mt-1 flex items-center gap-1.5 text-[12px] text-[#4B5563] truncate');
+        routeRow.appendChild(el('span', 'font-medium text-[#111827] truncate', tx.sourceShort || tx.vaultLabel));
+        routeRow.appendChild(el('span', 'text-[#9CA3AF]', '→'));
+        routeRow.appendChild(el('span', 'font-mono text-[11.5px] text-[#6B7280] truncate', tx.destination));
+        body.appendChild(routeRow);
+
+        // Bottom Line: Fireblocks Status Pill (+ Approve button if Pending) & Copyable Hash
+        const bottomRow = el('div', 'mt-2.5 flex items-center justify-between gap-2 flex-wrap');
+        const statusGroup = el('div', 'flex items-center gap-2');
+
+        if (tx.status.includes('Pending')) {
+          const pill = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold');
+          pill.appendChild(el('span', 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse'));
+          pill.appendChild(el('span', '', tx.status));
+          statusGroup.appendChild(pill);
+
+          const approveBtn = el('button', 'px-2.5 py-0.5 rounded-full bg-[#111827] hover:bg-[#1E293B] text-white text-[11px] font-semibold transition cursor-pointer', 'Approve');
+          approveBtn.addEventListener('click', () => approvePendingTransaction(tx.id));
+          statusGroup.appendChild(approveBtn);
+        } else if (tx.status === 'Broadcasting') {
+          const pill = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold');
+          pill.appendChild(el('span', 'w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse'));
+          pill.appendChild(el('span', '', 'Broadcasting'));
+          statusGroup.appendChild(pill);
+        } else {
+          const pill = el('span', 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold');
+          pill.appendChild(el('span', 'w-1.5 h-1.5 rounded-full bg-emerald-500'));
+          pill.appendChild(el('span', '', tx.status));
+          statusGroup.appendChild(pill);
+        }
+        bottomRow.appendChild(statusGroup);
+
+        // Copyable Transaction Hash
+        const hashVal = tx.txHash || '0x9f2c4e81d7a03b5519c284e01b774a9d881a';
+        const hashBtn = el('button', 'inline-flex items-center gap-1 font-mono text-[11px] text-[#9CA3AF] hover:text-[#111827] transition cursor-pointer');
+        hashBtn.title = hashVal;
+        hashBtn.appendChild(el('span', '', truncateAddress(hashVal)));
+        hashBtn.appendChild(createLucideIcon('copy', 'w-2.5 h-2.5'));
+        hashBtn.addEventListener('click', () => copyText(hashVal, 'Tx hash copied'));
+        bottomRow.appendChild(hashBtn);
+
+        body.appendChild(bottomRow);
+        item.appendChild(body);
+        container.appendChild(item);
+      });
+
+      lucide.createIcons({ root: container });
+    }
+
+    function approvePendingTransaction(txId) {
+      const tx = transferHistory.find(t => t.id === txId);
+      if (!tx) return;
+      tx.status = 'Completed';
+      tx.statusCategory = 'COMPLETED';
+      tx.time = 'Just now';
+
+      const pendingRemaining = transferHistory.filter(t => t.status.includes('Pending')).length;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        if (pendingRemaining > 0) {
+          badge.textContent = String(pendingRemaining);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      renderActivityDrawer();
+      renderTransactionsTable();
+      showToast('MPC Quorum (3/3) signed — Transfer Completed');
+    }
+
+    function openActivityDrawer() {
+      closeAssetDrawer();
+      renderActivityDrawer();
+      document.getElementById('activityDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('activityFeedDrawer').classList.remove('translate-x-full');
+      const btn = document.getElementById('headerActivityToggleBtn');
+      if (btn) {
+        btn.classList.add('bg-[#F4F5F7]', 'text-[#111827]');
+        btn.classList.remove('text-[#6B7280]');
+      }
+      lucide.createIcons({ root: document.getElementById('activityFeedDrawer') });
+    }
+
+    function closeActivityDrawer() {
+      document.getElementById('activityDrawerBackdrop').classList.add('hidden');
+      document.getElementById('activityFeedDrawer').classList.add('translate-x-full');
+      const btn = document.getElementById('headerActivityToggleBtn');
+      if (btn) {
+        btn.classList.remove('bg-[#F4F5F7]', 'text-[#111827]');
+        btn.classList.add('text-[#6B7280]');
+      }
+    }
+
+    function toggleActivityDrawer() {
+      const drawer = document.getElementById('activityFeedDrawer');
+      if (drawer.classList.contains('translate-x-full')) {
+        openActivityDrawer();
+      } else {
+        closeActivityDrawer();
+      }
+    }
+
+    function openFullTransactionsFromDrawer() {
+      closeActivityDrawer();
+      switchPage('transactions');
+    }
+
+    // --- 4. TRANSFER MODAL LOGIC ---
+    function openTransferModal(preselectWalletId) {
+      const assets = getFlattenedAssets();
+      if (assets.length === 0) {
+        showToast('No assets available for transfer');
+        return;
+      }
+
+      const sourceSelect = document.getElementById('transferSourceSelect');
+      sourceSelect.replaceChildren();
+      assets.forEach(a => {
+        const opt = el('option', '', a.asset + ' — ' + a.vaultName + ' (' + a.vaultId + ') • ' + a.chain);
+        opt.value = a.id;
+        sourceSelect.appendChild(opt);
+      });
+
+      if (preselectWalletId && assets.some(a => a.id === preselectWalletId)) {
+        sourceSelect.value = preselectWalletId;
+      }
+
+      const destVaultSelect = document.getElementById('transferDestVaultSelect');
+      destVaultSelect.replaceChildren();
+      vaultsData.forEach(v => {
+        const opt = el('option', '', v.name + ' (' + v.id + ')');
+        opt.value = v.id;
+        destVaultSelect.appendChild(opt);
+      });
+
+      document.getElementById('transferDestInput').value = '';
+      document.getElementById('transferAmountInput').value = '';
+      transferAmountUnit = 'NATIVE';
+      setTransferDestType('external');
+      updateTransferSourceInfo();
+
+      const modal = document.getElementById('transferModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons({ root: modal });
+    }
+
+    function closeTransferModal() {
+      const modal = document.getElementById('transferModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setTransferDestType(type) {
+      transferDestType = type;
+      const extBtn = document.getElementById('destTypeExternalBtn');
+      const intBtn = document.getElementById('destTypeInternalBtn');
+      const extWrap = document.getElementById('externalDestWrapper');
+      const intWrap = document.getElementById('internalDestWrapper');
+
+      if (type === 'external') {
+        extBtn.className = 'py-1.5 rounded-full text-[12.5px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer';
+        intBtn.className = 'py-1.5 rounded-full text-[12.5px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+        extWrap.classList.remove('hidden');
+        intWrap.classList.add('hidden');
+      } else {
+        intBtn.className = 'py-1.5 rounded-full text-[12.5px] font-semibold bg-white text-[#111827] shadow-2xs transition cursor-pointer';
+        extBtn.className = 'py-1.5 rounded-full text-[12.5px] font-medium text-[#6B7280] hover:text-[#111827] transition cursor-pointer';
+        intWrap.classList.remove('hidden');
+        extWrap.classList.add('hidden');
+      }
+    }
+
+    function toggleTransferAmountUnit() {
+      const walletId = document.getElementById('transferSourceSelect').value;
+      const item = getFlattenedAssets().find(a => a.id === walletId);
+      if (!item) return;
+
+      const input = document.getElementById('transferAmountInput');
+      const currentVal = parseFloat(input.value);
+
+      if (transferAmountUnit === 'NATIVE') {
+        transferAmountUnit = 'USD';
+        if (!isNaN(currentVal) && currentVal > 0) {
+          input.value = (currentVal * item.unitPrice).toFixed(2);
+        }
+      } else {
+        transferAmountUnit = 'NATIVE';
+        if (!isNaN(currentVal) && currentVal > 0) {
+          input.value = Number((currentVal / item.unitPrice).toFixed(6));
+        }
+      }
+      updateTransferSourceInfo();
+    }
+
+    function updateTransferSourceInfo() {
+      const walletId = document.getElementById('transferSourceSelect').value;
+      const item = getFlattenedAssets().find(a => a.id === walletId);
+      if (!item) return;
+
+      document.getElementById('transferAvailNative').textContent =
+        item.nativeQty.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ' + item.asset;
+      document.getElementById('transferAvailUsd').textContent = formatUSD(item.balance);
+      document.getElementById('transferUnitBadge').textContent = transferAmountUnit === 'NATIVE' ? item.asset : 'USD';
+
+      const feeNative = (3.8 / item.unitPrice).toFixed(5);
+      document.getElementById('transferGasFeeLabel').textContent = '~$3.80 (' + feeNative + ' ' + item.asset + ')';
+
+      updateTransferConversion();
+    }
+
+    function updateTransferConversion() {
+      const walletId = document.getElementById('transferSourceSelect').value;
+      const item = getFlattenedAssets().find(a => a.id === walletId);
+      const raw = parseFloat(document.getElementById('transferAmountInput').value) || 0;
+      if (!item) return;
+
+      if (transferAmountUnit === 'NATIVE') {
+        const usdVal = raw * item.unitPrice;
+        document.getElementById('transferConversionPreview').textContent = '≈ ' + formatUSD(usdVal) + ' USD';
+      } else {
+        const nativeVal = raw / item.unitPrice;
+        document.getElementById('transferConversionPreview').textContent =
+          '≈ ' + nativeVal.toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' ' + item.asset;
+      }
+    }
+
+    function setTransferMaxAmount() {
+      const walletId = document.getElementById('transferSourceSelect').value;
+      const item = getFlattenedAssets().find(a => a.id === walletId);
+      if (!item) return;
+
+      const input = document.getElementById('transferAmountInput');
+      input.value = transferAmountUnit === 'NATIVE'
+        ? Number(item.nativeQty.toFixed(6))
+        : Number(item.balance.toFixed(2));
+      updateTransferConversion();
+    }
+
+    function fillWhitelistedAddress() {
+      const walletId = document.getElementById('transferSourceSelect').value;
+      const item = getFlattenedAssets().find(a => a.id === walletId);
+      if (!item) return;
+
+      const destInput = document.getElementById('transferDestInput');
+      if (item.chain === 'Bitcoin') {
+        destInput.value = 'bc1q9vza2e8x573nczrlzms0wvx3gsqjx7vavgkx0l';
+      } else if (item.chain === 'Solana') {
+        destInput.value = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';
+      } else {
+        destInput.value = '0x8894E0a0c962CB723c1976a4421c95949bE2D4E3';
+      }
+    }
+
+    function handleExecuteTransfer(e) {
+      e.preventDefault();
+      const walletId = document.getElementById('transferSourceSelect').value;
+      const item = getFlattenedAssets().find(a => a.id === walletId);
+      if (!item) return;
+
+      let destinationLabel = '';
+      let destVaultId = null;
+
+      if (transferDestType === 'external') {
+        const addr = document.getElementById('transferDestInput').value.trim();
+        if (!addr) {
+          showToast('Please enter a valid recipient address');
+          return;
+        }
+        destinationLabel = truncateAddress(addr);
+      } else {
+        destVaultId = document.getElementById('transferDestVaultSelect').value;
+        if (destVaultId === item.vaultId) {
+          showToast('Select a different destination vault');
+          return;
+        }
+        const targetVault = vaultsData.find(v => v.id === destVaultId);
+        destinationLabel = targetVault ? targetVault.name + ' (' + targetVault.id + ')' : destVaultId;
+      }
+
+      const entered = parseFloat(document.getElementById('transferAmountInput').value);
+      if (isNaN(entered) || entered <= 0) {
+        showToast('Enter a valid transfer amount');
+        return;
+      }
+
+      const nativeToSend = transferAmountUnit === 'NATIVE' ? entered : (entered / item.unitPrice);
+      const usdToSend = nativeToSend * item.unitPrice;
+
+      if (nativeToSend > item.nativeQty + 1e-7) {
+        showToast('Insufficient ' + item.asset + ' balance in ' + item.vaultName);
+        return;
+      }
+
+      // Deduct from source wallet
+      for (const v of vaultsData) {
+        const w = v.wallets.find(x => x.id === walletId);
+        if (w) {
+          w.nativeQty = Math.max(0, w.nativeQty - nativeToSend);
+          w.balance = Math.max(0, w.balance - usdToSend);
+          break;
+        }
+      }
+
+      // Credit destination vault if internal transfer
+      if (transferDestType === 'internal' && destVaultId) {
+        const destVault = vaultsData.find(v => v.id === destVaultId);
+        if (destVault) {
+          const existingWallet = destVault.wallets.find(w => w.asset === item.asset && w.chain === item.chain);
+          if (existingWallet) {
+            existingWallet.nativeQty += nativeToSend;
+            existingWallet.balance += usdToSend;
+          } else {
+            destVault.wallets.push({
+              id: 'w-' + Date.now(),
+              asset: item.asset,
+              chain: item.chain,
+              address: generateMockAddress(item.chain),
+              nativeQty: nativeToSend,
+              balance: usdToSend
+            });
+          }
+        }
+      }
+
+      const nativeFormatted = nativeToSend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' ' + item.asset;
+      const randomHex = '0x' + Array.from({ length: 36 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+
+      transferHistory.unshift({
+        id: 'tx-' + Date.now(),
+        walletId: item.id,
+        direction: transferDestType === 'internal' ? 'internal' : 'outgoing',
+        type: transferDestType === 'internal' ? 'Internal Vault Transfer' : 'External Settlement',
+        vaultLabel: item.vaultName + ' (' + item.vaultId + ')',
+        sourceShort: item.vaultName,
+        destination: destinationLabel,
+        nativeStr: (transferDestType === 'internal' ? '' : '-') + nativeFormatted,
+        usdStr: formatUSD(usdToSend),
+        status: 'Pending Signature (2/3)',
+        statusCategory: 'PENDING',
+        txHash: randomHex,
+        time: 'Just now'
+      });
+
+      const pendingCount = transferHistory.filter(t => t.status.includes('Pending')).length;
+      const notifBadge = document.getElementById('notifBadge');
+      if (notifBadge && pendingCount > 0) {
+        notifBadge.textContent = String(pendingCount);
+        notifBadge.classList.remove('hidden');
+      }
+
+      closeTransferModal();
+      renderAssetsTable();
+      renderVaults();
+      renderTransactionsTable();
+      renderActivityDrawer();
+      showToast('Submitted ' + nativeFormatted + ' (' + formatUSD(usdToSend) + ') for MPC signing');
+    }
+
+    // --- 5. ACCOUNTS PAGE (VAULTS, 3D SVG ICON, CHART & MODALS) ---
+    function createVault3DSvg() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const wrap = el('div', 'vault-3d-wrapper w-11 h-11 shrink-0');
+      const box = el('div', 'vault-3d-box w-10 h-10');
+
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 48 48');
+      svg.setAttribute('class', 'w-10 h-10 overflow-visible');
+
+      const defs = document.createElementNS(svgNS, 'defs');
+      const gradBody = document.createElementNS(svgNS, 'linearGradient');
+      gradBody.setAttribute('id', 'vBodyGrad');
+      gradBody.setAttribute('x1', '0%');
+      gradBody.setAttribute('y1', '0%');
+      gradBody.setAttribute('x2', '100%');
+      gradBody.setAttribute('y2', '100%');
+      const s1 = document.createElementNS(svgNS, 'stop');
+      s1.setAttribute('offset', '0%');
+      s1.setAttribute('stop-color', '#334155');
+      const s2 = document.createElementNS(svgNS, 'stop');
+      s2.setAttribute('offset', '100%');
+      s2.setAttribute('stop-color', '#0B132B');
+      gradBody.appendChild(s1);
+      gradBody.appendChild(s2);
+      defs.appendChild(gradBody);
+      svg.appendChild(defs);
+
+      // Isometric Vault Side & Top Extrusion
+      const side = document.createElementNS(svgNS, 'path');
+      side.setAttribute('d', 'M10 11 L15 7 L39 7 L39 36 L34 41 Z');
+      side.setAttribute('fill', '#94A3B8');
+      svg.appendChild(side);
+
+      // Front Door
+      const door = document.createElementNS(svgNS, 'rect');
+      door.setAttribute('x', '8');
+      door.setAttribute('y', '11');
+      door.setAttribute('width', '27');
+      door.setAttribute('height', '29');
+      door.setAttribute('rx', '6');
+      door.setAttribute('fill', 'url(#vBodyGrad)');
+      svg.appendChild(door);
+
+      // Inner Rim
+      const rim = document.createElementNS(svgNS, 'rect');
+      rim.setAttribute('x', '11.5');
+      rim.setAttribute('y', '14.5');
+      rim.setAttribute('width', '20');
+      rim.setAttribute('height', '22');
+      rim.setAttribute('rx', '3.5');
+      rim.setAttribute('fill', 'none');
+      rim.setAttribute('stroke', '#64748B');
+      rim.setAttribute('stroke-width', '1.2');
+      svg.appendChild(rim);
+
+      // Rotating Vault Wheel
+      const wheelGroup = document.createElementNS(svgNS, 'g');
+      wheelGroup.setAttribute('class', 'vault-wheel-spin');
+      const ring = document.createElementNS(svgNS, 'circle');
+      ring.setAttribute('cx', '24');
+      ring.setAttribute('cy', '25');
+      ring.setAttribute('r', '5.5');
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', '#F8FAFC');
+      ring.setAttribute('stroke-width', '1.8');
+      wheelGroup.appendChild(ring);
+
+      const spokes = document.createElementNS(svgNS, 'path');
+      spokes.setAttribute('d', 'M24 18 V32 M17 25 H31 M19.5 20.5 L28.5 29.5 M28.5 20.5 L19.5 29.5');
+      spokes.setAttribute('stroke', '#CBD5E1');
+      spokes.setAttribute('stroke-width', '1.3');
+      spokes.setAttribute('stroke-linecap', 'round');
+      wheelGroup.appendChild(spokes);
+
+      const hub = document.createElementNS(svgNS, 'circle');
+      hub.setAttribute('cx', '24');
+      hub.setAttribute('cy', '25');
+      hub.setAttribute('r', '2');
+      hub.setAttribute('fill', '#38BDF8');
+      wheelGroup.appendChild(hub);
+
+      svg.appendChild(wheelGroup);
+      box.appendChild(svg);
+      wrap.appendChild(box);
+      return wrap;
+    }
+
+    function renderVaults() {
+      const container = document.getElementById('vaultsListContainer');
+      container.replaceChildren();
+
+      const allAssets = getFlattenedAssets();
+      const totalCustody = allAssets.reduce((sum, w) => sum + Number(w.balance || 0), 0);
+
+      document.getElementById('metricTotalBalance').textContent = formatUSD(totalCustody);
+      document.getElementById('metricTotalVaults').textContent = String(vaultsData.length);
+      document.getElementById('metricTotalWallets').textContent = String(allAssets.length);
+      document.getElementById('directorySummaryText').textContent =
+        vaultsData.length + ' Vault' + (vaultsData.length === 1 ? '' : 's') + ' • ' + allAssets.length + ' Wallet' + (allAssets.length === 1 ? '' : 's');
+
+      const searchQ = (document.getElementById('accountsSearchInput').value || '').trim().toLowerCase();
+      const chainFilter = document.getElementById('accountsChainFilter').value || 'ALL';
+
+      const filteredVaults = vaultsData
+        .map(v => {
+          const vaultMatches = v.name.toLowerCase().includes(searchQ) || v.id.toLowerCase().includes(searchQ);
+          const matchingWallets = v.wallets.filter(w => {
+            const chainOk = chainFilter === 'ALL' || w.chain === chainFilter;
+            const textOk = !searchQ || vaultMatches ||
+              w.asset.toLowerCase().includes(searchQ) ||
+              w.chain.toLowerCase().includes(searchQ) ||
+              w.address.toLowerCase().includes(searchQ);
+            return chainOk && textOk;
+          });
+          return { ...v, matchingWallets };
+        })
+        .filter(v => {
+          if (chainFilter !== 'ALL') return v.matchingWallets.length > 0;
+          if (searchQ) return v.matchingWallets.length > 0 || v.name.toLowerCase().includes(searchQ) || v.id.toLowerCase().includes(searchQ);
+          return true;
+        });
+
+      if (filteredVaults.length === 0) {
+        const empty = el('div', 'py-12 text-center');
+        empty.appendChild(el('p', 'text-[14px] font-semibold text-[#111827]', 'No matching vaults or wallets'));
+        empty.appendChild(el('p', 'text-[12.5px] text-[#6B7280] mt-1', 'Adjust your filters or add a new vault account.'));
+        container.appendChild(empty);
+        return;
+      }
+
+      filteredVaults.forEach(vault => {
+        const vaultBalance = vault.wallets.reduce((sum, w) => sum + Number(w.balance || 0), 0);
+        const rowWrap = el('div', 'py-5 animate-row');
+
+        // Vault Summary Row
+        const headerRow = el('div', 'vault-row-group flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer');
+        headerRow.addEventListener('click', () => toggleVaultExpand(vault.id));
+
+        // Left: 3D Vault SVG + Name + Vault ID Pill + Status Dot
+        const leftSide = el('div', 'flex items-center gap-3.5');
+        leftSide.appendChild(createVault3DSvg());
+
+        const titleBlock = el('div');
+        const nameLine = el('div', 'flex flex-wrap items-center gap-2');
+        nameLine.appendChild(el('span', 'text-[15.5px] font-bold text-[#111827]', vault.name));
+
+        const idBtn = el('button', 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F4F5F7] hover:bg-[#E5E7EB] font-mono text-[11.5px] text-[#374151] transition cursor-pointer');
+        idBtn.appendChild(el('span', '', vault.id));
+        idBtn.appendChild(createLucideIcon('copy', 'w-3 h-3 text-[#6B7280]'));
+        idBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          copyText(vault.id, 'Vault ID copied');
+        });
+        nameLine.appendChild(idBtn);
+
+        const statusBadge = el('span', 'inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#6B7280]');
+        statusBadge.appendChild(el('span', 'w-2 h-2 rounded-full ' + (vault.status === 'Active' ? 'bg-emerald-500' : 'bg-amber-500')));
+        statusBadge.appendChild(el('span', '', vault.status));
+        nameLine.appendChild(statusBadge);
+
+        titleBlock.appendChild(nameLine);
+        titleBlock.appendChild(el('div', 'text-[12px] text-[#6B7280] mt-0.5', vault.wallets.length + ' connected wallet' + (vault.wallets.length === 1 ? '' : 's')));
+        leftSide.appendChild(titleBlock);
+        headerRow.appendChild(leftSide);
+
+        // Right: Aggregated Vault Balance + "+ Add Wallet" + Expand Chevron
+        const rightSide = el('div', 'flex items-center justify-between sm:justify-end gap-4 pl-14 sm:pl-0');
+        const balBlock = el('div', 'text-left sm:text-right');
+        balBlock.appendChild(el('div', 'text-[11px] font-medium text-[#9CA3AF]', 'Vault Balance'));
+        balBlock.appendChild(el('div', 'text-[16px] font-bold font-mono text-[#111827]', formatUSD(vaultBalance)));
+        rightSide.appendChild(balBlock);
+
+        const addWalletBtn = el('button', 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F5F7] hover:bg-[#0B132B] text-[#111827] hover:text-white text-[12px] font-semibold transition cursor-pointer');
+        addWalletBtn.appendChild(createLucideIcon('plus', 'w-3.5 h-3.5'));
+        addWalletBtn.appendChild(el('span', '', 'Add Wallet'));
+        addWalletBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          openWalletModal(vault.id);
+        });
+        rightSide.appendChild(addWalletBtn);
+
+        const chevronBtn = el('button', 'p-1.5 rounded-full text-[#6B7280] hover:bg-[#F4F5F7] transition cursor-pointer');
+        chevronBtn.appendChild(createLucideIcon(vault.expanded ? 'chevron-up' : 'chevron-down', 'w-4 h-4'));
+        rightSide.appendChild(chevronBtn);
+
+        headerRow.appendChild(rightSide);
+        rowWrap.appendChild(headerRow);
+
+        // Indented Card-Free Wallets Table
+        if (vault.expanded) {
+          const indented = el('div', 'mt-4 pl-4 sm:pl-14 overflow-x-auto');
+          if (vault.matchingWallets.length === 0) {
+            indented.appendChild(el('div', 'py-3 text-[12.5px] text-[#9CA3AF] border-t border-[#F3F4F6]', 'No wallets in this vault yet. Click "+ Add Wallet" to provision an address.'));
+          } else {
+            const table = el('table', 'w-full text-left border-collapse min-w-[540px]');
+            const thead = el('thead');
+            const headRow = el('tr', 'border-b border-[#F3F4F6] text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]');
+            headRow.appendChild(el('th', 'py-2 pr-3', 'Asset'));
+            headRow.appendChild(el('th', 'py-2 px-3', 'Chain'));
+            headRow.appendChild(el('th', 'py-2 px-3', 'Address'));
+            headRow.appendChild(el('th', 'py-2 pl-3 text-right', 'Total Balance'));
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+
+            const tbody = el('tbody', 'divide-y divide-[#F3F4F6] text-[13px]');
+            vault.matchingWallets.forEach(w => {
+              const meta = ASSET_META[w.asset] || { name: w.asset, badgeClass: 'bg-[#111827] text-white' };
+              const wRow = el('tr', 'hover:bg-[#F9FAFB] transition');
+
+              // Asset
+              const c1 = el('td', 'py-2.5 pr-3');
+              const aWrap = el('div', 'flex items-center gap-2.5');
+              aWrap.appendChild(el('span', 'w-6 h-6 rounded-full ' + meta.badgeClass + ' text-[10px] font-bold flex items-center justify-center', w.asset.slice(0, 3)));
+              aWrap.appendChild(el('span', 'font-bold text-[#111827]', w.asset));
+              aWrap.appendChild(el('span', 'text-[12px] text-[#6B7280]', meta.name));
+              c1.appendChild(aWrap);
+              wRow.appendChild(c1);
+
+              // Chain
+              const c2 = el('td', 'py-2.5 px-3');
+              c2.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-[#F4F5F7] text-[11.5px] font-medium text-[#111827]', w.chain));
+              wRow.appendChild(c2);
+
+              // Address
+              const c3 = el('td', 'py-2.5 px-3');
+              const cBtn = el('button', 'inline-flex items-center gap-1.5 font-mono text-[12px] text-[#4B5563] hover:text-[#111827] cursor-pointer');
+              cBtn.appendChild(el('span', '', truncateAddress(w.address)));
+              cBtn.appendChild(createLucideIcon('copy', 'w-3 h-3 text-[#9CA3AF]'));
+              cBtn.addEventListener('click', () => copyText(w.address, 'Wallet address copied'));
+              c3.appendChild(cBtn);
+              wRow.appendChild(c3);
+
+              // Total Balance
+              const c4 = el('td', 'py-2.5 pl-3 text-right font-mono');
+              const nativeQty = typeof w.nativeQty === 'number' ? w.nativeQty : (w.balance / (UNIT_PRICES[w.asset] || 1));
+              c4.appendChild(el('span', 'font-bold text-[#111827]', formatUSD(w.balance)));
+              c4.appendChild(el('span', 'text-[11.5px] text-[#6B7280] ml-2', '(' + nativeQty.toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' ' + w.asset + ')'));
+              wRow.appendChild(c4);
+
+              tbody.appendChild(wRow);
+            });
+
+            table.appendChild(tbody);
+            indented.appendChild(table);
+          }
+          rowWrap.appendChild(indented);
+        }
+
+        container.appendChild(rowWrap);
+      });
+
+      lucide.createIcons({ root: container });
+    }
+
+    function toggleVaultExpand(vaultId) {
+      const vault = vaultsData.find(v => v.id === vaultId);
+      if (!vault) return;
+      vault.expanded = !vault.expanded;
+      renderVaults();
+    }
+
+    // --- Interactive Custody Valuation Spline Chart ---
+    function initInteractiveChart() {
+      const points = [
+        { day: '01', date: '01 Nov 2026', x: 65, y: 110, curr: '$13.10M', prev: '$12.40M', leftPct: '6%' },
+        { day: '02', date: '02 Nov 2026', x: 190, y: 102, curr: '$13.38M', prev: '$12.55M', leftPct: '21%' },
+        { day: '03', date: '03 Nov 2026', x: 305, y: 82, curr: '$13.94M', prev: '$12.60M', leftPct: '39%' },
+        { day: '04', date: '04 Nov 2026', x: 430, y: 78, curr: '$14.08M', prev: '$12.48M', leftPct: '53%' },
+        { day: '05', date: '05 Nov 2026', x: 555, y: 68, curr: '$14.32M', prev: '$12.92M', leftPct: '66%' },
+        { day: '06', date: '06 Nov 2026', x: 680, y: 96, curr: '$13.76M', prev: '$12.22M', leftPct: '74%' },
+        { day: '07', date: '07 Nov 2026', x: 790, y: 66, curr: '$14.82M', prev: '$12.85M', leftPct: '78%' }
+      ];
+
+      const xLabelsGroup = document.getElementById('chartXLabels');
+      const hitZonesGroup = document.getElementById('chartHitZones');
+      const guideLine = document.getElementById('chartGuideLine');
+      const activeDot = document.getElementById('chartActiveDot');
+      const tooltip = document.getElementById('chartTooltip');
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      points.forEach((pt, idx) => {
+        const label = document.createElementNS(svgNS, 'text');
+        label.setAttribute('x', String(pt.x));
+        label.setAttribute('y', '190');
+        label.setAttribute('fill', idx === 2 ? '#111827' : '#9CA3AF');
+        label.setAttribute('font-weight', idx === 2 ? '700' : '500');
+        label.textContent = pt.day;
+        xLabelsGroup.appendChild(label);
+
+        const hit = document.createElementNS(svgNS, 'rect');
+        hit.setAttribute('x', String(pt.x - 45));
+        hit.setAttribute('y', '15');
+        hit.setAttribute('width', '90');
+        hit.setAttribute('height', '175');
+        hit.setAttribute('fill', 'transparent');
+        hit.style.cursor = 'pointer';
+
+        const activatePoint = () => {
+          guideLine.setAttribute('x1', String(pt.x));
+          guideLine.setAttribute('x2', String(pt.x));
+          activeDot.setAttribute('cx', String(pt.x));
+          activeDot.setAttribute('cy', String(pt.y));
+          tooltip.style.left = pt.leftPct;
+          document.getElementById('tooltipDate').textContent = pt.date;
+          document.getElementById('tooltipCurr').textContent = pt.curr;
+          document.getElementById('tooltipPrev').textContent = pt.prev;
+
+          Array.from(xLabelsGroup.children).forEach((child, cIdx) => {
+            child.setAttribute('fill', cIdx === idx ? '#111827' : '#9CA3AF');
+            child.setAttribute('font-weight', cIdx === idx ? '700' : '500');
+          });
+        };
+
+        hit.addEventListener('mouseenter', activatePoint);
+        hit.addEventListener('click', activatePoint);
+        hitZonesGroup.appendChild(hit);
+      });
+    }
+
+    // --- Add Vault & Add Wallet Modals ---
+    function generateVaultId() {
+      const digits = Math.floor(1000 + Math.random() * 9000);
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const suffix = letters[Math.floor(Math.random() * letters.length)] + letters[Math.floor(Math.random() * letters.length)];
+      return 'VLT-' + digits + '-' + suffix;
+    }
+
+    function regenerateVaultId() {
+      document.getElementById('vaultIdInput').value = generateVaultId();
+    }
+
+    function openVaultModal() {
+      document.getElementById('vaultNameInput').value = '';
+      regenerateVaultId();
+      const modal = document.getElementById('addVaultModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons({ root: modal });
+    }
+
+    function closeVaultModal() {
+      const modal = document.getElementById('addVaultModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleCreateVault(e) {
+      e.preventDefault();
+      const name = document.getElementById('vaultNameInput').value.trim();
+      const id = document.getElementById('vaultIdInput').value.trim().toUpperCase();
+      const status = document.getElementById('vaultStatusInput').value;
+      if (!name || !id) return;
+
+      vaultsData.unshift({
+        id,
+        name,
+        status,
+        expanded: true,
+        wallets: []
+      });
+
+      closeVaultModal();
+      renderVaults();
+      renderAssetsTable();
+      showToast('Created vault ' + name + ' (' + id + ')');
+    }
+
+    function generateMockAddress(chain) {
+      const hex = '0123456789abcdefABCDEF';
+      const b58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+      const randStr = (charset, len) => {
+        let out = '';
+        for (let i = 0; i < len; i++) out += charset[Math.floor(Math.random() * charset.length)];
+        return out;
+      };
+      if (chain === 'Bitcoin') return 'bc1q' + randStr(hex.toLowerCase(), 38);
+      if (chain === 'Solana') return randStr(b58, 44);
+      return '0x' + randStr(hex, 40);
+    }
+
+    function autoFillWalletAddress(force) {
+      const asset = document.getElementById('walletAssetInput').value;
+      const chainSelect = document.getElementById('walletChainInput');
+      if (!force) {
+        if (asset === 'BTC') chainSelect.value = 'Bitcoin';
+        else if (asset === 'SOL') chainSelect.value = 'Solana';
+        else if (asset === 'MATIC') chainSelect.value = 'Polygon';
+        else if (asset === 'ARB') chainSelect.value = 'Arbitrum';
+        else chainSelect.value = 'Ethereum';
+      }
+      document.getElementById('walletAddressInput').value = generateMockAddress(chainSelect.value);
+    }
+
+    function openWalletModal(vaultId) {
+      const vault = vaultsData.find(v => v.id === vaultId);
+      if (!vault) return;
+      document.getElementById('targetVaultIdInput').value = vault.id;
+      document.getElementById('walletModalSubtitle').textContent = 'Target Vault: ' + vault.name + ' (' + vault.id + ')';
+      document.getElementById('walletBalanceInput').value = '';
+      autoFillWalletAddress();
+
+      const modal = document.getElementById('addWalletModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons({ root: modal });
+    }
+
+    function closeWalletModal() {
+      const modal = document.getElementById('addWalletModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleCreateWallet(e) {
+      e.preventDefault();
+      const vaultId = document.getElementById('targetVaultIdInput').value;
+      const asset = document.getElementById('walletAssetInput').value;
+      const chain = document.getElementById('walletChainInput').value;
+      const address = document.getElementById('walletAddressInput').value.trim();
+      const balance = parseFloat(document.getElementById('walletBalanceInput').value) || 0;
+
+      const vault = vaultsData.find(v => v.id === vaultId);
+      if (!vault || !address) return;
+
+      const unitPrice = UNIT_PRICES[asset] || 1;
+      vault.expanded = true;
+      vault.wallets.push({
+        id: 'w-' + Date.now(),
+        asset,
+        chain,
+        address,
+        nativeQty: balance / unitPrice,
+        balance
+      });
+
+      closeWalletModal();
+      renderVaults();
+      renderAssetsTable();
+      showToast('Added ' + asset + ' wallet to ' + vault.name);
+    }
+
+    // --- Transactions Ledger Table ---
+    function renderTransactionsTable() {
+      const tbody = document.getElementById('transactionsTableBody');
+      tbody.replaceChildren();
+
+      transferHistory.forEach(tx => {
+        const tr = el('tr', 'hover:bg-[#F9FAFB] transition animate-row');
+        tr.appendChild(el('td', 'py-3.5 pr-4 font-semibold text-[#111827]', tx.type));
+        tr.appendChild(el('td', 'py-3.5 px-3 text-[#4B5563]', tx.vaultLabel));
+        tr.appendChild(el('td', 'py-3.5 px-3 font-mono text-[12.5px] text-[#4B5563]', tx.destination));
+        tr.appendChild(el('td', 'py-3.5 px-3 text-right font-mono font-bold text-[#111827]', tx.nativeStr));
+        tr.appendChild(el('td', 'py-3.5 px-3 text-right font-mono text-[#6B7280]', tx.usdStr));
+
+        const statusTd = el('td', 'py-3.5 pl-3 text-right');
+        statusTd.appendChild(el('span', 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold', tx.status));
+        statusTd.appendChild(el('div', 'text-[11px] text-[#9CA3AF] mt-0.5', tx.time));
+        tr.appendChild(statusTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Escape key closes open overlays
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeTransferModal();
+        closeVaultModal();
+        closeWalletModal();
+        closeAssetDrawer();
+        closeActivityDrawer();
+      }
+    });
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initInteractiveChart();
+      renderAssetsTable();
+      renderVaults();
+      renderTransactionsTable();
+      renderActivityDrawer();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
