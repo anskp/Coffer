@@ -356,7 +356,7 @@ export class EvmAdapter {
       to: validContract,
       value: 0n,
       nonce: Number(nonce),
-      gas: 65000n, // Standard ERC-20 transfer gas limit
+      gas: 180000n, // ERC-20 transfer gas limit safe for Sepolia tokens
       maxFeePerGas: maxFee,
       maxPriorityFeePerGas: priorityFee,
       chainId,
@@ -372,7 +372,7 @@ export class EvmAdapter {
       signingDigest,
       chainId,
       serializedUnsigned,
-      gasLimit: 65000n,
+      gasLimit: 180000n,
     };
   }
 
@@ -546,7 +546,7 @@ export class EvmAdapter {
       to: this.validateAddress(txObject.to),
       value: toWeiSafe(txObject.value || 0),
       nonce: Number(txObject.nonce || 0),
-      gas: BigInt(txObject.gas || (hasCalldata ? 65000n : 21000n)),
+      gas: BigInt(txObject.gas || (hasCalldata ? 180000n : 21000n)),
       maxFeePerGas: BigInt(txObject.maxFeePerGas || 30000000000n),
       maxPriorityFeePerGas: BigInt(txObject.maxPriorityFeePerGas || 2000000000n),
       chainId: Number(txObject.chainId || 11155111),

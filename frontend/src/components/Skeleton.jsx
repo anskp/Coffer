@@ -17,39 +17,39 @@ export function Skeleton({ className = '' }) {
 
 export function MetricStripSkeleton() {
   return (
-    <div className="pb-6 border-b border-[#EFEFEF] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#EFEFEF]">
+    <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 pb-10 border-b border-slate-200/80">
       {/* Metric 1 */}
-      <div className="flex items-center gap-4 md:pr-8">
-        <Skeleton className="w-11 h-11 rounded-full shrink-0" />
-        <div className="space-y-1.5 flex-1">
-          <Skeleton className="h-3.5 w-28" />
-          <div className="flex items-baseline gap-2 pt-0.5">
-            <Skeleton className="h-6 w-36" />
+      <div className="flex items-center gap-5 py-4 md:py-0 md:pr-8">
+        <Skeleton className="w-20 h-20 rounded-2xl shrink-0" />
+        <div className="space-y-2 flex-1">
+          <Skeleton className="h-4 w-32" />
+          <div className="flex items-baseline gap-2.5 pt-0.5">
+            <Skeleton className="h-7 w-28" />
             <Skeleton className="h-4 w-12" />
           </div>
         </div>
       </div>
 
       {/* Metric 2 */}
-      <div className="flex items-center gap-4 md:px-8">
-        <Skeleton className="w-11 h-11 rounded-full shrink-0" />
-        <div className="space-y-1.5 flex-1">
-          <Skeleton className="h-3.5 w-24" />
-          <div className="flex items-baseline gap-2 pt-0.5">
-            <Skeleton className="h-6 w-20" />
-            <Skeleton className="h-4 w-24" />
+      <div className="flex items-center gap-5 py-4 md:py-0 md:px-8">
+        <Skeleton className="w-20 h-20 rounded-2xl shrink-0" />
+        <div className="space-y-2 flex-1">
+          <Skeleton className="h-4 w-28" />
+          <div className="flex items-baseline gap-2.5 pt-0.5">
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-4 w-20" />
           </div>
         </div>
       </div>
 
       {/* Metric 3 */}
-      <div className="flex items-center gap-4 md:pl-8">
-        <Skeleton className="w-11 h-11 rounded-full shrink-0" />
-        <div className="space-y-1.5 flex-1">
-          <Skeleton className="h-3.5 w-28" />
-          <div className="flex items-baseline gap-2 pt-0.5">
-            <Skeleton className="h-6 w-24" />
-            <Skeleton className="h-4 w-28" />
+      <div className="flex items-center gap-5 py-4 md:py-0 md:pl-8">
+        <Skeleton className="w-20 h-20 rounded-2xl shrink-0" />
+        <div className="space-y-2 flex-1">
+          <Skeleton className="h-4 w-32" />
+          <div className="flex items-baseline gap-2.5 pt-0.5">
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-4 w-24" />
           </div>
         </div>
       </div>

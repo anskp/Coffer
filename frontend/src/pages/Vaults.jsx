@@ -307,52 +307,61 @@ export function Vaults({ onTransferClick }) {
 
   return (
     <div className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-7 sm:py-8">
-      {/* 1. Top Horizontal Hairline-Separated Summary Metrics Strip */}
-      <div className="pb-7 border-b border-[#EFEFEF] grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0 md:divide-x md:divide-[#EFEFEF]">
-        {/* Metric 1: Total Custody Balance */}
-        <div className="flex items-center gap-4 md:pr-8">
-          <div className="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
-            <Wallet className="w-5 h-5 stroke-[1.8]" />
-          </div>
+      {/* 1. Top Metrics Section: Big 3D icon on the left spanning heading & number on the right */}
+      <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 pb-10 border-b border-slate-200/80">
+        {/* Total Custody Balance */}
+        <div className="flex items-center gap-5 py-4 md:py-0 md:pr-8">
+          <img
+            src="/balance.png"
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/balance.png'; }}
+            alt="Total Custody Balance"
+            className="w-20 h-20 object-contain shrink-0"
+          />
           <div>
-            <div className="text-[12.5px] font-medium text-[#6B7280]">Total Custody Balance</div>
-            <div className="flex items-baseline gap-2.5 mt-0.5">
-              <span className="text-[22px] font-bold tracking-tight text-[#111827] font-mono">
+            <p className="text-sm font-medium text-slate-500">Total Custody Balance</p>
+            <div className="flex items-baseline gap-2.5 mt-1.5">
+              <span className="text-2xl font-bold font-mono tracking-tight text-slate-950">
                 {formatUSD(totalValuationUsd)}
               </span>
-              <span className="text-[11.5px] font-semibold text-emerald-600">+4.68%</span>
+              <span className="text-xs font-semibold text-emerald-600">+4.68%</span>
             </div>
           </div>
         </div>
 
-        {/* Metric 2: Active Vaults */}
-        <div className="flex items-center gap-4 md:px-8">
-          <div className="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5 stroke-[1.8]" />
-          </div>
+        {/* Active Vaults */}
+        <div className="flex items-center gap-5 py-4 md:py-0 md:px-8">
+          <img
+            src="/active-vaults.png"
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/active-vaults.png'; }}
+            alt="Active Vaults"
+            className="w-20 h-20 object-contain shrink-0"
+          />
           <div>
-            <div className="text-[12.5px] font-medium text-[#6B7280]">Active Vaults</div>
-            <div className="flex items-baseline gap-2.5 mt-0.5">
-              <span className="text-[22px] font-bold tracking-tight text-[#111827]">
+            <p className="text-sm font-medium text-slate-500">Active Vaults</p>
+            <div className="flex items-baseline gap-2.5 mt-1.5">
+              <span className="text-2xl font-bold font-mono text-slate-950">
                 {vaults.length}
               </span>
-              <span className="text-[11.5px] font-semibold text-emerald-600">All operational</span>
+              <span className="text-xs font-medium text-emerald-600">All operational</span>
             </div>
           </div>
         </div>
 
-        {/* Metric 3: Managed Wallets */}
-        <div className="flex items-center gap-4 md:pl-8">
-          <div className="w-11 h-11 rounded-full bg-[#F4F5F7] text-[#111827] flex items-center justify-center shrink-0">
-            <KeyRound className="w-5 h-5 stroke-[1.8]" />
-          </div>
+        {/* Managed Wallets */}
+        <div className="flex items-center gap-5 py-4 md:py-0 md:pl-8">
+          <img
+            src="/wallets.png"
+            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/wallets.png'; }}
+            alt="Managed Wallets"
+            className="w-20 h-20 object-contain shrink-0"
+          />
           <div>
-            <div className="text-[12.5px] font-medium text-[#6B7280]">Managed Wallets</div>
-            <div className="flex items-baseline gap-2.5 mt-0.5">
-              <span className="text-[22px] font-bold tracking-tight text-[#111827]">
+            <p className="text-sm font-medium text-slate-500">Managed Wallets</p>
+            <div className="flex items-baseline gap-2.5 mt-1.5">
+              <span className="text-2xl font-bold font-mono text-slate-950">
                 {totalWalletsCount}
               </span>
-              <span className="text-[11.5px] font-medium text-[#6B7280]">
+              <span className="text-xs text-slate-500">
                 across {uniqueChainsCount} chains
               </span>
             </div>
@@ -362,47 +371,45 @@ export function Vaults({ onTransferClick }) {
 
       {/* Vaults Directory Section */}
       <section className="pt-7">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-[17px] font-bold text-[#111827] flex items-center gap-2">
-                <span>Vault Directory</span>
-                {isRefreshing && (
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600" title="Refreshing in background..." />
-                )}
-              </h2>
-              <span className="text-[11px] font-bold text-[#6B7280] bg-[#F4F5F7] px-2 py-0.5 rounded-full">
-                {vaults.length} Accounts
-              </span>
-            </div>
-            <p className="text-[12.5px] text-[#6B7280] mt-0.5">
-              Multi-party threshold signing vaults segregated by tenant organization
-            </p>
-          </div>
-
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-7">
+        <div>
           <div className="flex items-center gap-2.5">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search vaults or assets..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full sm:w-56 pl-9 pr-3 py-1.5 text-[12.5px] bg-[#F4F5F7] rounded-full text-[#111827] placeholder-[#9CA3AF] focus:outline-hidden focus:ring-2 focus:ring-[#111827]/15 transition"
-              />
-            </div>
-
-            {/* Create Vault Button */}
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B132B] hover:bg-[#1E293B] text-white text-[12.5px] font-semibold transition cursor-pointer shadow-xs shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
-              <span>Create Vault</span>
-            </button>
+            <h2 className="text-lg font-bold text-slate-950 flex items-center gap-2">
+              <span>Vault Directory</span>
+              {isRefreshing && (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600" title="Refreshing in background..." />
+              )}
+            </h2>
+            <span className="px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 rounded-full">
+              {vaults.length} Accounts
+            </span>
           </div>
+          <p className="text-xs text-slate-500 mt-1">
+            Multi-party threshold signing vaults segregated by tenant organization
+          </p>
         </div>
+
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              id="vaultSearch"
+              placeholder="Search vaults or assets..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 pr-4 py-2 text-xs bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-slate-300 rounded-full w-56 sm:w-64 outline-none transition"
+            />
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-medium rounded-full transition shadow-sm cursor-pointer shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Create Vault</span>
+          </button>
+        </div>
+      </div>
 
         {/* Empty State */}
         {filteredVaults.length === 0 && (
@@ -428,7 +435,7 @@ export function Vaults({ onTransferClick }) {
 
         {/* Vaults List Container */}
         {filteredVaults.length > 0 && (
-          <div className="divide-y divide-[#EFEFEF] border-t border-[#EFEFEF]">
+          <div className="space-y-8" id="vaultList">
             {filteredVaults.map((vault) => {
               const isExpanded = expandedVaults[vault.id] !== false;
               const rawWallets = vault.wallets || [];
@@ -487,85 +494,76 @@ export function Vaults({ onTransferClick }) {
               })();
 
               return (
-                <div key={vault.id} className="py-5 vault-row-group transition-colors">
-                  {/* Vault Header Bar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3">
+                <div key={vault.id} className="vault-card border-b border-slate-200/80 pb-8">
+                  {/* Vault Header */}
+                  <div className="flex items-center justify-between pb-4">
                     <div className="flex items-center gap-3.5">
-                      {/* 3D Animated Isometric Vault Icon */}
-                      <Vault3DIcon className="w-10 h-10" />
-
+                      <img
+                        src="/vault.png"
+                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/vault.png'; }}
+                        alt={vault.name}
+                        className="w-10 h-10 object-contain shrink-0"
+                      />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-[15px] font-bold text-[#111827]">{vault.name}</h3>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F4F5F7] text-[#6B7280] uppercase tracking-wider">
+                          <h3 className="text-sm font-bold text-slate-900">{vault.name}</h3>
+                          <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase bg-slate-100 text-slate-500 rounded">
                             {vault.vaultType || 'TREASURY'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-[#6B7280] mt-0.5 font-mono">
-                          <span>ID: {vault.id.slice(0, 8)}...{vault.id.slice(-6)}</span>
-                          {vault.customerRefId && (
-                            <>
-                              <span>•</span>
-                              <span>Ref: {vault.customerRefId}</span>
-                            </>
-                          )}
-                        </div>
+                        <p className="text-[11px] font-mono text-slate-400 mt-0.5">
+                          ID: {vault.id.slice(0, 8)}...{vault.id.slice(-6)}
+                          {vault.customerRefId && ` • Ref: ${vault.customerRefId}`}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Vault Actions */}
-                    <div className="flex items-center gap-2 self-end sm:self-auto">
-                      <span className="text-[12px] font-medium text-[#6B7280] mr-2">
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-slate-500 font-medium">
                         {groupedWallets.length} {groupedWallets.length === 1 ? 'Wallet' : 'Wallets'}
                       </span>
-
                       <button
                         onClick={() => {
                           setSelectedVaultId(vault.id);
                           setShowAddAssetModal(true);
                         }}
-                        className="px-3 py-1.5 rounded-full bg-[#F4F5F7] hover:bg-[#EAECEF] text-[#111827] text-[12px] font-semibold transition cursor-pointer flex items-center gap-1.5"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-full transition cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
+                        <span>+</span>
                         <span>Add Wallet</span>
                       </button>
-
                       <button
                         onClick={() => toggleVaultExpand(vault.id)}
-                        className="p-1.5 rounded-full text-[#6B7280] hover:text-[#111827] hover:bg-[#F4F5F7] transition cursor-pointer"
+                        className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg transition cursor-pointer"
                         title={isExpanded ? 'Collapse sub-table' : 'Expand sub-table'}
                       >
-                        {isExpanded ? (
-                          <ChevronUp className="w-4 h-4" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4" />
-                        )}
+                        <ChevronDown className={`w-4 h-4 transform transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
                       </button>
                     </div>
                   </div>
 
-                  {/* Wallets Sub-Table */}
+                  {/* Vault Table */}
                   {isExpanded && groupedWallets.length > 0 && (
-                    <div className="mt-3 overflow-x-auto border border-[#EFEFEF] rounded-2xl bg-[#F9FAFB]/60 animate-row">
-                      <table className="w-full text-left border-collapse text-[12.5px] min-w-[650px]">
+                    <div className="vault-body overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
                         <thead>
-                          <tr className="border-b border-[#EFEFEF] text-[10.5px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
-                            <th className="py-2.5 px-4">Chain</th>
-                            <th className="py-2.5 px-3">Address</th>
-                            <th className="py-2.5 px-3 text-right">Total Balance</th>
-                            <th className="py-2.5 px-3 text-center">Status</th>
-                            <th className="py-2.5 pr-4 text-right">Action</th>
+                          <tr className="bg-slate-50/90 text-[10px] font-semibold uppercase tracking-wider text-slate-400 border-y border-slate-100">
+                            <th className="py-2.5 px-4 rounded-l-lg">Chain</th>
+                            <th className="py-2.5 px-4">Address</th>
+                            <th className="py-2.5 px-4 text-right">Total Balance</th>
+                            <th className="py-2.5 px-4 text-center">Status</th>
+                            <th className="py-2.5 px-4 text-right rounded-r-lg">Action</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EFEFEF] bg-white">
+                        <tbody className="divide-y divide-slate-100 text-xs">
                           {groupedWallets.map((walletGroup) => {
                             const addr = walletGroup.address;
                             const isCopied = copiedAddress === addr;
 
                             // Resolve clean network name from chainKey
                             const chainDisplay = walletGroup.chainKey
-                              ? walletGroup.chainKey.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
-                              : 'Ethereum Sepolia';
+                              ? walletGroup.chainKey.replace(/_/g, '-').replace(/\b\w/g, (c) => c.toUpperCase())
+                              : 'Ethereum-Sepolia';
 
                             // Determine primary native asset symbol and price
                             let nativeSymbol = 'ETH';
@@ -590,28 +588,24 @@ export function Vaults({ onTransferClick }) {
                             const convertedNative = nativePrice > 0 ? walletGroup.totalUsd / nativePrice : 0;
 
                             return (
-                              <tr key={walletGroup.id} className="hover:bg-[#F9FAFB] transition-colors">
+                              <tr key={walletGroup.id} className="hover:bg-slate-50/60 transition">
                                 {/* Chain */}
-                                <td className="py-3 px-4 font-semibold text-[#111827]">
-                                  <div className="flex items-center gap-2.5">
-                                    <ChainIcon chainKey={walletGroup.chainKey} size={26} />
-                                    <span className="font-bold text-[#111827] text-[13px] leading-tight">
-                                      {chainDisplay}
-                                    </span>
+                                <td className="py-4 px-4">
+                                  <div className="flex items-center gap-3">
+                                    <ChainIcon chainKey={walletGroup.chainKey} size={24} />
+                                    <span className="font-semibold text-slate-800">{chainDisplay}</span>
                                   </div>
                                 </td>
 
                                 {/* Address */}
-                                <td className="py-3 px-3 font-mono text-[11.5px] text-[#4B5563]">
-                                  <div className="flex items-center gap-2">
-                                    <span>
-                                      {addr.length > 20 ? `${addr.slice(0, 8)}...${addr.slice(-6)}` : addr}
-                                    </span>
+                                <td className="py-4 px-4">
+                                  <div className="flex items-center gap-2 font-mono text-slate-500">
+                                    <span>{addr.length > 20 ? `${addr.slice(0, 8)}...${addr.slice(-6)}` : addr}</span>
                                     {addr !== 'Pending Derivation' && (
                                       <button
                                         onClick={() => handleCopy(addr)}
-                                        className="text-[#9CA3AF] hover:text-[#111827] transition cursor-pointer"
-                                        title="Copy Deposit Address"
+                                        title="Copy address"
+                                        className="text-slate-400 hover:text-slate-700 transition cursor-pointer"
                                       >
                                         {isCopied ? (
                                           <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -624,31 +618,22 @@ export function Vaults({ onTransferClick }) {
                                 </td>
 
                                 {/* Consolidated Total Balance in Native & USD with Token breakdown */}
-                                <td className="py-3 px-3 text-right">
-                                  <div className="font-mono font-bold text-[#111827] text-[13px]">
-                                    {convertedNative > 0 ? (
-                                      <>
-                                        {convertedNative.toFixed(4)}{' '}
-                                        <span className="text-blue-600 font-semibold">{nativeSymbol}</span>
-                                        <span className="text-[#6B7280] font-normal text-[11.5px] ml-1.5">
-                                          ({formatUSD(walletGroup.totalUsd)})
-                                        </span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        0.00 <span className="text-blue-600 font-semibold">{nativeSymbol}</span>
-                                        <span className="text-[#9CA3AF] font-normal text-[11.5px] ml-1.5">($0.00)</span>
-                                      </>
-                                    )}
+                                <td className="py-4 px-4 text-right font-mono">
+                                  <div>
+                                    <span className="font-semibold text-slate-900">
+                                      {convertedNative > 0 ? convertedNative.toFixed(4) : '0.00'}
+                                    </span>
+                                    <span className="text-blue-600 font-semibold ml-0.5">{nativeSymbol}</span>
+                                    <span className="text-slate-400 ml-1">({formatUSD(walletGroup.totalUsd)})</span>
                                   </div>
                                   {walletGroup.tokens.length > 1 && (
-                                    <div className="flex items-center justify-end gap-1.5 mt-1">
+                                    <div className="flex items-center justify-end gap-1.5 mt-1.5">
                                       {walletGroup.tokens.map((t) => (
                                         <span
                                           key={t.symbol}
-                                          className="inline-flex items-center gap-1 font-mono text-[10px] text-[#4B5563] bg-[#F4F5F7] px-1.5 py-0.5 rounded"
+                                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600"
                                         >
-                                          <AssetIcon symbol={t.symbol} size={12} />
+                                          <AssetIcon symbol={t.symbol} size={10} />
                                           <span>{t.balance} {t.symbol}</span>
                                         </span>
                                       ))}
@@ -657,21 +642,21 @@ export function Vaults({ onTransferClick }) {
                                 </td>
 
                                 {/* Status */}
-                                <td className="py-3 px-3 text-center">
-                                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                <td className="py-4 px-4 text-center">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600">
                                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                    <span>ACTIVE</span>
+                                    ACTIVE
                                   </span>
                                 </td>
 
                                 {/* Transfer Action */}
-                                <td className="py-3 pr-4 text-right">
+                                <td className="py-4 px-4 text-right">
                                   <button
                                     onClick={() => onTransferClick && onTransferClick(walletGroup.primaryWallet)}
-                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11.5px] font-semibold text-[#1D4ED8] bg-blue-50 hover:bg-blue-100 transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-3 py-1 text-[11px] font-medium text-blue-600 bg-blue-50/70 hover:bg-blue-100/80 rounded-full transition cursor-pointer"
                                   >
                                     <span>Transfer</span>
-                                    <ArrowUpRight className="w-3 h-3" />
+                                    <span>↗</span>
                                   </button>
                                 </td>
                               </tr>
@@ -684,7 +669,7 @@ export function Vaults({ onTransferClick }) {
 
                   {/* Empty Wallets State */}
                   {isExpanded && groupedWallets.length === 0 && (
-                    <div className="mt-3 p-4 rounded-xl border border-dashed border-[#E5E7EB] bg-[#F9FAFB] text-center text-xs text-[#6B7280]">
+                    <div className="mt-3 p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center text-xs text-slate-500">
                       <span>No active wallets in this vault yet. </span>
                       <button
                         onClick={() => {

@@ -181,7 +181,7 @@ transactionsRouter.post(['/transactions', '/v1/transactions'], requireScope('tra
         feeLimit: fee ? String(fee) : '0.00035',
         priority: feeLevel,
         note: note || null,
-        rawPayload: buildResult.txObject ? JSON.stringify(buildResult.txObject) : null,
+        rawPayload: buildResult.txObject ? JSON.stringify(buildResult.txObject, (_, v) => typeof v === 'bigint' ? v.toString() : v) : null,
         signingDigest,
         authorizationGrantToken: policyResult.grantToken || null,
         policyVersionId: policyResult.policyVersionId,
