@@ -115,9 +115,16 @@ transactionsRouter.post(['/transactions', '/v1/transactions'], requireScope('tra
 
     const sourceAddress = sourceWallet.addresses[0]?.address || '0x' + '00'.repeat(20);
     const chainKey = sourceWallet.chainKey;
-    const isEvm = chainKey.startsWith('ETH') || chainKey.startsWith('POLYGON') || chainKey.startsWith('BASE') || chainKey.startsWith('ARBITRUM');
-    const isBtc = chainKey.startsWith('BTC');
-    const isSol = chainKey.startsWith('SOL');
+    const upperChain = (chainKey || '').toUpperCase();
+    const isEvm =
+      upperChain.startsWith('ETH') ||
+      upperChain.startsWith('POLYGON') ||
+      upperChain.startsWith('BASE') ||
+      upperChain.startsWith('ARBITRUM') ||
+      upperChain.startsWith('BNB') ||
+      upperChain.startsWith('AVALANCHE');
+    const isBtc = upperChain.startsWith('BTC') || upperChain.startsWith('BITCOIN');
+    const isSol = upperChain.startsWith('SOL');
 
     // 2. Build transaction & compute canonical signing digest
     const amountAtomic = toAtomicUnits(amount, assetId, chainKey);
