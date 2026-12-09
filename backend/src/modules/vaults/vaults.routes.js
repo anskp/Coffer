@@ -9,10 +9,11 @@ import {
   transformVaultAccount,
   transformAssetWallet,
 } from '../../dtos/fireblocksTransformers.js';
-import { signerGateway } from '../../services/signer/signerGateway.js';
+import { mpciumClient } from '../../mpcium/mpciumClient.js';
 import { evmAdapter } from '../../chain-adapters/evmAdapter.js';
 import { bitcoinAdapter } from '../../chain-adapters/bitcoinAdapter.js';
 import { solanaAdapter } from '../../chain-adapters/solanaAdapter.js';
+import { tronAdapter } from '../../chain-adapters/tronAdapter.js';
 import { requireScope } from '../../middleware/developerAuth.js';
 import { indexerAddressSync } from '../../services/indexer/indexerAddressSync.js';
 
@@ -248,32 +249,41 @@ async function createAssetWallet({ vaultId, assetId, tenantId }) {
     return transformAssetWallet(existingWallet);
   }
 
-  // Determine curve & chain
+  // Determine curve & chain (matches console.routes.js)
   const curve = assetId === 'SOL' ? 'ED25519' : 'SECP256K1';
-  let chainKey = 'ETH_SEPOLIA';
-  if (assetId === 'BTC') chainKey = 'BTC_TESTNET';
-  else if (assetId === 'SOL') chainKey = 'SOL_DEVNET';
-  else if (assetId === 'MATIC' || assetId === 'POL') chainKey = 'POLYGON_AMOY';
-  else if (assetId === 'BNB') chainKey = 'BNB_TESTNET';
-  else if (assetId === 'TRX') chainKey = 'TRON_NILE';
-  else if (assetId === 'ARB') chainKey = 'ARBITRUM_SEPOLIA';
-  else if (assetId === 'AVAX') chainKey = 'AVALANCHE_FUJI';
+  let chainKey = 'ethereum-sepolia';
+  if (assetId === 'BTC') chainKey = 'bitcoin-testnet';
+  else if (assetId === 'SOL') chainKey = 'solana-devnet';
+  else if (assetId === 'MATIC' || assetId === 'POL') chainKey = 'polygon-amoy';
+  else if (assetId === 'BNB') chainKey = 'bnb-testnet';
+  else if (assetId === 'TRX') chainKey = 'tron-nile';
+  else if (assetId === 'ARB') chainKey = 'arbitrum-sepolia';
+  else if (assetId === 'AVAX') chainKey = 'avalanche-fuji';
 
-  // Call Signer Gateway for distributed key generation
-  const keyRef = await signerGateway.createKey({
-    tenantId: vault.tenantId || tenantId,
-    workspaceId: vault.workspaceId,
-    curve,
+  // Generate MPC key directly via mpciumClient (same path as dashboard)
+  const keygenRes = await mpciumClient.keygen(curve);
+  const keyRef = await prisma.keyReference.create({
+    data: {
+      mpcKeyId: keygenRes.keyId || null,
+      publicKey: keygenRes.publicKey,
+      curve,
+      threshold: 2,
+      totalShares: 3,
+      clusterId: keygenRes.keyId || 'cluster-prod-01',
+      status: 'ACTIVE',
+    },
   });
 
   // Derive Address
   let derivedAddress = '';
   if (curve === 'ED25519') {
-    derivedAddress = solanaAdapter.deriveAddress(keyRef.publicKey);
+    derivedAddress = solanaAdapter.deriveAddress(keygenRes.publicKey);
   } else if (assetId === 'BTC') {
-    derivedAddress = bitcoinAdapter.deriveAddress(keyRef.publicKey);
+    derivedAddress = bitcoinAdapter.deriveAddress(keygenRes.publicKey, 'bitcoin-testnet');
+  } else if (assetId === 'TRX') {
+    derivedAddress = tronAdapter.deriveAddress(keygenRes.publicKey);
   } else {
-    derivedAddress = evmAdapter.deriveAddress(keyRef.publicKey);
+    derivedAddress = evmAdapter.deriveAddress(keygenRes.publicKey);
   }
 
   // Create Wallet with Address and Balance
