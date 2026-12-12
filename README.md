@@ -12,6 +12,15 @@ COFFER delivers an out-of-the-box **Fireblocks Platform API v2 facade** (83+ end
 
 ---
 
+## Dashboard & Console Preview
+
+| | |
+| :---: | :---: |
+| ![Dashboard Overview](ref/Screenshot%202026-12-12%20193935.png) | ![Vaults & Asset Custody](ref/Screenshot%202026-12-12%20193955.png) |
+| ![Transaction & Transfer Engine](ref/Screenshot%202026-12-12%20194009.png) | ![Policy & Governance Console](ref/Screenshot%202026-12-12%20194020.png) |
+
+---
+
 ## System Architecture & Connectivity Diagram
 
 ```
